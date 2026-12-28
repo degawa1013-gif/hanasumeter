@@ -75,7 +75,8 @@ class Export(unittest.TestCase):
         self.assertIn("[日本語](README.md)", en[:200])
         for text, setup, demo, scope in ((ja, "setup.ja.md", "demo.ja", "試用版"), (en, "setup.md", "demo.en", "preview")):
             self.assertIn(f"/main/{setup}", text)
-            self.assertIn(f'<img src="docs/{demo}.gif"', text)
+            hero = text.split("\n\n", 2)[1]
+            self.assertTrue(hero.startswith("![") and hero.endswith(f"](docs/{demo}.gif)"), hero)
             gif = (ROOT / f"docs/{demo}.gif").read_bytes()
             self.assertTrue(gif.startswith(b"GIF89a"))
             self.assertIn(b"NETSCAPE2.0", gif)
