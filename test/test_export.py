@@ -75,7 +75,11 @@ class Export(unittest.TestCase):
         self.assertIn("[日本語](README.md)", en[:200])
         for text, setup, demo, scope in ((ja, "setup.ja.md", "demo.ja", "試用版"), (en, "setup.md", "demo.en", "preview")):
             self.assertIn(f"/main/{setup}", text)
-            self.assertIn(f"docs/{demo}.webp", text)
+            self.assertIn(f'<img src="docs/{demo}.gif"', text)
+            gif = (ROOT / f"docs/{demo}.gif").read_bytes()
+            self.assertTrue(gif.startswith(b"GIF89a"))
+            self.assertIn(b"NETSCAPE2.0", gif)
+            self.assertLess(len(gif), 4_000_000)
             self.assertIn(f"docs/{demo}.png", text)
             for word in ("0.6.0", scope, "553 km", "0.5.0"):
                 self.assertIn(word, text.split("## ")[0])
@@ -154,6 +158,17 @@ class Export(unittest.TestCase):
         try: code, said, out = self.export(REPO="https://github.com/example/hanasumeter")
         finally: shutil.rmtree(self.tree / "workspace")
         self.assertEqual(code, 0, said); self.assertFalse((out / "workspace").exists())
+
+    def test_no_gif_comments_in_the_readme(self):
+        f = self.tree / "docs/demo.ja.gif"
+        original = f.read_bytes()
+        try:
+            f.write_bytes(original[:-1] + b"!\xfe\x03abc\x00;")
+            code, said, _ = self.export(REPO="https://github.com/example/hanasumeter")
+            self.assertEqual(code, 1, said)
+            self.assertIn("extra metadata", said)
+        finally:
+            f.write_bytes(original)
 
     def test_what_must_not_get_out(self):
         def tar(user, name="notes.txt", text=b"x"):

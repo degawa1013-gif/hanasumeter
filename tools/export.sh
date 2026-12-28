@@ -56,6 +56,26 @@ def look(r, t):
     if rows and "lat" in rows[0]:                                 # a table of a drive with a satellite receiver
         i = rows[0].index("lat")
         if any(len(x) > i and re.fullmatch(r"-?\d{1,2}\.\d{4,}", x[i]) and not FINE_PLACES.search(x[i]) for x in rows[1:]): bad.append(f"{r}: place: its column lat is filled")
+def demo_gif(b):
+    """Only animation frames and a loop. Refuse comments, plain text, XMP and trailing data."""
+    if not b.startswith(b"GIF89a") or len(b) < 13: return False
+    table = lambda flags: 3 << ((flags & 7) + 1) if flags & 128 else 0
+    i, frames = 13 + table(b[10]), 0
+    loop = b"!\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"
+    if not b.startswith(loop, i): return False
+    i += len(loop)
+    while i < len(b):
+        if b[i] == 59: return frames > 1 and i + 1 == len(b)
+        if b.startswith(b"!\xf9\x04", i) and b[i+7:i+8] == b"\x00":
+            i += 8
+        if b[i:i+1] != b"," or i + 11 >= len(b): return False
+        i += 11 + table(b[i+9])
+        while i < len(b) and b[i]: i += 1 + b[i]
+        if i >= len(b): return False
+        i += 1
+        frames += 1
+    return False
+
 def webp(b):
     """the names of the parts of a WebP picture"""
     i = 12
@@ -75,6 +95,8 @@ for f in sorted(p for p in root.rglob("*") if p.is_symlink() or p.is_file()):
         if f.suffix not in text and re.search(pattern.encode(), f.read_bytes()): bad.append(f"{r}: {what}")
     if f.name.startswith(".env"): bad.append(f"{r}: settings of this computer")
     if r == FONTS: continue
+    elif r in ("docs/demo.ja.gif", "docs/demo.en.gif"):
+        if not demo_gif(f.read_bytes()): bad.append(f"{r}: invalid animation or extra metadata")
     elif f.suffix == ".gz": packed(r, f.read_bytes())
     elif f.suffix in (".jpg", ".png") and re.search(rb"Exif\0\0|eXIf|ns\.adobe\.com/xap|tEXt|zTXt|iTXt", f.read_bytes()) or f.suffix == ".webp" and {b"EXIF", b"XMP "} & set(webp(f.read_bytes())): bad.append(f"{r}: the camera's data are still in it (perhaps the place, too)")
     elif f.suffix not in text | KNOWN: bad.append(f"{r}: a kind of file nobody has looked at. If it may be published, add {f.suffix} to tools/export.sh")

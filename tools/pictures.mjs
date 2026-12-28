@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: MIT
-// Makes the pictures of the two README files again. Every screen in them is a program from community/seeds/, run by the gadget's own drawing engine (hanasim) with sample values, at its real speed.
-// What somebody says there is the wish the program was made from (community/seeds/index.json), shortened.
-//   docs/demo.en.webp, demo.ja.webp                     the film at the top: a sentence, and the screen changes; the next one, and it changes again
+// Builds the README artwork with hanasim and sample data. The conversation uses docs/examples/.
+// The gallery and the previous showcase use shortened prompts from community/seeds/index.json.
+//   docs/demo.en.gif, demo.ja.gif                       the conversation in each README (requires ffmpeg)
+//   docs/demo.en.webp, demo.ja.webp                     previous four-screen showcase
 //   docs/demo.en.png, demo.ja.png                       one picture out of it, for people who want no motion
 //   docs/preview.png                                    another one, 1280 x 640 on paper: what others see of a link (on GitHub: Settings, Social preview)
 //   docs/gallery-prompts.png, gallery-prompts.ja.png    eight screens, each under its sentence. The first one is in English
 //   docs/gallery.png                                    thirty screens, for docs/NOTES.ja.md
-//     node tools/pictures.mjs [demo] [prompts] [gallery]        without a word: all of them (two minutes). FRAMES=folder keeps the single frames of the film
+//     node tools/pictures.mjs [demo] [showcase] [prompts] [gallery]        without a word: all of them (two minutes). FRAMES=folder keeps the single frames of the film
 // Once before:  components/canvas/sim/build.sh  (HANASIM=/path/to/hanasim if it went elsewhere)  and  python3 community/tools/get_fonts.py  (the typeface of the sentences).
 // Needs Playwright with Chrome (PLAYWRIGHT=/path/to/playwright/index.mjs, CHANNEL=chrome) and python3 with numpy and Pillow.
+import { conversation, dialogue } from './conversation.mjs';
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -30,7 +32,7 @@ const FILM = [
     with: { hour: 21.5, then: [{ at: 0.9, speed: 42, power: -31 }] } },
   { program: 'candle', scene: 'charging', show: 1.85, paper: '#f7d88a', ja: '充電中は|ろうそくの 炎が|ゆらゆら してて', en: 'While charging,|a candle flame|that flickers' },
 ];
-const FPS = 20, WRITES = 0.45, LEAVES = 0.1, STILL = 1.5, LINK = 4.7;     // 20 a second is the most a program gets on the gadget. Muse writes (it really takes longer), an old sentence leaves; STILL and LINK: the seconds shown without motion and as the preview
+const FPS = 20, WRITES = 0.45, LEAVES = 0.1, LINK = 4.7;     // 20 a second is the most a program gets on the gadget. Muse writes (it really takes longer), an old sentence leaves; LINK: the social preview frame
 
 // ---- the sheet: four drivers with an engine, four without ----
 const SHEET = [
@@ -160,7 +162,7 @@ async function film(page, lang) {
   const l = plan(lang), end = l.at(-1).ends, keep = join(process.env.FRAMES || dir, lang), out = join(DOCS, `demo.${lang}.webp`), all = []; if (end < 8 || end > 14) throw new Error(`the film in ${lang} takes ${end} s, not 8 to 14`);
   for (const s of l) await page.evaluate(([n, l]) => load(n, l), [s.program, await screens(s, lang, Array.from({ length: Math.round((s.ends - s.comes) * FPS) }, (_, i) => i))]);
   await page.evaluate(stage, { FILM: l, lang, FPS, LEAVES }); rmSync(keep, { recursive: true, force: true }); mkdirSync(keep, { recursive: true });
-  for (let f = 0; f < Math.round(end * FPS); f++) { const p = await page.evaluate(f => paint(f), f); all.push(join(keep, String(f).padStart(4, '0') + '.png')); writeFileSync(all.at(-1), Buffer.from(p, 'base64')); if (f === STILL * FPS) await save(`demo.${lang}.png`, p); if (lang === 'en' && f === LINK * FPS) await save('preview.png', await page.evaluate(() => link())); }
+  for (let f = 0; f < Math.round(end * FPS); f++) { const p = await page.evaluate(f => paint(f), f); all.push(join(keep, String(f).padStart(4, '0') + '.png')); writeFileSync(all.at(-1), Buffer.from(p, 'base64')); if (lang === 'en' && f === LINK * FPS) await save('preview.png', await page.evaluate(() => link())); }
   console.log(await python(FILM_PY, out, String(1000 / FPS), ...all), '  ', l.map(s => `${s.program} ${s.comes.toFixed(2)}`).join('  ')); told(out); if (statSync(out).size > 4e6) throw new Error('more than 4 MB');
 }
 
@@ -186,7 +188,7 @@ async function grid(page) {
 
 const what = process.argv.slice(2), wants = w => !what.length || what.includes(w), { chromium } = await import(process.env.PLAYWRIGHT || 'playwright'), browser = await chromium.launch({ channel: process.env.CHANNEL || 'chrome' });
 try {
-  const page = await browser.newPage(); await page.setContent('<!doctype html>'); await page.evaluate(brushes, { FONT }); await page.evaluate(l => letters(l), typeface([...FILM, ...SHEET].flatMap(s => [s.ja, s.en]).join('')));
-  for (const lang of ['en', 'ja']) { if (wants('prompts')) await sheet(page, lang); if (wants('demo')) await film(page, lang); }
+  const page = await browser.newPage(); await page.setContent('<!doctype html>'); await page.evaluate(brushes, { FONT }); await page.evaluate(l => letters(l), typeface(dialogue + [...FILM, ...SHEET].flatMap(s => [s.ja, s.en]).join('')));
+  for (const lang of ['en', 'ja']) { if (wants('prompts')) await sheet(page, lang); if (wants('demo')) await conversation(page, lang, { sim: SIM, root: ROOT, dir, save }); if (wants('showcase')) await film(page, lang); }
   if (wants('gallery')) await grid(page);
 } finally { await browser.close(); rmSync(dir, { recursive: true, force: true }); }

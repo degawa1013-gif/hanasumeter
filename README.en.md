@@ -2,19 +2,27 @@
 
 [日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety) · [Feedback](#feedback-and-contributions)
 
-**“Show my battery level as a candle.”**
+**“Can you make the battery percentage bigger?”**
 
-Hanasumeter is a dashboard display you customise by talking. Tell [Muse](https://muse.ai) on your phone what you want to see. Muse writes the program and your M5Stack Core2 tries it in 12 scenarios before displaying it. A Bluetooth LE OBD-II adapter lets the device read and record values such as speed and battery charge.
+Hanasumeter is a dashboard display you customize by talking. Tell [Muse](https://muse.ai) on your phone what you want to see. Muse writes the program and your M5Stack Core2 tries it in 12 scenarios before displaying it. A Bluetooth LE OBD-II adapter lets the device read and record values such as speed and battery charge.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.en.png">
-  <img src="docs/demo.en.webp" width="760" alt="A sentence is said, and the screen in the dashboard changes: a digital dash of the eighties, a pufferfish that swells when the turbo kicks in, a cat that jumps when the driver brakes, a candle while the car charges">
+  <img src="docs/demo.en.gif" width="760" alt="While parked, the driver asks Muse to enlarge the 72% reading, add the battery temperature of 34°C below it, then turn just the digits 72 orange.">
 </picture>
 
-*The demo runs real programs with sample data. The time it takes to create each screen has been shortened.*
+*[Example conversation while parked (GIF)](docs/demo.en.gif). The screens use sample data. We’ve shortened the time it takes to create each one.*
 
 > **0.6.0 preview · No road test yet.**
 > The 553 km drive was recorded with **0.5.0** in a 2018 Nissan Leaf ZE1 (40 kWh, Japan). We tested a development build of 0.6.0 on a Core2 v1.1. The distributed firmware has not been installed on hardware or tested on the road. [Test results and limitations](#what-has-been-tested)
+
+## Why I built this
+
+It’s a long drive to see my family. Once the battery in my Leaf started heating up, I’d spend the rest of the trip wondering, *How hot is it now? Did it go up again?* That got old pretty fast.
+
+I wanted to say, “Let me know if the battery gets above 40°C,” and get back to enjoying the drive. So I built this.
+
+It’s a side project with a few rough edges. If it sounds fun, give it a spin.
 
 ## Getting started
 
