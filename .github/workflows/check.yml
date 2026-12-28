@@ -17,6 +17,8 @@ jobs:
         run: for t in all elm gps car hill hanadata csv store rules trend; do echo "== $t"; python3 test/test_$t.py; done
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
+      - name: phone simulator and exported M5Stack screens
+        run: node --test test/play-data.mjs test/play-meter.mjs
       - name: cars nobody has told it about, and an update of a gadget in use
         run: for t in carfile carlist othercars chain world update evening check_drive; do echo "== $t"; python3 test/test_$t.py; done
       - name: programs from Muse

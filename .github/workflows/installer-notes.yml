@@ -1,4 +1,4 @@
-# Refresh the board notes on the published installer without rebuilding firmware.
+# Refresh the board notes and dashboard playground without rebuilding firmware.
 name: installer notes
 on: workflow_dispatch
 permissions: {}
@@ -10,6 +10,8 @@ jobs:
     permissions: { contents: read, actions: read, pages: read }
     steps:
       - uses: actions/checkout@v7
+      - name: Test the simulation data
+        run: node --test test/play-data.mjs
       - name: Reuse the last tagged release only if it is still on Pages
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

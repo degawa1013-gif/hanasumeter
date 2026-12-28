@@ -35,6 +35,26 @@ def say(js, lang, key, new):
     return js[:m.start()] + f"    {json.dumps(key)}: {json.dumps(new, ensure_ascii=False)}," + js[m.end():]
 
 
+def add_play(out):
+    """Publish only the static playground and the standalone simulator, with no gallery backend."""
+    dst = out / "play"
+    (dst / "engine").mkdir(parents=True, exist_ok=True)
+    files = ("index.html", "style.css", "app.js", "data.js", "design.js", "dog.js", "face.js",
+             "gif.js", "motor.js", "road.js", "studio.js", "bench.js", "trip.js", "muse.txt",
+             "drives.json", "share.png")
+    for name in files:
+        shutil.copyfile(ROOT / "play" / name, dst / name)
+    shutil.copyfile(ROOT / "community/public/play/index.html", dst / "engine/index.html")
+    shutil.copyfile(ROOT / "LICENSE", dst / "LICENSE.txt")
+    # Link previews need an absolute URL. Keep relative URLs for local builds.
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+", repo):
+        owner, name = repo.split("/")
+        f = dst / "index.html"
+        base = f"https://{owner.lower()}.github.io/{name}/play/"
+        f.write_text(change(f.read_text(), 'content="share.png"', f'content="{base}share.png"', "play/index.html"))
+
+
 def update_notes():
     """Apply the same board notes to the current release artifact. Keep build.json tied to its firmware."""
     out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "site"
@@ -52,6 +72,8 @@ def update_notes():
         text = f.read_text()
         if old in text:
             f.write_text(text.replace(old, "?v=" + os.environ["GITHUB_SHA"]))
+
+    add_play(out)
 
 
 def licences():
@@ -116,6 +138,7 @@ def main():
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     subprocess.run([sys.executable, SDK / "stamp_modules.py", a.out, commit or "local"], check=True)
     (a.out / "build.json").write_text(json.dumps({"commit": commit}) + "\n")
+    add_play(a.out)
     for x in (a.out, *a.out.rglob("*")): x.chmod(0o755 if x.is_dir() else 0o644)      # copies from a folder only its owner may read: GitHub Pages refuses those
     size = sum(x.stat().st_size for x in a.out.rglob("*") if x.is_file())
     print(f"{a.out}: {size / 1e6:.1f} MB. " + ", ".join(f"{b['board']} {json.loads((a.out / 'firmware' / b['board'] / 'manifest.json').read_text())['version']}" for b in BOARDS))

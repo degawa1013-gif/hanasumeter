@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d19">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; frame-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>メーターをつくって、走らせよう。 | ハナスメーター</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="メーターをつくって、走らせよう。 | ハナスメーター">
+  <meta property="og:description" content="車がなくても、スマホで遊べる。柴犬を助手席に乗せて、EVやガソリン車で6つのコースを試走しよう。">
+  <meta property="og:image" content="share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="海沿いの道を走る、ドット絵の柴犬のメーター">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="車もM5Stackもいりません。スマホだけで自分のメーターを作って、6つのコースで試走。あなたのMuseにも頼めます。">
+  <link rel="alternate" type="text/plain" href="muse.txt" title="Muse 向け / Instructions for making a dashboard in chat">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="design.js"></script>
+  <script defer src="road.js"></script>
+  <script defer src="motor.js"></script>
+  <script defer src="dog.js"></script>
+  <script defer src="face.js"></script>
+  <script defer src="trip.js"></script>
+  <script defer src="gif.js"></script>
+  <script defer src="bench.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <p id="failure" role="alert" hidden></p>
+  <section id="studio" hidden>
+    <canvas id="postcard" width="960" height="720" aria-label="Hanasumeter"></canvas>
+    <p id="status" role="status"></p>
+    <div class="actions"><a id="png" download="hanasumeter.png">PNG</a><a id="gif" download="hanasumeter.gif">GIF</a><a id="ride">Open interactive view</a></div>
+    <div class="workshop">
+      <h1>Hanasumeter · 320 × 240</h1>
+      <nav><a href="muse.txt">Muse guide</a> · <a href="drives.json">Sample data</a> · <a id="program" download="meter.js">M5Stack JS</a></nav>
+      <label>Run<select id="runInput"></select></label>
+      <label>Dashboard<input id="designInput" maxlength="100"></label>
+      <label>Layout · optional<textarea id="layoutInput" rows="3" maxlength="540" spellcheck="false"></textarea></label>
+      <label>Frame<input id="position" type="range" min="0" max="100" step="1"></label>
+      <button class="primary" id="preview">Render preview</button>
+      <button id="exportGif">Render GIF</button>
+      <pre id="readings"></pre>
+      <details id="custom">
+        <summary data-en="Custom M5Stack screen · JavaScript">M5Stackの画面を自由に描く（JavaScript）</summary>
+        <p data-en="Use the dashboard code as a starting point. Run it on the six simulated drives. This code stays in your tab and is never added to a link.">いまのデザインを元に、画面のプログラムを編集できます。試走に使うのは模擬データです。編集したコードはタブ内だけで動き、リンクには含まれません。</p>
+        <div class="pair"><button id="starter" data-en="Load current design">今のデザインを読み込む</button><button id="blank" data-en="Short example">短い例</button></div>
+        <textarea id="sketch" maxlength="48000" spellcheck="false" autocomplete="off" aria-label="M5Stack JavaScript" rows="9"></textarea>
+        <div class="pair"><button id="runJS" data-en="Run on sample data">試走する</button><button id="stopJS" data-en="Stop">停止</button></div>
+        <p id="log" role="status"></p>
+        <div id="player"></div>
+        <div class="pair"><button id="shotJS" data-en="Capture frame" disabled>画像にする</button><a id="saveJS" download="my-screen.js" data-en="Save work as JS">編集したJSを保存</a></div>
+        <a id="screenPNG" download="screen.png" hidden data-en="Save picture">画像を保存</a>
+      </details>
+    </div>
+  </section>
+  <div id="human">
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 25a17 17 0 1 1 34 0M9 25h22"/><path class="needle" d="m15 25 13-15-7 15"/></svg><span data-en="Hanasumeter">ハナスメーター</span></div>
+    <div class="actions">
+      <button id="lang" lang="en">English</button>
+      <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg><span data-en="Share">共有</span></button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <h1><span data-en="Make a dashboard.">メーターをつくって、</span><br><span class="blue" data-en="Take it for a spin.">走らせよう。</span></h1>
+      <p data-en="Try an EV or a gas car on your phone. No equipment needed.">EVもガソリン車も、スマホだけで。車や機材は不要です。</p>
+    </section>
+    <section class="studio">
+      <div class="drivebar">
+        <div class="types"><button data-kind="ev">EV</button><button data-kind="gas" data-en="Gas">ガソリン車</button></div>
+        <select id="run" aria-label="試走コース"></select>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="road" width="960" height="720" aria-hidden="true"></canvas>
+        <div id="cue"></div>
+        <div class="housing">
+          <button class="glass" id="edit" aria-label="タップした場所の表示を変更">
+            <canvas id="meter" width="960" height="720" role="img" aria-label="メーター"></canvas>
+          </button>
+          <div class="marks" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <p id="hint" data-en="Tap a reading on the dashboard to change it.">メーターの数字をタップして変更</p>
+      <input id="time" type="range" max="1000" min="0" value="0" aria-label="試走の再生位置">
+      <div class="transport">
+        <button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M8 6v12M16 6v12"/></svg><span id="sample"></span></button>
+        <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-5v16l-5-5H4z"/><path id="waves" d="m17 10 5 5m0-5-5 5"/></svg><span id="soundText"></span></button>
+        <button id="peak" data-en="Highlight">見どころへ</button>
+      </div>
+      <div id="live" aria-label="データ"></div>
+      <p id="alertText" role="status"></p>
+    </section>
+    <section class="conversation">
+      <div class="modebar">
+        <button data-tab="build" data-en="Design">つくる</button>
+        <button data-tab="muse" data-en="Ask Muse">Museに頼む</button>
+        <button data-tab="game" data-en="Play">チャレンジ</button>
+      </div>
+      <div id="buildTab">
+      <div class="styles" role="group" aria-label="Design">
+        <button data-face="dial"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 16a10 10 0 1 1 20 0M12 14l5-6"/><circle cx="12" cy="14" r="1"/></svg><span data-en="Dial">リング</span></button>
+        <button data-face="big"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 8V3h6m6 0h6v5M3 12v5h6m6 0h6v-5"/></svg><span data-en="Big">大きく</span></button>
+        <button data-face="retro"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 11v5M9 8v8M15 5v11M21 2v14"/></svg><span data-en="Retro">レトロ</span></button>
+        <button data-face="dog"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M3 11 4 2l6 5h4l6-5 1 9q3 9-9 9T3 11Z M8 12h.5M15 12h.5M11 15h2"/></svg><span data-en="Shiba">柴犬</span></button>
+      </div>
+      <div class="colors" role="group" aria-label="Digit color"></div>
+      <div class="pair">
+        <button id="layout" data-en="Multi-gauge">マルチメーター</button>
+        <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-2 4-3m5-6c1-1 2-3 5-3h2m-3-3 3 3-3 3"/></svg><span data-en="Surprise me">おまかせ</span></button>
+      </div>
+      <div class="scenes">
+        <button data-scene="coast" data-en="Coast">海沿い</button>
+        <button data-scene="night" data-en="City lights">夜の街</button>
+        <button data-scene="pass" data-en="Mountain">峠道</button>
+
+      </div>
+      <details id="controls">
+        <summary data-en="Adjust readings and alerts">表示項目やお知らせを調整</summary>
+        <div class="fields">
+          <label><span data-en="Main">中央</span><select id="main"></select></label>
+          <label><span data-en="Bottom left">左下</span><select id="left"></select></label>
+          <label><span data-en="Bottom right">右下</span><select id="right"></select></label>
+          <label><span id="warning"></span><select id="alert"></select></label>
+        </div>
+        <button id="reset" data-en="Reset design">最初に戻す</button>
+      </details>
+
+      <button id="toMuse" class="primary" data-en="Customize with your Muse →">あなたのMuseでアレンジ →</button>
+      </div>
+      <div id="museTab" hidden>
+      <p class="invite" data-en="Ask your Muse to send a test drive GIF or picture. If attachments aren’t supported, ask for a link.">あなたのMuseに、試走のGIFや画像を頼めます。画像を送れないときは、試走リンクで見られます。</p>
+      <label for="wish" data-en="What would you like to change?">どんなメーターにしたい？</label>
+      <textarea id="wish" maxlength="300" rows="2" placeholder="例　私に似合うメーターで、夜の街を走って"></textarea>
+      <div class="ideas">
+        <button data-idea="orange" data-en="Orange digits">数字だけオレンジに</button>
+        <button data-idea="hot" data-en="Alert at 40°C">40℃で教えて</button>
+        <button data-idea="sport" data-en="Retro tachometer">レトロな回転計</button>
+        <button data-idea="oil" data-en="Oil at top right">油温は右上に</button>
+        <button data-idea="dog" data-en="A Shiba as co-pilot">助手席に柴犬</button>
+        <button data-idea="noise" data-en="Rattle lamp">異音で点灯</button>
+      </div>
+      <button id="copy" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span data-en="Copy prompt for Muse">Museに送る文をコピー</span></button>
+      <p id="next" data-en="Paste into your Muse chat and ask for a test drive. You can keep refining the design in the same chat.">Museの会話に貼り付けて送ってください。「もっと大きく」など、続きも会話で頼めます。</p>
+      <details id="load">
+        <summary data-en="Open a reply from Muse manually">Museのリンクが開けないとき</summary>
+        <p data-en="Paste the link or design code from Muse here. Only display settings are read.">Museの返事にあるリンクか設定を貼ってください。表示の設定だけを読み取ります。</p>
+        <input id="reply" type="text" autocomplete="off" spellcheck="false" aria-label="Muse" maxlength="1500" placeholder="big.charge.temp.range.orange.40.night">
+        <button id="apply" data-en="Show design">メーターに反映</button>
+        <p id="error" role="alert"></p>
+      </details>
+      </div>
+      <div id="gameTab" hidden>
+        <h2 data-en="Stop on the target">ぴったりで止めよう</h2>
+        <p id="rule"></p>
+        <div id="target"></div>
+        <button id="challenge" class="primary"></button>
+        <p id="result" role="status"></p>
+        <p id="best"></p>
+        <div class="pair" id="afterGame" hidden>
+          <button id="scoreShare" data-en="Share score">結果とお題を共有</button>
+          <button id="nextGame" data-en="Next challenge →">次のお題へ →</button>
+        </div>
+      </div>
+      <p id="description"></p>
+      <div class="keep"><button id="undo" data-en="Undo" disabled>元に戻す</button><button id="pin" data-en="Save design">お気に入りに保存</button><button id="collection" data-en="My designs">お気に入り</button></div>
+      <div class="download"><button id="save" data-en="Save picture">画像を保存</button><button id="movie" data-en="Save 6s GIF">6秒のGIFを保存</button></div>
+      <a id="download" hidden></a>
+    </section>
+  </main>
+  <footer>
+    <span data-en="Simulated readings and sounds. For play, not vehicle diagnostics.">模擬データで遊ぶ体験版です。実車の診断には使えません。</span>
+    <a href="muse.txt" data-en="For Muse · Create a GIF for this chat">Muse用・会話で試走GIFを作る手順</a>
+    <a id="lab" href="?view=studio" data-en="Design studio">制作スタジオ</a>
+    <a id="project" data-en="About the in-car display ↗">車で使うには ↗</a>
+  </footer>
+  </div>
+  <dialog id="shelf">
+    <h2 data-en="My dashboards">お気に入り</h2>
+    <p data-en="Saved on this browser only, up to 12 designs.">このブラウザだけに、12件まで保存できます。</p>
+    <div id="saved"></div>
+    <button id="back" data-en="Close">閉じる</button>
+  </dialog>
+  <dialog id="picker">
+    <h2 data-en="What goes here?">ここに何を表示する？</h2>
+    <canvas id="mini" width="640" height="480"></canvas>
+    <div class="fields">
+      <label><span data-en="Position">場所</span><select id="pos"></select></label>
+      <label><span data-en="Reading">表示する項目</span><select id="signal"></select></label>
+      <label id="vizLabel"><span data-en="Display">表示方法</span><select id="viz"></select></label>
+      <label id="tintLabel"><span data-en="Color">色</span><select id="tint"></select></label>
+      <label id="thresholdLabel"><span data-en="Highlight at or above">この値以上で点灯</span><input type="number" id="threshold" min="-9999" max="9999" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="pair"><button id="cancel" data-en="Cancel">キャンセル</button><button id="use" data-en="Apply">決定</button></div>
+  </dialog>
+  <dialog id="manual">
+    <h2 id="manualTitle"></h2>
+    <textarea id="content" readonly rows="7"></textarea>
+    <button class="primary" id="close" data-en="Close">閉じる</button>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <noscript>For Muse, open <a href="muse.txt">muse.txt</a> to generate a dashboard for this chat. JavaScriptを有効にしてください。 Please enable JavaScript.</noscript>
+</body>
+</html>

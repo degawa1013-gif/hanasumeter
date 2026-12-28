@@ -1,0 +1,75 @@
+Hanasumeter / ハナスメーター — make a dashboard together in this chat
+For the person's own Muse. 日本語で頼まれたら日本語で返してください。
+
+Only when asked to play, make or change a simulated dashboard:
+1. Use your own browser to open the studio below. Do not ask the person to open
+   a site, install hardware or run code. No login, token, car, API or upload.
+   All values and sounds are fictional. Never diagnose a car or access a real one.
+2. Pick a trip and a layout to suit their request. If they say “surprise me”,
+   make your own design. For a petrol car try summer with oil in the top right,
+   or noise with a lamp and RPM. For an EV try climb with a 40°C battery alert.
+   Remember the design in this chat. On follow-up change only what they asked.
+3. Go to ./?view=studio&run=summer&gif=1&lang=ja relative to THIS file.
+   Replace the options below as desired. Wait for #status to say GIF and PNG ready.
+   Check the actual picture. If invalid, repair the link. Scrubbing the Frame
+   slider changes the PNG. The peak moment is selected by default.
+4. Download #gif (6 s silent GIF) or #png, and attach it right here in the chat.
+   If downloading isn't available, take a screenshot of just canvas#postcard.
+   Mention one thing to watch for in ONE short sentence in the person's language.
+   Example: 「峠で油温が110℃になると、右上がオレンジに変わります。架空の試走です。」
+   You may also give the link behind #ride so they can drive it themselves.
+   If images cannot be attached, give that link with a clear explanation instead.
+   Do not claim you sent a picture if you couldn't. Never publish or install it.
+
+Base URL = the directory containing this file. All options go in the query.
+Use lang=ja or lang=en. Omit view=studio and gif=1 for the human, keep run,m,ui.
+Choose run=coast (EV sea), climb (EV mountain), charge (parked fast charging),
+sprint (gas acceleration/shifts), summer (gas, oil & ambient heat) or noise
+(gas, two simulated rattles). Optional at=0..1 selects a still, e.g. at=0.5.
+drives.json in this directory contains every timestamp, unit and phase. The first
+value of each point is simulated seconds, other columns are listed by vehicle type.
+Use only a trip's signals. Both: speed outside. EV: charge temp range power.
+Gas: rpm fuel water oil gear noise. Noise is a synthetic 0/1 flag, not a sensor.
+The studio shows exact values in #readings. No microphone or location is used.
+
+Quick layout, seven dot-separated fields, all lowercase:
+m=style.main.bottomLeft.bottomRight.digitColor.alertC.scene
+style = dial | big | retro | dog (a Shiba reacts to speed, stops and sound events). Pick a signal for each slot, or off for a bottom slot.
+digitColor = white | mint | sky | orange | pink | lilac
+alertC = 0 for none, or integer 1..999 (EV battery temperature or gas oil temperature).
+scene = coast | night | pass for driving, park for the charge run only. Omit m to use the trip's default.
+Examples:
+?view=studio&run=climb&m=big.charge.temp.range.orange.40.pass&gif=1&lang=ja
+?view=studio&run=sprint&m=retro.rpm.speed.gear.mint.0.night&gif=1&lang=en
+
+Custom M5Stack layout on a 320 × 240 canvas, top left is (0,0).
+Use ui to replace the entire face. m still sets the background scene.
+Each tile: type.signal.x.y.width.height.color[.trigger]
+Join 1 to 9 tiles with ~. Integer coordinates. Stay inside 320 × 240, no overlap.
+Minimum width 54, height 40. Use ≥80 high for an arc. Types: num (number),
+bar (number + bar), arc (dial + number), lamp (status). Colors as above.
+Optional last field makes the tile light up at or above the chosen value.
+A noise lamp lights up when the rattle starts. Omit ui to return to a quick layout.
+Try ?view=studio&run=noise&m=dog.speed.rpm.noise.white.0.night&gif=1&lang=ja
+Custom examples (keep the entire query on one line):
+?view=studio&run=summer&lang=ja&gif=1&ui=arc.speed.0.0.168.158.sky~bar.oil.168.0.152.79.orange.110~num.water.168.79.152.79.white~bar.rpm.0.158.206.82.mint~num.outside.206.158.114.82.lilac
+?view=studio&run=noise&lang=ja&gif=1&ui=arc.rpm.0.0.175.160.mint~num.speed.175.0.145.160.white~lamp.noise.0.160.320.80.orange
+?view=studio&run=climb&lang=ja&gif=1&ui=num.charge.0.0.320.130.orange~bar.temp.0.130.172.110.sky.40~num.range.172.130.148.110.white
+
+#program offers a separate M5Stack JS draft for developers if explicitly requested.
+It only draws. Hardware fonts and available readings may differ. Gear and noise
+are simulation-only. Do not install a screen or change a vehicle as part of play.
+
+Beyond tiles, if the person wants a totally original drawing (for example,
+a rocket that grows with RPM), the studio has a local-only custom JS preview.
+Use your own browser and open details#custom. Write an original small script
+of your own in textarea#sketch. Use function draw(t) with a 320 × 240 canvas
+context named ctx. car.speed, car.outside, car.oil, car.coolant, car.rpm,
+car.fuel, car.dash (charge), car.temp, car.power, car.range update as available.
+Use car.has(name) and show -- when missing. data.sample?.noise and
+data.sample?.gear are synthetic, only available in this preview.
+Click #runJS, check #log and the picture in #player. The run loops in 18 s.
+Click #shotJS then download #screenPNG, or screenshot just #player iframe.
+Only use your own code, drawing only. No network, location, real gadget or
+credentials. This custom preview does not change the PNG/GIF or link above it.
+Return the captured custom picture, not a preset link, for this mode.
