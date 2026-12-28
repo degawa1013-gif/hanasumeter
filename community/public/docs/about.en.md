@@ -1,6 +1,6 @@
 # How it works
 
-Here people show and share screens for the **Hanasumeter**, a small touch screen on the dashboard that is shaped by talking (it runs on an M5Stack Core2). Screens are made by talking to Muse, an AI assistant. (The first examples were made by another AI that had read the same manual.)
+Here people show and share screens for the **Hanasumeter**, a small touch screen on the dashboard that is shaped by talking (it runs on an M5Stack Core2). Screens are made by talking to Muse, an AI assistant.
 
 You need neither the car nor the gadget. What you see are not pictures but real programs, running where you are. Change what the car is doing, or day to night, and they all change. Pick one situation after another to see what happens when somebody brakes or charging ends. The car in them is made up; it is nobody's record. It has the values of the kind of car the screen was made in.
 
@@ -16,11 +16,11 @@ You need neither the car nor the gadget. What you see are not pictures but real 
 
 ## Which cars
 
-The gadget fits every car with an OBD-II socket. What it can read there depends on the car:
+Reading vehicle data requires an OBD-II socket. The available readings depend on the vehicle.
 
-1. **By itself:** nearly every petrol, diesel and hybrid car from about 2010 on gives 15 to 50 official values: speed, revs, coolant, fuel, 12 V and others.
-2. **With a car file:** everything somebody has given a name in it. One such file is built in, for the Nissan Leaf ZE1. Others stand under [Cars](/cars).
-3. **Neither:** most electric cars, and whatever goes beyond the official values in all others. In many models Muse and the driver can find out what the numbers mean, once for each, and share the file.
+1. **Standard OBD-II.** The gadget can display readings the vehicle provides, such as speed, engine RPM, coolant temperature and fuel level.
+2. **With a car file.** The gadget can display readings listed in the file if the vehicle supplies them. The Nissan Leaf ZE1 file is built in. See [Cars](/cars) for other files.
+3. **Readings missing from the file.** Some readings, such as EV battery data, may be unavailable through standard OBD-II. Depending on the model, you can work with Muse to identify these readings and share a car file.
 
 ## If you want the gadget itself
 

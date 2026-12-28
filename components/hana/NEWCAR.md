@@ -108,7 +108,7 @@ Read the reasons; `goes with the speed: 8.62 for each km/h` is a shaft or a whee
    yours. For lines you add by hand take the common names (PROGRAMS.md). Look at all of them, improve the words in English and Japanese, and never write an odometer value, a place or a date into them.
 2. `car check`, load it (step 4.1), and show the driver what their car says now: `hana.car {"names":"..."}`, a screen (`hana.screen`).
 3. After the next drive, on another day, with the odometer read aloud before and after: `python3 hanadata.py car prove`. It tests every name in the file against that day: `holds`; `doesn't hold` (one grade down: say so, take
-   it out or correct it); `its place shows coolantTemp: is the name right?` (the place is right, but nobody has tested what somebody called it: ask the driver, or change the name in its line); `can't be told`. Then load the file again.
+   it out or correct it); `its place shows coolantTemp: is the name right?` (the location is correct, but the label is unverified: ask the driver, or change the name in its line); `can't be told`. Then load the file again.
    A stranger's file goes the same way: until its names have held on this car, they are "probably" at most.
 
 Tell the driver the count, for example: 「27 個のうち 19 個は確か、6 個はたぶん、2 個は違っていたので消した」 "Of 27 numbers 19 are sure, 6 probable, and 2 were wrong, so I took them out."

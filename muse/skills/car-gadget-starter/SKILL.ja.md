@@ -11,7 +11,7 @@
 
 ## 最初の準備
 
-https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.ja.md を読んで、そのとおりに進める。どの車かを聞くことから始まる。動くもの、だれも試していないもの、動かないものの一覧がある。
+https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.ja.md を読んで、そのとおりに進める。どの車かを聞くことから始まる。実機での確認状況と非対応の機器を一覧で確認できる。
 
 ## うまくいかないとき
 

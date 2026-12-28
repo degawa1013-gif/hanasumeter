@@ -11,7 +11,7 @@ For everything around the gadget in the user's car that is not daily use: first 
 
 ## First set-up
 
-Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md and follow it. It begins with the question which car it is, and has a list of what works, what nobody has tried and what doesn't.
+Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md and follow it. It begins with the question which car it is, and has a list of tested, untested and unsupported hardware.
 
 ## Something doesn't work
 

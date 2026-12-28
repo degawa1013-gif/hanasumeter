@@ -22,7 +22,7 @@ Any car:
 
 - A new gadget knows no car. First it asks for the official OBD-II values (speed, revs, coolant, fuel ...), with short and with long addresses (29 bits), and records them with their names. If there are none, it asks the one question by which it knows the car whose file is built in, a Nissan Leaf ZE1
 - In a car that gives the official values but has no file, the gadget says so once, on the screen and to Muse, who then asks for make, model and year
-- When nothing in the car answers although the gadget has USB power, the screen says so, and `hana.car` tells Muse what to do: either the car is off, or nobody has a file for it yet
+- When nothing in the car answers although the gadget has USB power, the screen says so, and `hana.car` tells Muse what to do: either the car is off, or the device has no matching car file
 - The built-in page shows what the car has. In a car with an engine that is speed, revs, coolant and fuel (or outside temperature and 12 V, where it doesn't tell those), and its bar shows the revs
 - Coolant, oil and fuel are values of the gadget itself, as charge and power are: `car.coolant`, `car.oil`, `car.fuel` with their history, three columns at the end of the CSV, `hana.record` with `engine`, and an alert on a hot engine and an empty tank in every new gadget. An alert on a value the car hasn't got is refused
 - Trouble codes of an engine are read in the way the law has for it (services 03 and 07), parked, after the driver's touch

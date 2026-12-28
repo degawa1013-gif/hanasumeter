@@ -15,7 +15,7 @@ Every field of every line is checked, and a file is refused at the first thing t
 car	acme-dot-2019	Acme Dot (2019), 660 cc	petrol
 bus	11	500
 ecu	ENGINE	7E0	7E8	free	5	0100-01E0 2100-2160	engine
-ecu	METER	7C0	7C8	parked	5	-	instrument cluster: nobody knows this address yet, so only while parked
+ecu	METER	7C0	7C8	parked	5	-	instrument cluster: unlisted address, query only while parked
 num	7E0	0100 010D/1 010C/1 0105/5 0142/5 2105/5
 num	7C0	2101/10 220E01/60!
 sig	speed	7E0	010D	0	u8	1	0	km/h	1	0		42	1	vehicle speed	車速
@@ -45,7 +45,7 @@ const	mass	900
 | `sig` | name, address, request, byte, type, factor, offset, unit, count, step, none, typical, sure, meaning in English, meaning in Japanese |
 | `role` | role, name. For `gear` also the codes: `1P2R3N4D7B` |
 | `codes` | address, address of its answers, words: a computer that is asked for trouble codes when somebody wants them, only while parked. One that is never asked isn't asked for these either |
-| `const` | `mass` (kg, with driver), `air` (half rho cW A), `tyres` (rolling), `motor` (motor turns in rad per metre), `rpm_kmh` (motor turns per minute for each km/h; leave it out for an engine), `full_volts`. With the first four and the roles speed and torque the gadget works out the slope of the road. `ohms` (the whole battery) and `idle` (W that motor and inverter take while they turn) carry it over gaps in the readings, if `soc` comes in steps of a thousandth of a percent and `soc`, `ahr`, `volts` and `amps` come in one answer (same address, same request): in an answer of its own the charge would still be the old one when the readings begin again. `road` (metres of road for a metre worked out from the speed) and `odo` (kilometres on the odometer for a kilometre of road) make distances exact; leave out what nobody has measured |
+| `const` | `mass` (kg, with driver), `air` (half rho cW A), `tyres` (rolling), `motor` (motor turns in rad per metre), `rpm_kmh` (motor turns per minute for each km/h; leave it out for an engine), `full_volts`. With the first four and the roles speed and torque the gadget works out the slope of the road. `ohms` (the whole battery) and `idle` (W that motor and inverter take while they turn) carry it over gaps in the readings, if `soc` comes in steps of a thousandth of a percent and `soc`, `ahr`, `volts` and `amps` come in one answer (same address, same request): in an answer of its own the charge would still be the old one when the readings begin again. `road` (metres of road for a metre worked out from the speed) and `odo` (kilometres on the odometer for a kilometre of road) make distances exact; omit unmeasured values |
 
 An `ecu` line stands above the lines that use its address, a `sig` line above the `role` that names it.
 

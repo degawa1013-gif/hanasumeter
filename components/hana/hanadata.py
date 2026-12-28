@@ -778,7 +778,7 @@ def trips(a):
         elif x["away"] >= 60: notes.append(f" | {tr}: {x['away'] / 60:.0f} minutes of it weren't read. " + ("km has them, by the odometer" if x["odo"] else "km lacks them" if x["blank"] else "km has a guess for them, by the speed before and after"))
         body.append([tr, stamp(x["start"]), stamp(x["end"]), round(minutes, 1), round(far, 1) if km_ else None, *([round(x["soc"][0], 1), round(x["soc"][-1], 1)] if x["soc"] else [None, None]),
                      *([round(x["used"], 2), round(x["charged"], 2)] if kwh_ else [None, None]), round(read_[0] / read_[1], 2) if kwh_ and km_ and read_[0] > 0.5 and read_[1] > 0.05 else None])
-    fits = "" if not KWH or min(CAR.role(r)[11] for r in ("amps", "volts")) == 2 else " (~: probably; nobody has checked the scale of this car's current and voltage)"
+    fits = "" if not KWH or min(CAR.role(r)[11] for r in ("amps", "volts")) == 2 else " (~: probably; current and voltage scaling is unverified for this car)"
     way_ = f"{km:.1f} km in {moving / 3600:.1f} hours of driving" if any(b[4] is not None for b in body) else "no km, because " + ("nobody read the speed" if SPEED else "this car's file doesn't say where its speed is")
     print(f"# together: {way_}" + (f", {used:.1f} kWh used" + (f" ({way / spent:.2f} km/kWh)" if way > 0.5 and spent > 0.05 else "") + f", {charged:.1f} kWh charged while the gadget was reading{fits}. kWh used: out of the battery, less what braking gave back"
           if any(b[7] is not None for b in body) else "") + "".join(dark + notes) + (" | NOT all of it: " + "; ".join(missing) if missing else ""))

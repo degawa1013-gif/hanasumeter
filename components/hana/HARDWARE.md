@@ -1,6 +1,6 @@
 # The gadget's hardware
 
-This is for you, Muse. You can examine the gadget itself, correct it, and make things work that nobody prepared for: a sensor the user plugs in, a part of a new model that isn't recognised, a screen with wrong colours. No firmware update is needed. Read PROGRAMS.md first: everything below is used from the same programs.
+This is for you, Muse. You can inspect the gadget, add support for a sensor or an unrecognised component, and correct the display colours. No firmware update is needed. Read PROGRAMS.md first: everything below is used from the same programs.
 
 | Want | Use |
 |---|---|
@@ -47,7 +47,7 @@ function update() {
 - `hw.pin(26)` → `.write(1)`, `.read()`, `.analog()` (millivolts), `.pwm(hz, duty 0-1)` (four pins at most), `.mode('up' | 'down' | 'in' | 'out' | 'open' | 'off')`
 - `hw.leds(26, ['#f00', '#0f0', ...])`: a strip of WS2812 or SK6812 lights, up to 300
 - `const s = hw.serial({port: 'C', baud: 9600, line: text => {...}})` (or `rx`, `tx` pins, `data: bytes => {...}`) → `s.write(...)`, `s.close()`: serial things; one at a time. A satellite receiver needs none of this
-- `hw.provide('battery', () => percent)`, `'accel'` (() => [x, y, z] in g), `'touch'` (() => [x, y] or null): your program stands in for a part that the gadget doesn't know. A battery percentage can be put right on every gadget; `accel` and `touch` are refused where it has that part itself. When the program stops, that is over a moment later. See "A gadget whose touch chip nobody knows".
+- `hw.provide('battery', () => percent)`, `'accel'` (() => [x, y, z] in g), `'touch'` (() => [x, y] or null): your program stands in for a part that the gadget doesn't know. A battery percentage can be put right on every gadget; `accel` and `touch` are refused where it has that part itself. When the program stops, that is over a moment later. See "Unrecognised touch controllers".
 
 Put it into a background program (`hana.program`) and hand the values to the screens in `shared`: they get a history there. Each I2C exchange takes about a millisecond; read slow things every few seconds, not in every frame. Never wait in a loop: use `setTimeout`.
 
@@ -66,7 +66,7 @@ The same programs run on every model; `hw.board` and `hana.hardware` say which o
 - CoreS3, SE, Lite, StackChan: no strip and no vibration; a swipe up from the bottom edge starts a talk, so keep buttons out of the lowest 24 pixels. The SE has no motion sensor either.
 - If no vibration motor is there, `hana.vibrate` does nothing: use a sound or the screen as well.
 
-## A gadget whose touch chip nobody knows
+## Unrecognised touch controllers
 
 On a new model `hana.hardware` may show no touch chip among the parts. Then a program that reads the chip (or buttons on the sockets) and provides `touch` makes the pages usable: taps, drags, turning pages, touching a notice away. It does nothing else. What only a person may do needs a finger on a touch chip the firmware knows, and is not offered here: opening the microphone (the user talks to you in the phone app), approving a phone, setting the gadget up again by holding the strip, and saying that the car is parked. Without the last one, trouble codes, brakes, steering and shifter, and numbers the car has never answered (the official ones apart) stay unread with this gadget; `hana.car` says so. (Not in a Leaf ZE1: its built-in file tells the gear.) A provided `accel` is for programs only (`device.accel`): whether the car stands, the gadget judges by its own sensor or not at all.
 

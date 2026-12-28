@@ -5,7 +5,7 @@ python3 hanadata.py car, and then
   (nothing)               the car files here, and which car the recordings belong to
   check FILE              is it a proper car file? The first thing that can't be right, with its line. The gadget and the gallery check the same
   take FILE               somebody else's file for this car: checks it and puts it into cars/, under an id of its own if there is one with this id, and with nothing in it called sure
-  new ID "WORDS" KIND     a first file for a car nobody has written one for: cars/ID.car.tsv. ID: make-model-year in small letters (suzuki-spacia-2018);
+  new ID "WORDS" KIND     create a car file at cars/ID.car.tsv. ID: make-model-year in small letters (suzuki-spacia-2018);
                           KIND: petrol diesel hybrid plugin electric other. It holds the standard numbers and the computers this gadget knows to be harmless in that make
   add ID LIST.json [--year 2019]  candidates out of a public list, OBDb's (github.com/OBDb), into the car file ID: addresses, requests, names, scales, "probably" at most. LIST.json: fetched before, saved under
                           the name of its repository (Toyota-RAV4.json). Without --year the year in the ID counts. What the file knows already stays as it is
@@ -206,7 +206,7 @@ class Study:
         """proven: names of the file that have been found right on this car. Only they are something to compare with, and the official numbers, as the standard has them, whatever this file makes of them"""
         self.D, self.car, self.rec, self.found, self.notes = D, car, rec, [], []
         self.mass = (mass or car.consts.get("mass") or 0) * (car.kind == "electric")
-        if mass and not self.mass: self.notes.append("--mass is of no use here: in a car with an engine nobody knows which part of the work the battery does")
+        if mass and not self.mass: self.notes.append("--mass is unused for cars with engines because the battery’s share of the work is unknown")
         self.names = {e["tx"]: e["name"].title() for e in car.ecus}
         self.refs, self.taken, self.before, self.watt = {}, {}, {}, {}
         self.known = {(s[1], s[2], s[3]): s for s in car.sigs if s[1] != "GADGET"}

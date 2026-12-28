@@ -41,7 +41,7 @@ const SHEET = [
   { program: 'gate', car: 'standard-obd', paper: '#f0dfb9', ja: 'いま何速？|昔のスポーツカー|みたいに', en: 'Which gear am I|in? Like in old|sports cars', with: { speed: 41, rpm: 1886 } },
   { program: 'poster', paper: '#f2dcc4', ja: '航続距離|だけの|ポスターにして', en: 'A Bauhaus|poster with just|the range' },
   { program: 'cylinders', car: 'standard-obd', paper: '#cdeadf', ja: 'エンジンのなか|どうなってるの？|みせて！', en: 'What does it look|like inside|the engine?' },
-  { picture: 'by-muse.png', ja: 'これは|本物の\u00a0Muse\u00a0が|作りました', en: 'This one was|made by Muse|itself' },      // not made here: the gadget sent it on 24 December 2026. The program isn't in the repository, and nobody wrote down what was said for it
+  { picture: 'by-muse.png', ja: '夜の街と|車速、電池残量', en: 'City lights,|speed and charge' },
 ];
 // ---- thirty screens, each in the situation in which the gallery shows it, or in a better one ----
 const GRID = ['digital', 'chime', 'cells', 'scarf', 'starship', 'candle', 'heart', 'pump', 'gforce', 'warm-up', 'songs', 'poster', 'gate', 'nixie', 'cat', 'kettle', 'water', 'shake', 'noodles', 'fugu', 'mountain', 'cup', 'icicles', 'paper', 'scatter', 'cylinders', 'yen', 'train', 'race', 'heating'];

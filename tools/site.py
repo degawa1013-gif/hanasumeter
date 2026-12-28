@@ -16,9 +16,9 @@ BACK_EN = "{tried_en} It replaces what is on it now. To be able to go back, save
 BACK_JA = "{tried_ja}いま入っているものを上書きします。元に戻せるように、先に保存してください。Linux・macOS：`python3 -m venv ~/esptool && ~/esptool/bin/pip install esptool` のあと `~/esptool/bin/python -m esptool -p PORT read-flash 0 0x1000000 ~/factory.bin`（戻すときは `write-flash 0 ~/factory.bin`）。Windows：`py -m pip install esptool` のあと `py -m esptool -p PORT read-flash 0 0x1000000 factory.bin`。書き込みには約{min}分かかります。新しい版への入れ替えでは、「Erase device」（消去）にチェックを入れなければ、中身が残ります。人に渡す前には、もう一度書き込み、「Erase device」にチェックを入れて、トークンは入れないでください。本体にあなたのトークンが残っているためです。"
 BOARDS = [
     dict(board="core2", name="M5Stack Core2 (v1.0, v1.1, v1.3, AWS) or Tough", usb=["10c4:ea60", "1a86:55d4"], build="ble-public", chip="esp32", min=8,
-         tried_en="**Only the Core2 v1.1 has run on real hardware.** v1.0, v1.3, AWS and Tough have only been emulated: you would be the first.", tried_ja="**実機で動かしたのはCore2 v1.1だけです。** v1.0・v1.3・AWS・Toughは、エミュレーターで動かしただけです。"),
+         tried_en="**We tested a development build on Core2 v1.1.** Core2 v1.0, v1.3, AWS and Tough were tested in an emulator only. The distributed firmware is untested on hardware.", tried_ja="**Core2 v1.1 の実機で確認したのは開発版です。** v1.0・v1.3・AWS・Tough はエミュレーターでのみ確認しています。配布ファイルは実機未確認です。 "),
     dict(board="cores3", name="M5Stack CoreS3, CoreS3 SE, CoreS3-Lite or StackChan", usb=["303a:1001"], build="cores3-ble-public", chip="esp32s3", min=2,
-         tried_en="**None of these has run on real hardware yet, only in an emulator:** you would be the first.", tried_ja="**この仲間は、まだエミュレーターでしか動かしていません。** 本物では、あなたが最初の1人です。"),
+         tried_en="**We tested these models in an emulator only.**", tried_ja="**これらの機種はエミュレーターでのみ動作を確認しています。** "),
 ]
 
 
@@ -33,6 +33,25 @@ def say(js, lang, key, new):
     if len(found) != 2: sys.exit(f"i18n.js has changed in the SDK: {key}")
     m = found[lang]
     return js[:m.start()] + f"    {json.dumps(key)}: {json.dumps(new, ensure_ascii=False)}," + js[m.end():]
+
+
+def update_notes():
+    """Apply the same board notes to the current release artifact. Keep build.json tied to its firmware."""
+    out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "site"
+    if json.loads((out / "boards.json").read_text()) != [{k: b[k] for k in ("board", "name", "usb")} for b in BOARDS]:
+        sys.exit("The published installer uses different boards")
+    f = out / "i18n.js"
+    text = f.read_text()
+    for lang, template in enumerate((BACK_EN, BACK_JA)):
+        for board in BOARDS:
+            text = say(text, lang, "note." + board["board"], template.format(**board))
+    f.write_text(text)
+    # Keep all imports of a given module on the same URL, even with a cached installer.
+    old = "?v=" + json.loads((out / "build.json").read_text())["commit"]
+    for f in [out / "index.html", *out.glob("*.js")]:
+        text = f.read_text()
+        if old in text:
+            f.write_text(text.replace(old, "?v=" + os.environ["GITHUB_SHA"]))
 
 
 def licences():
