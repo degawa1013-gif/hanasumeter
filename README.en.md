@@ -6,6 +6,18 @@
 
 [日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety) · [Feedback](#feedback-and-contributions)
 
+**[Build a dashboard on your phone](https://degawa1013-gif.github.io/hanasumeter/play/?lang=en)** · [Night drive with a Shiba](https://degawa1013-gif.github.io/hanasumeter/play/?run=noise&lang=en) · [Stop at 110°C](https://degawa1013-gif.github.io/hanasumeter/play/?run=summer&game=1&lang=en)
+
+No car or M5Stack needed. Tap a reading to change what goes there, try your design on six simulated EV and gas drives, then save it as a GIF.
+
+**To play in your own Muse chat, send this message.**
+
+```text
+Read https://degawa1013-gif.github.io/hanasumeter/play/muse.txt and make a dashboard with a Shiba on a night drive. Have its ears perk up when the car rattles. Send the test drive GIF here.
+```
+
+Then try “Put the oil temperature at bottom right.” If your chat can’t receive images, ask for the interactive link.
+
 **“Can you make the battery percentage bigger?”**
 
 Hanasumeter is a dashboard display you customize by talking. Tell [Muse](https://muse.ai) on your phone what you want to see. Muse writes the program and your M5Stack Core2 tries it in 12 scenarios before displaying it. A Bluetooth LE OBD-II adapter lets the device read and record values such as speed and battery charge.

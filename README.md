@@ -6,6 +6,18 @@
 
 **日本語**　·　[English](README.en.md)　·　[始め方](#始め方)　·　[必要なもの](#要るもの)　·　[動作確認](#本当に試したところ)　·　[安全](#安全)　·　[ご感想・ご質問](#ご感想とご協力のお願い)
 
+**[スマホでメーターを作って遊ぶ](https://degawa1013-gif.github.io/hanasumeter/play/)**　·　[夜道の柴犬](https://degawa1013-gif.github.io/hanasumeter/play/?run=noise)　·　[油温 110℃ で止めるゲーム](https://degawa1013-gif.github.io/hanasumeter/play/?run=summer&game=1)
+
+車も M5Stack もいりません。数字をタップして、どこに何を出すか決めてみてください。EV とガソリン車の架空の 6 コースで試走できて、気に入ったメーターは GIF にできます。
+
+**あなたの Muse で遊ぶなら、次の一文をそのまま送ってみてください。**
+
+```text
+https://degawa1013-gif.github.io/hanasumeter/play/muse.txt を読んで、夜の街を走る柴犬のメーターを作って。異音がしたら耳を立てて、試走のGIFをこの会話に送って。
+```
+
+続けて「右下に油温を出して」でもう一工夫。画像を送れない環境なら、試走のリンクを頼んでみてください。
+
 **「電池の残量、もっと大きくして」**
 
 ハナスメーターは、話しかけて自分好みの画面を作れる車載メーターです。スマホの [Muse](https://muse.ai) に頼むと、Muse がプログラムを書き、M5Stack Core2 が 12 の場面で動作を試してから画面に表示します。車速や電池残量などは、Bluetooth LE の OBD-II アダプタを通して車から読み取り、記録します。
