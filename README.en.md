@@ -34,8 +34,6 @@ A place to show, like, install and remix screens, made for people with a gadget 
 
 ![Eight screens, each under the sentence it was made for](docs/gallery-prompts.png)
 
-*Only the city at night (bottom right) was made by Muse itself. The others were made by another AI that had read the same manuals. Values are samples.*
-
 In any car that answers ([which ones do](#which-cars)):
 
 - "Show me the speed, as big as it gets." · "Bigger." · "The one before was better."

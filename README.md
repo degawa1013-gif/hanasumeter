@@ -34,8 +34,6 @@ https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.ja.md �
 
 ![頼んだひとことと、できた画面 8 枚](docs/gallery-prompts.ja.png)
 
-*本物の Muse が作ったのは、右下の夜の街だけ。ほかは、同じ説明書を読んだ別の AI が作った。値は見本。*
-
 答える車なら、どれでも（どの車が答えるかは、[使える車](#使える車)）:
 
 - 「車速を、できるだけ大きく」「もっと大きく」「さっきの方がよかった」
