@@ -20,7 +20,10 @@
     $('wish').placeholder = 'Try a night drive with a dashboard that suits me';
   }
   const bad = tr('設定を読み取れませんでした。リンクをもう一度確認してください。','Could not read the design. Check the link and try again.');
-  if (params.get('view')==='studio') return openStudio(params,supplied,en);
+  if (params.get('view')==='studio') {
+    $('loading')?.remove();
+    return openStudio(params,supplied,en);
+  }
   const slug = base.pathname.split('/').filter(Boolean)[0], user = base.hostname.split('.')[0];
   $('project').href = base.hostname.endsWith('.github.io') && slug ?
     'https://github.com/' + user + '/' + slug + (en ? '/blob/main/README.en.md' : '') : '../';
@@ -435,8 +438,11 @@
   $('time').setAttribute('aria-label',tr('再生位置','Playback position'));
   if(!supplied) notice(bad);
   soundButton(); sync(); show(params.get('game')==='1'?'game':'build');
+  $('loading')?.remove();
+  $('human').hidden=false;
 })().catch(err=>{
   console.error(err);
+  document.getElementById('loading')?.remove();
   document.getElementById('failure').hidden=false;
   document.getElementById('failure').textContent='試走データを読み込めませんでした。ページを再読み込みしてください。 / Reload to retry.';
 });

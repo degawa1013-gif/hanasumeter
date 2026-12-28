@@ -27,7 +27,7 @@ function deviceProgram(design,en,simulate=false) {
 function openStudio(params, initial, en) {
   const $ = id => document.getElementById(id), ctx=$('postcard').getContext('2d');
   $('human').hidden=true; $('studio').hidden=false;
-  for(const run of Drive.ids) $('runInput').add(new Option(run,run));
+  for(const run of Drive.ids) $('runInput').add(new Option(Drive.info(run).title[en?1:0]+' ('+run+')',run));
   const run = initial?.run ?? (Drive.ids.includes(params.get('run')) ? params.get('run') : 'coast');
   $('runInput').value=run;
   $('designInput').value=params.get('m')??Design.defaults[run];
@@ -56,24 +56,25 @@ function openStudio(params, initial, en) {
     $('postcard').hidden=!design; $('readings').textContent='';
     $('exportGif').disabled=!design;
     if (!design) {
-      $('status').textContent='Invalid design. Check signal names, size, overlaps and the seven fields in muse.txt.';
+      $('status').textContent=en?'Invalid design. Check signal names, size, overlaps and the seven fields in muse.txt.':
+        'Invalid design · 項目名、枠の大きさや重なり、設定の7項目を確認してください。';
       return;
     }
     paint();
-    $('status').textContent='PNG ready · '+Design.encode(design);
+    $('status').textContent=(en?'PNG ready · ':'PNGを保存できます · ')+Design.encode(design);
     $('program').href=URL.createObjectURL(new Blob([deviceProgram(design,en)],{type:'text/javascript'}));
   }
   async function movie() {
     if(!design) return;
     const request=++version;
     drop('gif'); $('exportGif').disabled=true;
-    $('status').textContent='Making GIF…';
+    $('status').textContent=en?'Making GIF…':'GIFを作成中…';
     try {
       const blob=await testDrive(design,en);
       if (request!==version) return;
       $('gif').href=URL.createObjectURL(blob);
-      $('status').textContent='GIF and PNG ready · '+Design.encode(design);
-    } catch { if(request===version) $('status').textContent='GIF unavailable. PNG ready.'; }
+      $('status').textContent='GIF and PNG ready · '+(en?Design.encode(design):'GIFとPNGを保存できます');
+    } catch { if(request===version) $('status').textContent=en?'GIF unavailable. PNG ready.':'GIFを作れませんでした。PNGを保存できます。'; }
     finally { if(request===version) $('exportGif').disabled=false; }
   }
   $('position').oninput=()=>{ frame=Number($('position').value)/100; paint(); };

@@ -260,3 +260,7 @@ button:disabled { opacity:.46; cursor:default }
 
 .playing #cue { font-variant-numeric:tabular-nums; color:#91ffdb; background:#061126ed; font-size:clamp(12px,3.6vw,16px) }
 .playing #alertText { display:none }
+#loading { text-align:center; padding: clamp(70px,25svh,230px) 16px 30px; color:#87ccff; font-size:22px }
+#status { min-height:3.5em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+#studio .actions { gap:6px; flex-wrap:wrap }
+#studio .actions a { padding-inline:10px; font-size:14px }

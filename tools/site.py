@@ -52,7 +52,12 @@ def add_play(out):
         owner, name = repo.split("/")
         f = dst / "index.html"
         base = f"https://{owner.lower()}.github.io/{name}/play/"
-        f.write_text(change(f.read_text(), 'content="share.png"', f'content="{base}share.png"', "play/index.html"))
+        html = change(f.read_text(), 'content="share.png"', f'content="{base}share.png"', "play/index.html")
+        # A cached script from a previous release may expect a different DOM.
+        sha = os.environ.get("GITHUB_SHA", "")
+        if re.fullmatch(r"[0-9a-f]{40}", sha):
+            html = re.sub(r'((?:src|href)="[a-z]+\.(?:js|css))"', rf'\1?v={sha}"', html)
+        f.write_text(html)
 
 
 def update_notes():

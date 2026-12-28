@@ -20,6 +20,7 @@ const pageFor=async(width,locale)=>{
   p.on('response',r=>{if(!r.ok() && r.status()!==304) errors.push(r.url()+' '+r.status());});
   if(!process.env.PLAY_LIVE) await p.route('**/*',async r=>{
     const url=r.request().url().split('?')[0];
+    if(url===base+'drives.json' && width===320) await new Promise(resolve=>setTimeout(resolve,350));
     if(url.startsWith('blob:')) return r.continue();
     if(!url.startsWith(base)) {errors.push('outgoing '+url);return r.abort();}
     const path=join(folder,url.slice(base.length)||'index.html');
@@ -71,7 +72,9 @@ try{
     assert.ok(u.includes('bar.outside.168.0.152.79.pink.36'),u);
     await tap(p,'#pin'); await tap(p,'#undo');
     assert.ok(!(await p.getAttribute('#lab','href')).includes('pink.36'));
-    await p.reload(); await tap(p,'#collection'); await tap(p,'#saved button:first-child');
+    await p.reload();
+    // The first tap during a slow reload must wait for the saved designs to be available.
+    await tap(p,'#collection'); await tap(p,'#saved button:first-child');
     assert.equal(await p.getAttribute('#lab','href'),u);
     await tap(p,'#collection');await tap(p,'#saved button:last-child'); await tap(p,'#back');
     await p.selectOption('#run','noise');
@@ -133,10 +136,10 @@ try{
     assert.equal(obj.run,new URL(base+q).searchParams.get('run'));
     assert.equal(await p.getAttribute('#ride','href'),obj.url);
     assert.equal(await size(p),0);
+    await p.waitForSelector('#gif[href]',{timeout:30000});
     const png=await getFile(p,'#png');
     assert.equal(png.readUInt32BE(16),960);
     assert.equal((await getFile(p,'#program')).includes('function draw()'),true);
-    await p.waitForSelector('#gif[href]',{timeout:30000});
     const gif=await getFile(p,'#gif');
     assert.equal(gif.toString('ascii',0,6),'GIF89a');
     assert.equal(gif[gif.length-1],59);
