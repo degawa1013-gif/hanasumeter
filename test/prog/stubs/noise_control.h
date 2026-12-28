@@ -1,0 +1,9 @@
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+#include "cJSON.h"
+typedef uint32_t noise_ctrl_session_generation_t;
+#define NOISE_TASK_USER 0
+#define noise_ctrl_task_hold(a, b) ((void)0)
+bool noise_ctrl_is_connected(void);
+void noise_ctrl_send_command_result(noise_ctrl_session_generation_t gen, const char *id, cJSON *result);

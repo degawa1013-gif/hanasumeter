@@ -1,0 +1,5 @@
+# a draft: no speed yet. The gadget and hanadata.py take it, for finding out; the gallery doesn't
+# car file 1
+car	acme-volt-2021	Invented electric car nobody knows yet	electric
+ecu	BATTERY	7E4	7EC	parked	5	2100-2160	perhaps the battery
+num	7E4	220101 220105

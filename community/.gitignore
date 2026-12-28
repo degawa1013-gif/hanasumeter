@@ -1,0 +1,9 @@
+.data/
+node_modules/
+.wrangler/
+__pycache__/
+*.sqlite*
+public/fonts/
+# what the way back leaves here (README.md): these files hold accounts
+/*.sql
+.dev.vars*

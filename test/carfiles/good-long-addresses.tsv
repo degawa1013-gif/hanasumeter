@@ -1,0 +1,14 @@
+# ok: 29-bit addresses, as Honda has them
+# car file 1
+car	honda-dot-2020	Invented car with long addresses	hybrid
+bus	29	500
+ecu	ENGINE	18DA10F1	18DAF110	free	5	0100-01E0	engine
+ecu	BATTERY	18DA01F1	18DAF101	free	0	-	battery
+ecu	BRAKES	18DA28F1	18DAF128	parked	5	-	brakes
+num	18DA10F1	010D/1 010C/1
+num	18DA01F1	222001/2
+sig	speed	18DA10F1	010D	0	u8	1	0	km/h	1	0		42	1	vehicle speed	車速
+sig	soc	18DA01F1	222001	0	u8	0.5	0	%	1	0		60	0	charge	残量
+role	speed	speed
+role	soc	soc
+codes	18DA28F1	18DAF128	brakes

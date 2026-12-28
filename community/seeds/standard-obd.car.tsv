@@ -1,0 +1,66 @@
+# car file 1
+car	standard-obd	Any car with standard OBD	other
+bus	11	500
+ecu	ENGINE	7E0	7E8	free	5	0100-01E0	engine
+num	7E0	010D/1 010C/1 0149/1 015A/1 0162/1 0104/2 0111/2 0110/2 0166/2 010B/2 0170/2 015E/2 019D/2 0161/2
+num	7E0	01A4/2 019A/2 0145/4 014C/4 010E/4 0106/4 0123/4 0134/4 0124/4 0144/4 0105/5 0167/5 015C/5 0142/5
+num	7E0	015B/5 010F/10 0168/10 013C/10 0178/10 017C/10 012F/10 0107/10 010A/10 012C/10 01A6/10 011F/10 0133/30 0146/30
+num	7E0	0121/60 0131/60 0130/60 0151/3600 0163/3600
+sig	speed	7E0	010D	0	u8	1	0	km/h	1	0		42	1	vehicle speed, whole km/h; in programs car.speed	車速
+sig	rpm	7E0	010C	0	u16	0.25	0	rpm	1	0		1800	1	engine speed; in programs car.rpm	エンジン回転数
+sig	engineLoad	7E0	0104	0	u8	0.392156863	0	%	1	0		35	1	how hard the engine works, of what it could give at this speed	エンジンの負荷
+sig	accelerator	7E0	0149	0	u8	0.392156863	0	%	1	0		18	1	accelerator pedal; about 15 released, about 80 floored on many cars	アクセル開度
+sig	acceleratorRel	7E0	015A	0	u8	0.392156863	0	%	1	0		6	1	accelerator pedal, counted from its rest	アクセル開度（放した所から）
+sig	throttle	7E0	0111	0	u8	0.392156863	0	%	1	0		20	1	throttle plate	スロットル開度
+sig	throttleRel	7E0	0145	0	u8	0.392156863	0	%	1	0		6	1	throttle plate, counted from its rest	スロットル開度（閉じた所から）
+sig	throttleWanted	7E0	014C	0	u8	0.392156863	0	%	1	0		7	1	throttle plate, wanted	スロットルの目標
+sig	airFlow	7E0	0110	0	u16	0.01	0	g/s	1	0		12	1	air the engine draws in	吸入空気量
+sig	airFlowA	7E0	0166	1	u16	0.03125	0	g/s	1	0		12	1	air the engine draws in, first sensor, on cars with the newer report	吸入空気量（新しい形式）
+sig	intakePressure	7E0	010B	0	u8	1	0	kPa	1	0		45	1	pressure in the intake, absolute; more than airPressure: the turbo is pushing	吸気管の圧力（絶対圧）
+sig	boost	7E0	0170	3	u16	0.03125	0	kPa	1	0		140	1	boost pressure, absolute, first turbo	過給圧（絶対圧）
+sig	airPressure	7E0	0133	0	u8	1	0	kPa	1	0		100	1	pressure of the outside air; falls by about 1 for every 90 m up	大気圧
+sig	sparkAdvance	7E0	010E	0	u8	0.5	-64	°	1	0		18	1	ignition before top dead centre	点火時期（上死点前）
+sig	coolantTemp	7E0	0105	0	u8	1	-40	°C	1	0		88	1	engine coolant temperature	エンジン冷却水の温度
+sig	coolantTemp1	7E0	0167	1	u8	1	-40	°C	1	0		88	1	engine coolant temperature, first sensor, on cars with the newer report	エンジン冷却水の温度（新しい形式）
+sig	oilTemp	7E0	015C	0	u8	1	-40	°C	1	0		92	1	engine oil temperature	エンジンオイルの温度
+sig	intakeTemp	7E0	010F	0	u8	1	-40	°C	1	0		28	1	temperature of the air drawn in	吸気の温度
+sig	intakeTemp1	7E0	0168	1	u8	1	-40	°C	1	0		28	1	temperature of the air drawn in, first sensor, on cars with the newer report	吸気の温度（新しい形式）
+sig	outside	7E0	0146	0	u8	1	-40	°C	1	0		18	1	outside temperature; in programs car.outside	外気温
+sig	catalystTemp	7E0	013C	0	u16	0.1	-40	°C	1	0		520	1	catalytic converter temperature	触媒の温度
+sig	exhaustTemp	7E0	0178	1	u16	0.1	-40	°C	1	0		300	1	exhaust temperature, first sensor	排気の温度
+sig	dpfTemp	7E0	017C	1	u16	0.1	-40	°C	1	0		250	1	temperature in front of the diesel particle filter	ディーゼルの微粒子フィルターの温度
+sig	v12	7E0	0142	0	u16	0.001	0	V	1	0		14.1	1	12 V system, at the engine computer; in programs car.v12	12V の電圧
+sig	fuelLevel	7E0	012F	0	u8	0.392156863	0	%	1	0		60	1	fuel in the tank; sloshes in bends, so take a mean	燃料の残り
+sig	fuelRate	7E0	015E	0	u16	0.05	0	L/h	1	0		3.2	1	fuel burnt per hour	燃料の消費（毎時）
+sig	fuelGrams	7E0	019D	0	u16	0.02	0	g/s	1	0		0.6	1	fuel burnt per second	燃料の消費（毎秒）
+sig	fuelType	7E0	0151	0	u8	1	0		1	0		1	1	kind of fuel: 1 petrol, 4 diesel, 5 LPG, 6 natural gas, 8 electric, 17 petrol hybrid, 19 diesel hybrid	燃料の種類
+sig	fuelTrimShort	7E0	0106	0	u8	0.78125	-100	%	1	0		1	1	correction of the fuel right now	燃料の補正（いま）
+sig	fuelTrimLong	7E0	0107	0	u8	0.78125	-100	%	1	0		2	1	correction of the fuel the engine has learnt; far from 0 for long: look into it	燃料の補正（学習値）
+sig	fuelPressure	7E0	010A	0	u8	3	0	kPa	1	0		350	1	fuel pressure	燃料の圧力
+sig	fuelRailPressure	7E0	0123	0	u16	10	0	kPa	1	0		5000	1	fuel pressure of an engine with direct injection or a diesel	燃料の圧力（直噴・ディーゼル）
+sig	lambda	7E0	0134	0	u16	0.000030517578125	0		1	0		1	1	mixture at the first sensor: 1 is just right, below 1 rich, above lean	空燃比（1 がちょうど）
+sig	lambdaO2	7E0	0124	0	u16	0.000030517578125	0		1	0		1	1	the same on cars that report the sensor's voltage with it	空燃比（電圧つきで報告する車）
+sig	lambdaWanted	7E0	0144	0	u16	0.000030517578125	0		1	0		1	1	mixture the engine aims at	空燃比の目標
+sig	egr	7E0	012C	0	u8	0.392156863	0	%	1	0		10	1	exhaust gas led back into the engine, wanted	排気再循環の目標
+sig	torquePercent	7E0	0162	0	u8	1	-125	%	1	0		30	1	engine torque, in percent of torqueReference	エンジンのトルク（基準に対して）
+sig	torqueWantedPercent	7E0	0161	0	u8	1	-125	%	1	0		32	1	engine torque the driver asks for, in percent of torqueReference	求められたトルク（基準に対して）
+sig	torqueReference	7E0	0163	0	u16	1	0	Nm	1	0		150	1	engine torque that 100 percent stands for	トルクの基準
+sig	gearRatio	7E0	01A4	2	u16	0.001	0		1	0		1.8	1	ratio of the gearbox right now	いまの変速比
+sig	soc	7E0	015B	0	u8	0.392156863	0	%	1	0		55	1	charge of the hybrid or drive battery; in programs car.soc	駆動用電池の残量
+sig	hybridVolts	7E0	019A	2	u16	0.015625	0	V	1	0		210	1	voltage of the hybrid battery	駆動用電池の電圧
+sig	hybridAmps	7E0	019A	4	s16	0.1	0	A	1	0		8	1	current of the hybrid battery; which sign means charging has not been checked on a car	駆動用電池の電流
+sig	odo	7E0	01A6	0	u32	0.1	0	km	1	0		40000	1	odometer, mostly on cars from about 2019 on; in programs car.odo	走行距離
+sig	engineSeconds	7E0	011F	0	u16	1	0	s	1	0		1200	1	time since the engine was started	エンジンをかけてからの時間
+sig	lampKm	7E0	0121	0	u16	1	0	km	1	0		0	1	distance driven with the engine lamp lit	警告灯がついてからの距離
+sig	clearedKm	7E0	0131	0	u16	1	0	km	1	0		3000	1	distance since the trouble codes were last erased	故障コードを消してからの距離
+sig	clearedWarmUps	7E0	0130	0	u8	1	0		1	0		80	1	times the engine has warmed up since then	それからエンジンが温まった回数
+role	speed	speed
+role	rpm	rpm
+role	v12	v12
+role	outside	outside
+role	soc	soc
+role	odo	odo
+role	coolant	coolantTemp
+role	oil	oilTemp
+role	fuel	fuelLevel
+codes	7E0	7E8	engine

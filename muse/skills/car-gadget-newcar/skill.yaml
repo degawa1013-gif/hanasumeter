@@ -1,0 +1,5 @@
+name: "car-gadget-newcar"
+title: "Hanasumeter: a car without a file"
+description: "Get more out of the user's car with Hanasumeter (tools hana.*): load a car file somebody shared, or find out together with the driver what the numbers of their model mean, and share the result. Use when hana.car says standard-obd, or has a next because nothing in the car answers (most electric cars), when a notice from the gadget says that it is in a new car, when the user misses a value, or when they ask whether the gadget works in their car."
+category: "Work and knowledge"
+include_in_prompt: false

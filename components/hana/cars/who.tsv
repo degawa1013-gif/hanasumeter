@@ -1,0 +1,66 @@
+# Who may be asked, and when, by make and address. This table is built into the gadget (tools/cars.py) and has the last word: a car file holds meanings only and can make a rule stricter, never looser.
+#   free    may be asked on the road
+#   parked  only while the car is parked
+#   never   not at all (in the built-in Leaf only for its trouble codes, while parked). Not in another make either, unless that make's own line says what it is there
+#   here    not at all in this make. In others something useful is known to be there, so for them it is an address like any other
+# The make is the first word of the car file's id; * is every make. What is "free" in one make and something else in another is asked on the road only after the driver has confirmed the make on the gadget's screen.
+# An address that stands nowhere here is asked only while parked, whatever a file says. It may still be an airbag: this table knows the makes below, not every car.
+# Facts only. Where they are from:
+#   a  openpilot's opendbc (MIT): fingerprints.py and values.py of each make. Its issue 1143 for Subaru: a 2022 Forester whose computers say themselves what they are
+#   b  evDash (MIT): Hyundai and Kia
+#   c  bigjimny.com, "ECU diagnostic CAN addresses": a 2021 Suzuki Jimny
+#   d  two public FORScan lists, on pickuptrucks.de (2011 to 2018) and Livnitup's for the F-150 (2021 to 2026); the Ford Escape in Miller and Valasek, "Adventures in Automotive Networks", 2013
+#   e  the Toyota Prius in the same paper
+#   f  Mazda keeps Ford's addresses (all six that a knows). In nine Mazdas of OBDb 737 says "passenger airbag activated"
+#   g  vag-uds-ids by Connor Howell, taken from Volkswagen's own diagnosis program
+#   h  jlwranglerforums.com, thread 82139: a Jeep Wrangler JL
+#   i  pyren and CanSeeNoiseGen: Renault Zoe and others. Nissan and Renault share these addresses. In OBDb 752 has the airbag's warning lamp
+#   j  this project's own Leaf
+# makes	rule	addresses	what they are
+*	free	7E0 7E1 7E2 7E3 18DA10F1	where the standard puts engine, transmission control and hybrid control
+*	parked	18DA1DF1	shifter or gearbox
+*	never	788 7A8	airbag and other safety units
+# j a
+nissan infiniti	free	79B 797 743 744 745 792 784 74D	battery, vehicle control, meter, climate, body, charger, inverter, underhood relays
+nissan infiniti	parked	740 742 70E 79D	brakes, steering, brake booster, shifter
+nissan infiniti	never	752 707 70C 746 18DAD0F1	airbag, driver assistance, telematics, gateway
+# i
+renault dacia	parked	740 742	brakes, steering
+renault dacia	never	752	airbag
+# a e
+toyota lexus daihatsu	free	700 701 7D2 7C0 7C4 713 747 716 724	engine, transmission control, hybrid control, meter, climate, battery, motor generator
+toyota lexus daihatsu	parked	7B0 7D1 730 7A0 7A1 7A2 7B3	brakes, steering, the assistant that parks by itself, steering angle
+toyota lexus daihatsu	never	780 784 790 791 750	airbags, radar, driver assistance, gateway with cameras, keys and telematics behind it
+toyota lexus daihatsu	here	781	belt tensioners
+# a
+honda acura	free	18DA1EF1 18DA60F1 18DA01F1	transmission control, meter, battery
+honda acura	parked	18DA28F1 18DA2BF1 18DA30F1 18DA0BF1	brakes, brake booster, steering, shifter
+honda acura	never	18DA53F1 18DAB0F1 18DAB3F1 18DAB5F1 18DAEFF1	airbag, radar, cameras, gateway
+# a f
+mazda	parked	730 760	steering, brakes
+mazda	never	737 706 764	airbag, camera, radar
+# a
+subaru	free	7A2 7A3	engine, transmission control
+subaru	parked	746 7B0 717	steering, brakes, brake booster
+subaru	never	780 787 776 7B4 7C1	airbag, camera, telematics, keys
+subaru	here	742 743	radars
+# a b
+hyundai kia genesis	free	7E4 7E5 7C6 7B3 7A0	battery, charger, meter, climate, body
+hyundai kia genesis	parked	7D1 7D4 770	brakes, steering, power distribution
+hyundai kia genesis	never	7D2 7D0 7C4 7B7 7B1 730 7A5	airbag, radars, cameras, driver assistance, keys
+# a d
+ford lincoln	parked	730 797 7C5 760 721 791 732	steering, steering angle, brakes, stability, trailer brakes, shifter
+ford lincoln	never	737 706 764 716 754	airbag, camera, radar, gateway, telematics
+ford lincoln	here	765 7B1 7C1 7C4 7C6 731	seat sensors of the airbag, cameras, radars, keys
+# a g
+volkswagen vw audi skoda seat cupra	parked	712 716 751 713 752 762 71F 720 753 70F 71D 71E	steering, steering angle, brakes, shifter, drive to the axles
+volkswagen vw audi skoda seat cupra	parked	746	climate
+volkswagen vw audi skoda seat cupra	never	715 75E 75F 74F 757 710 767 76B	airbag, belt tensioners, camera, radar, gateway, telematics
+volkswagen vw audi skoda seat cupra	here	726 727 748 758 769 756 74E 711 732	cameras, radars, keys
+# a h
+chrysler jeep dodge ram fiat alfa	free	742 18DA18F1 18DA60F1	meter, transmission control
+chrysler jeep dodge ram fiat alfa	parked	747 75A 761 7E4 749 18DA28F1 18DA30F1	brakes, steering, shifter
+chrysler jeep dodge ram fiat alfa	never	744 753 18DAC0F1	airbag, radar
+# c
+suzuki	never	793 778 799	airbag, brake assistant, emergency call
+suzuki	here	751	gateway

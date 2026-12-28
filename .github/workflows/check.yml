@@ -1,0 +1,27 @@
+name: check
+on: { push: { branches: ['**'] }, pull_request: {} }      # not once more for a tag
+permissions: { contents: read }
+jobs:
+  pc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y gcc zlib1g-dev xxd python3-numpy python3-pil
+      - name: cJSON (the firmware build would fetch it)
+        run: |
+          mkdir -p managed_components/espressif__cjson
+          git clone --depth 1 --branch v1.7.19 https://github.com/DaveGamble/cJSON managed_components/espressif__cjson/cJSON
+      - run: components/canvas/sim/build.sh
+      - name: the car
+        run: for t in all elm gps car hill hanadata csv store rules trend; do echo "== $t"; python3 test/test_$t.py; done
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: cars nobody has told it about, and an update of a gadget in use
+        run: for t in carfile carlist othercars chain world update evening check_drive; do echo "== $t"; python3 test/test_$t.py; done
+      - name: programs from Muse
+        run: for t in page prog canvas; do echo "== $t"; python3 test/test_$t.py; done
+      - name: boards and sound
+        run: for t in boards guard loud hear build export; do echo "== $t"; python3 test/test_$t.py; done
+      - name: nothing private
+        run: tools/export.sh "$RUNNER_TEMP/export"

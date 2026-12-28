@@ -1,0 +1,5 @@
+name: "car-gadget-starter"
+title: "Hanasumeter: set-up"
+description: "Set up, update, repair or remove Hanasumeter, the small touch screen (an M5Stack) that reads the user's car (tools hana.*). Use when the user has a new gadget, adapter or car, when the gadget doesn't answer or shows no values, or when they want a newer version or to give the gadget away."
+category: "Work and knowledge"
+include_in_prompt: false

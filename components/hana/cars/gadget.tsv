@@ -1,0 +1,11 @@
+# what the gadget itself measures or works out: part of every car. The same columns as in a car file (docs/CARFILE.md)
+sig	slope	GADGET	road	0	s16	0.01	0	%	1	0		2.1	1	slope of the road right now, + uphill; worked out by the gadget from the motor's work and its own motion sensor, about 3 seconds behind	いまの坂の勾配（上りが +）
+sig	climb	GADGET	road	2	s16	0.1	0	m	1	0		34	1	height above the start of this drive; worked out, not measured: it drifts by about 3 m per km (motorway in winter), so good for a town drive or a pass, not for a whole day	出発してからの高低差
+sig	climbError	GADGET	road	4	u16	0.1	0	m	1	0		9	1	how far climb may be off by now	高低差の誤差の見込み
+sig	lat	GADGET	gps	0	s32	0.0000001	0	°	1	0	2147483647	35.6812	1	where the gadget is: latitude, + north; only with a satellite receiver on port A or C	緯度（GPS を挿したときだけ）
+sig	lon	GADGET	gps	4	s32	0.0000001	0	°	1	0	2147483647	139.7671	1	longitude, + east; only with a satellite receiver	経度（GPS を挿したときだけ）
+sig	altitude	GADGET	gps	8	u16	0.1	-1000	m	1	0	65535	41	1	height above the sea, measured by the satellite receiver: single values wander by 5 to 10 m, over minutes; for a smooth line hanadata.py route	標高（GPS を挿したときだけ）
+sig	gpsSpeed	GADGET	gps	10	u16	0.1	0	km/h	1	0	65535	62.4	1	speed over ground by the satellite receiver	GPS の速さ
+sig	heading	GADGET	gps	12	u16	0.1	0	°	1	0	65535	48	1	direction of travel, clockwise from north; many receivers leave it out while standing	進む向き（北から右回り）
+sig	satellites	GADGET	gps	14	u8	1	0		1	0		12	1	satellites used for the position; 6 or more are good	位置に使えている衛星の数
+sig	hdop	GADGET	gps	15	u8	0.1	0		1	0	255	0.9	1	how well the satellites are spread: about 1 is good, over 3 the position is rough	衛星の散らばり（1 前後がよい）

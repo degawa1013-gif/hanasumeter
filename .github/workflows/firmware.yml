@@ -1,0 +1,30 @@
+# The real firmware in Espressif's emulator: does it build, start, draw, and read a car nobody has told it about? What only happens with two cores and real timing shows here and in no other test.
+name: firmware
+on:
+  push: { branches: ['**'], paths: ['components/**', 'test/boards/**', 'test/othercar.py', 'build.sh', 'CMakeLists.txt', 'sdkconfig.*', 'partitions.csv', 'sdk-ble.patch', 'tools/pack.py', 'tools/room.py', 'dependencies.lock.*', 'test/test_register.py', '.github/workflows/firmware.yml'] }
+  pull_request: { paths: ['components/**', 'test/boards/**', 'test/othercar.py', 'build.sh', 'CMakeLists.txt', 'sdkconfig.*', 'partitions.csv', 'sdk-ble.patch', 'tools/pack.py', 'tools/room.py', 'dependencies.lock.*', 'test/test_register.py', '.github/workflows/firmware.yml'] }
+permissions: { contents: read }
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v6.0.3
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    env: { MUSE_SDK: /tmp/muse-gadget-sdk, PUBLIC: 1, HANA_BENCH: 1, HANA_EMULATE: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - name: the emulator
+        run: |
+          apt-get update && apt-get install -y g++ libgcrypt20 libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0
+          python3 "$IDF_PATH/tools/idf_tools.py" install qemu-xtensa
+          . "$IDF_PATH/export.sh" >/dev/null && python3 -m pip install pillow numpy
+      - name: the firmware, with stand-ins for chips and radio
+        run: . "$IDF_PATH/export.sh" >/dev/null && ./build.sh
+      - name: what it tells Muse about its commands still fits
+        run: MUST_RUN=1 python3 test/test_register.py
+      - name: a Core2, alone
+        run: . "$IDF_PATH/export.sh" >/dev/null && python3 -u test/boards/emulate.py core2 --out /tmp/alone
+      - name: a Core2 in an invented petrol car
+        run: . "$IDF_PATH/export.sh" >/dev/null && python3 -u test/boards/emulate.py core2 --car --out /tmp/car
+      - if: failure()
+        run: tail -n 60 /tmp/alone/*/log.txt /tmp/car/*/log.txt || true

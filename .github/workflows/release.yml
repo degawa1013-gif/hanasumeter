@@ -1,0 +1,78 @@
+# A tag like v0.6.0 builds the images without a token, puts the installer page onto GitHub Pages and prepares a release as a draft: a person reads it and publishes it.
+# Started by hand (tab Actions, release, "Run workflow") it only builds: a rehearsal. Do that before the tag, when the build has changed
+# Needs once, with the repository public (a free account has no Pages for a private one):
+#   Settings > Pages > Source: GitHub Actions
+#   gh api -X POST repos/degawa1013-gif/hanasumeter/environments/github-pages/deployment-branch-policies -f name='v*' -f type=tag      # otherwise only the main branch may put the page online
+#   gh api -X PUT repos/degawa1013-gif/hanasumeter/private-vulnerability-reporting                                                     # SECURITY.md sends people there
+# In a fork: the tab Actions, "I understand my workflows", then the same. A fork's page carries the fork's name
+name: release
+on: { push: { tags: ['v*'] }, workflow_dispatch: {} }
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v6.0.3
+    timeout-minutes: 90
+    permissions: { contents: read }
+    defaults: { run: { shell: bash } }
+    env: { MUSE_SDK: /tmp/muse-gadget-sdk, PUBLIC: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - name: the folder belongs to somebody else than the container's user. Without this the page wouldn't know its commit
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && git rev-parse HEAD
+      - name: the tag is the version in the sources
+        if: github.ref_type == 'tag'
+        run: test "v$(sed -n 's/^#define HANA_VERSION "\(.*\)"$/\1/p' components/hana/include/hana.h)" = "$GITHUB_REF_NAME"
+      - name: the images for both families
+        run: . "$IDF_PATH/export.sh" >/dev/null && ./build.sh && BOARD=cores3 ./build.sh
+      - name: made with the libraries that have been tried. When this stops, the build has taken newer ones than dependencies.lock.* names
+        run: git diff --exit-code -I '^manifest_hash:' -- 'dependencies.lock.*'
+      - name: what it tells Muse about its commands fits
+        run: (command -v g++ || (apt-get update && apt-get install -y g++)) >/dev/null && MUST_RUN=1 python3 test/test_register.py
+      - name: the installer page
+        env: { NAME: "${{ github.event.repository.fork && format('Hanasumeter ({0})', github.repository) || 'Hanasumeter' }}" }
+        run: . "$IDF_PATH/export.sh" >/dev/null && python3 tools/site.py /tmp/site --name "$NAME" --repo "https://github.com/$GITHUB_REPOSITORY"
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: /tmp/site }
+      - name: the symbols, with which a backtrace from somebody's gadget can be read
+        run: mkdir /tmp/elf && gzip -c ~/.cache/hanasumeter/ble-public/hanasumeter.elf > /tmp/elf/core2.elf.gz && gzip -c ~/.cache/hanasumeter/cores3-ble-public/hanasumeter.elf > /tmp/elf/cores3.elf.gz
+      - uses: actions/upload-artifact@v7
+        with: { name: elf, path: /tmp/elf }
+  page:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    outputs: { url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
+  release:
+    needs: page
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: elf, path: elf }
+      - name: a draft with the words of the change log. Its links count from the repository, those of a release would count from here
+        env: { GH_TOKEN: "${{ github.token }}", PAGE: "${{ needs.page.outputs.url }}" }
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v} " 'index($0 " ", v) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > changes.md
+          grep -q '[^[:space:]]' changes.md
+          {
+            echo "**[書き込みページを開く]($PAGE) · [Open installer]($PAGE)**"
+            echo
+            echo "PC の Chrome または Edge を使います。添付の ELF ファイルは障害解析用です。"
+            echo "Use Chrome or Edge on a computer. You don’t need to download the ELF files to install."
+            echo
+            sed -E "s#\]\(([^):]+)\)#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/\1)#g" changes.md
+          } > notes.md
+          flags=()
+          title="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_NAME" = v0.6.0 ]; then
+            flags+=(--prerelease)
+            title="ハナスメーター $GITHUB_REF_NAME 試用版 / Hanasumeter preview"
+          fi
+          gh release create "$GITHUB_REF_NAME" --draft "${flags[@]}" --title "$title" --notes-file notes.md elf/*.gz

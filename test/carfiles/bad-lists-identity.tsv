@@ -1,0 +1,23 @@
+# line 6: ecu: lists only
+# car file 1
+# An invented small car, for the tests and as an example of the format (docs/CARFILE.md)
+car	acme-dot-2019	Acme Dot (2019), 660 cc	petrol
+bus	11	500
+ecu	ENGINE	7E0	7E8	free	5	0100-01E0 22F100-22F1E0	engine
+ecu	METER	7C0	7C8	parked	5	-	instrument cluster: nobody knows this address yet, so only while parked
+num	7E0	0100 010D/1 010C/1 0105/5 0142/5 2105/5
+num	7C0	2101/10 220E01/60!
+sig	speed	7E0	010D	0	u8	1	0	km/h	1	0		42	1	vehicle speed	車速
+sig	rpm	7E0	010C	0	u16	0.25	0	rpm	1	0		1800	1	engine speed	エンジン回転数
+sig	coolantTemp	7E0	0105	0	u8	1	-40	°C	1	0		88	1	engine coolant	冷却水の温度
+sig	v12	7E0	0142	0	u16	0.001	0	V	1	0		14.1	1	12 V system	12V の電圧
+sig	fuelLitres	7C0	2101	2	u16l	0.01	0	L	1	0	65535	21	1	fuel in the tank	燃料
+sig	doorDriver	7C0	2101	5	bit3	1	0		1	0			2	driver's door open	運転席ドア
+sig	tyreBar	7C0	2101	6	u8	0.02	0	bar	4	1	0,255	2.3	0	the four tyres	タイヤの空気圧
+sig	odo	7C0	220E01	0	u24	1	0	km	1	0		30000	2	odometer	走行距離
+role	speed	speed
+role	rpm	rpm
+role	v12	v12
+role	odo	odo
+codes	7E0	7E8	engine
+const	mass	900

@@ -1,0 +1,39 @@
+name: gallery
+on:
+  # the player is made of the gadget's own files (community/tools/make_data.py, build.py)
+  push: { branches: ['**'], paths: ['community/**', '.github/workflows/gallery.yml', 'components/hana/cars/**', 'components/hana/hana_car.c', 'components/hana/hana_raw_samples.inc', 'components/canvas/**', 'docs/CARFILE.md'] }
+  pull_request: { paths: ['community/**', '.github/workflows/gallery.yml', 'components/hana/cars/**', 'components/hana/hana_car.c', 'components/hana/hana_raw_samples.inc', 'components/canvas/**', 'docs/CARFILE.md'] }
+permissions: { contents: read }
+defaults: { run: { shell: bash, working-directory: community } }
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy: { fail-fast: false, matrix: { node: ['22.16', '24'] } }      # the oldest one the READMEs promise, and the usual one
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}" }
+      - name: rules of the server, and nothing gets lost
+        run: node --test "test/*.test.mjs"
+      - name: the player, the manual for car files and the Leaf's car file belong to their sources
+        run: python3 tools/build.py && python3 tools/make_leaf_car.py && git diff --stat --exit-code . || { echo '::error::These files are made from others. Run python3 community/tools/build.py && python3 community/tools/make_leaf_car.py, and commit what changes'; exit 1; }
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { browser: [chrome, webkit, firefox] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: python3 tools/get_fonts.py
+      - run: npm install --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps webkit firefox
+      - name: the player beside the gadget's own engine
+        run: sudo apt-get install -y zlib1g-dev && ../components/canvas/sim/build.sh "$RUNNER_TEMP/sim" && PLAYWRIGHT="$PWD/node_modules/playwright/index.mjs" HANASIM="$RUNNER_TEMP/sim/hanasim" node test/player.mjs ${{ matrix.browser }}
+      - name: the whole way through the site
+        run: PLAYWRIGHT="$PWD/node_modules/playwright/index.mjs" SHOTS="$RUNNER_TEMP" node test/browser.mjs ${{ matrix.browser }}
+      - name: the operators' page, in both languages
+        run: PLAYWRIGHT="$PWD/node_modules/playwright/index.mjs" SHOTS="$RUNNER_TEMP" node test/operators.mjs ${{ matrix.browser }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: "pictures-${{ matrix.browser }}", path: "${{ runner.temp }}/fail-*.png" }

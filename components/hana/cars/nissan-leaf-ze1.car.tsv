@@ -1,0 +1,393 @@
+# car file 1
+# The first car with a file of its own. How such a file is written: docs/CARFILE.md. After a change: python3 tools/cars.py
+# Sources: Leaf-BMS-Reverse-Engineering (michu79), canair (philipkocanda), OBDb Nissan-Leaf, OVMS v3, nissan-leaf-obd-ble, leaf_can_bus_messages (facts only), and experiments with one car (2018, 40 kWh, Japan)
+car	nissan-leaf-ze1	Nissan Leaf ZE1 (2018 and later), 40 kWh	electric
+bus	11	500
+ecu	BMS	79B	7BB	free	0	2100-2160 221100-2213E0	traction battery
+ecu	VCM	797	79A	free	5	2100-2160 221100-2213E0	vehicle control
+ecu	METER	743	763	free	5	-	instrument cluster
+ecu	HVAC	744	764	free	5	2100-2160 221100-2213E0	climate
+ecu	BCM	745	765	free	5	2100-2160 221100-2213E0	body: lights, doors
+ecu	CHARGER	792	793	free	5	2100-2160 221100-2213E0	on-board charger
+ecu	INVERTER	784	78C	free	5	2100-2160 221100-2213E0	motor inverter
+ecu	IPDM	74D	76D	free	5	2100-2160 221100-2213E0	underhood relays: lights, wipers, fan
+ecu	ABS	740	760	parked	5	2100-2160 221100-2213E0	brakes
+ecu	EPS	742	762	parked	5	2100-2160 221100-2213E0	steering
+ecu	BRAKE	70E	70F	parked	5	2100-2160 221100-2213E0	brake booster
+ecu	SHIFT	79D	7BD	parked	5	2100-2160 221100-2213E0	shifter
+ecu	AIRBAG	752	772	never	5	-	airbags
+ecu	CAMERA	707	727	never	5	-	driver assistance
+# numbers the author's car answered (24 December 2026): request/shortest pause in seconds; ! keep that pace; ~ keep the last value when it says "nothing"
+num	79B	2100 2101/1 2102/5 2103/2 2104/10 2105/60 2106/30 2107/300 2108/600 2109/30 210A/10 210B/8 210C/300 2110 2111/300 2112/600 2120 2140
+num	79B	2160 2161/60 2162/600! 2163/3600! 2164/600! 2165/600! 2167/900! 2169/3600! 216B/600! 2170
+num	797	2100 2101 2140 2160 221100 221101 221102 221103 221104 221105 221106 221107 22110A 22110F 221110 221111 221112 221113
+num	797	221114 221115 221116 221118 221119 22111A 22111B 22111E 221120 221121 221122 221123 221124 221125 221126 221127 221128 221129
+num	797	22112A 22112B 22112C 22112D 22112E 221130 221131 221132 221133 221134 221135 221137 221138 221139 22113A 22113B 22113C 22113D
+num	797	22113E 22113F 221140 221141 221142 221143 221144 221145 221146 221149 22114A 22114C 22114D 22114E 22114F 221151 221152 221156
+num	797	22115D 22115E 22115F 221160 221162 221164 221165 221166 221167 221168 221169 22116A 22116B 22116C 22116D 22116E/60 22116F 221170
+num	797	221171 221175 221176 221178 22117A 22117C 22117D 221180 221182 221183 221185 221186 221187 221188 221189 22118A 22118B 22118C
+num	797	22118D 22118E 22118F 221190 221191 221192 221193 221194 221195 221196 221197 221198 2211C0 2211E0 221200 221201 221202 221203
+num	797	221204 221205 221206 22120D 22120E 221210 221211 221212 221213 221215 221216 221217 22121A 221220 22122B 22122C 221231 221232
+num	797	221233 221234 221235 221236 221237 221238 221239 221240 221242 221243 221244 221245 221246 221247 221248 221249 22124A 22124B
+num	797	22124C 22124D 22124F 221251 221252 221253 221254 221255 221256 221257 221258 221259 22125A 22125B 22125D 22125F 221260
+num	797	221261 221262 221263 221265 22126A 221271 221272 221273 221274 221275 221276 221279 22127A 22127D 22127E 22127F 221280 2212A0
+num	797	2212B7 2212B8 2212B9 2212BA 2212BB 2212BC 2212BD 2212BE 2212BF 2212C0 2212DD 221300 221304 221305 221307 221308 221309 22130B
+num	797	22130D 22130E 22130F 221313 221315 221316 221317 221318 22131A 22131B 221320 221322 221323 221328 22132A 22132D 22132E 22132F
+num	797	221360 221380 2213A0 2213C0 2213E0
+num	784	2100 2101 2102 221100 221101 22110C 221112 221113 221114 221115 221120 221121 221122 221123 221124 221129 22112A 22112B
+num	784	22112C 22112D 22112E 22112F 221130 221135 221136 221137 221138 221200 221205 221220 221221 221222 221225 221226 221227 22122A
+num	784	22122B 22122C 22122D 22122E 22122F 221230 221231 221232 221233 221234 221235 221237 221300 221301 221302 221304 221305 221308
+num	784	221309
+# 2103: the adapter answers the next setting oddly after it, and it says nothing new unless the car is charging. Then it is read every 30 seconds (hana_collect.c), otherwise once an hour
+num	792	2100 2103/3600! 221100 221131 221142 22115A 221165 221166 221182
+num	744	2100 2101/4 2110/4 2111 211F
+num	743	220E00 220E01 220E02 220E03 220E04 220E07 220E08 220E09 220E0A 220E0B 220E0C 220E0D 220E0E 220E0F 220E10 220E11 220E12 220E13
+num	743	220E14 220E15 220E16 220E17 220E18 220E19 220E1A 220E1B 220E1C 220E1D 220E1E 220E1F 220E20 220E21 220E22 220E23 220E24 220E25
+num	743	220E26 220E27 220E28 220E29 220E2A 220E2B 220E2C 220E2D 220E2E~ 220E2F 220E30 220E80 220E90
+num	745	2100 2101 2102 2105 2108 2109 2110 211E 2120
+num	74D	2100 2101 2110
+num	740	221101 221102 221103 221104 221105 221115 221117 221118 22111A 221201 221208 221209 22120B 22120C 22120D 22120E 22120F 221210
+num	740	2212F0
+num	70E	2100 2101 2102 2103 2104 2105 2106 2107 2108 2109 210A 210B 210C 210D 210E
+num	79D	2100 2101 2110 2111 2112 2113 2114
+num	742	2100 2101 2102 2106
+sig	battAmps	79B	2101	6	s32	-0.001	0	A	1	0		28	2	battery current: + using, - charging	電池の電流
+sig	battAmpsWide	79B	2101	0	s32	-0.0008545	0	A	1	0		28	1	battery current from the wide-range sensor	電池の電流（広い範囲のセンサー）
+sig	regenLimitKw	79B	2101	14	u16	0.01	0	kW	1	0		62	1	most the battery accepts now, for regen and charging	電池が受け入れられる上限（回生・充電）
+sig	powerLimitKw	79B	2101	16	u16	0.01	0	kW	1	0		118	1	most the battery can give now	電池が出せる上限
+sig	bms12v	79B	2101	20	u16	0.001	0	V	1	0		13.9	2	12 V supply measured by the battery computer	電池コンピューターの 12V 電源
+sig	insulationMv	79B	2101	22	u16	4.8828	0	mV	1	0		4480	1	insulation signal of the high-voltage system, healthy about 4500; on the 2011-12 Leaf Nissan called 3550 or less suspicious; 870 to 1290 while a quick charger is connected is normal	高電圧の絶縁の信号
+sig	packOhm	79B	2101	24	u32	0.0009765625	0	mOhm	1	0	94208	125	1	resistance of the whole pack, estimated anew every few seconds while driving; single values scatter by 15 %, so average them; empty after switching on until the first firm pull	電池全体の内部抵抗
+sig	hx	79B	2101	28	u16	0.009765625	0	%	1	0		75	1	Hx, the battery computer's resistance health, on LeafSpy's scale (its own scale reads 2.4 % higher); in programs car.hx. It rises with a warm battery, 0.7 points in one day: compare only at like temperatures	Hx（内部抵抗の健康度）
+sig	socExact	79B	2101	30	u32	0.0001	0	%	1	0		71.4	2	battery charge, four decimals	電池の残量（細かい）
+sig	capacityAh	79B	2101	34	u32	0.0001	0	Ah	1	0		100	2	full capacity now (new: 115.44)	いまの満充電の容量
+sig	chargerLimitKw	79B	2101	38	u16	0.1	0	kW	1	0	32768	38	1	most power the battery allows a charger; what the cabin heater takes at the same time is taken off it; empty while not plugged in	充電器に許す上限
+sig	fullCharge	79B	2101	40	bit1	1	0		1	0		0	1	1 when the battery says it is full; a slow charge can end a little before that	満充電の印
+sig	highVoltLoop	79B	2101	40	bit0	1	0		1	0		1	1	1 while the high-voltage safety loop is closed	高電圧の安全回路
+sig	cellVolts	79B	2102	0	u16	0.001	0	V	96	2	65535	3.7	2	the 96 cell voltages, cell 1 first. While cells are being balanced, odd and even cells read about 6 mV apart by turns: don't judge a cell by one reading	セル 96 本の電圧
+sig	inverterVoltsBms	79B	2102	194	u16	0.01	0	V	1	0		352	1	voltage on the car's side of the main relay	メインリレーの車側の電圧
+sig	socAtWake	79B	2103	6	u32	0.0001	0	%	1	0		75	1	battery charge when the car last woke up	起きたときの残量
+sig	cellHighMv	79B	2103	10	u16	1	0	mV	1	0		3712	2	highest cell, quick to read (without all 96)	いちばん高いセル
+sig	cellLowMv	79B	2103	12	u16	1	0	mV	1	0		3694	2	lowest cell, quick to read (without all 96)	いちばん低いセル
+sig	stopDischarge	79B	2103	18	bit0	1	0		1	0		0	1	1: the battery refuses to give power (fault)	放電停止（異常）
+sig	stopCharge	79B	2103	18	bit1	1	0		1	0		0	1	1: the battery refuses to be charged (fault)	充電停止（異常）
+sig	battWarning	79B	2103	18	bit2	1	0		1	0		0	1	1: the battery asks for the warning lamp	電池の警告灯の要求
+sig	highVoltOn	79B	2103	25	bit1	1	0		1	0		1	1	1 while high voltage is connected	高電圧がつながっている
+sig	battTempLow	79B	2104	12	s8	1	0	°C	1	0		17	1	battery temperature, coolest place	電池のいちばん低い温度
+sig	cellBalancing	79B	2106	0	u8	1	0		12	1		0	1	cells being bled for balancing, one bit each (byte n, bit k = cell 8n+k+1; odd and even cells take turns; the order isn't proven)	バランス調整中のセル
+sig	weakCellRatio	79B	2109	0	u8	0.015625	0		1	0		1.12	1	the car's own weak-cell detector: worst cell against the others; about 1.1 is healthy, the car itself calls a cell weak above 1.8	車自身の弱セル検知の比
+sig	weakCellPairs	79B	2109	3	u8	1	0		2	1	255	0	1	cell pairs (1-48) the detector suspects; an empty list when there are none	弱いと疑われているセルの組
+sig	usableAtFull	79B	210A	0	u16	0.00305175781	0	%	1	0		99	1	expected charge when full, as the car estimates it	満充電で届く見込み
+sig	dashExact	79B	210A	4	u16	0.00305175781	0	%	1	0		66.3	2	the charge on the car's meter, two decimals	メーターの残量（細かい）
+sig	kwhLeft	79B	210B	8	u32	0.00001	0	kWh	1	0		23	1	usable energy left, in steps of 0.08; it falls 1.16 for each kWh really taken out: divide by 1.16 before you work out a range, and take consumption from volts x battAmps	使える残り電力量（1.16 で割ると、実際に取り出せる分）
+sig	gids	79B	210B	8	u32	0.000125	0	gids	1	0		288	1	kwhLeft in GIDs of 80 Wh, as LeafSpy shows it; about 69 Wh each really come out of the battery: work out a range with those	GIDs（80 Wh 単位の残り）
+sig	kwhFull	79B	210B	27	u16	0.1	0	kWh	1	0		34	1	usable energy when full now (new: about 40)	満充電で使える電力量
+sig	meterKwhLeft	79B	210B	29	u16	0.1	0	kWh	1	0	65535	20	2	energy left until the meter shows 0 %; it falls about 1.17 for each kWh really taken out: divide by 1.17 before you work out a range	メーターの 0% までに残っている電力量
+sig	powerLimitReason	79B	210B	14	u8	1	0		1	0		0	1	why power is limited: 0 not, 1 capacity, 2 fault, 3 hot, 4 cold	出力制限の理由
+sig	battTempBars	79B	210B	13	u8	0.05	0	of 12	1	0		5	1	bars of the battery temperature gauge	電池温度計の目盛り
+sig	chargeMinutesTo	79B	210B	15	turns	1	0	min	16	0	65535	0	1	minutes to a charge, 16 answers: [0-3] at a quick charger to 25, 50, 75, 100 %, [4-7] the same at 6 kW, [8-11] at 3 kW, [12-15] at 100 V. While it is plugged in to a normal charger, [7], [11] and [15] are all the real time to full; at a quick charger use [2] and [3]. The car gives them one by one, so it takes 2 or 3 minutes until all are there (NaN before). Percent of car.soc, not of the meter	充電の残り時間（満充電・75% などまで何分）
+sig	quickChargeAmps	79B	210B	47	u16	0.25	0	A	1	0	65535	0	1	most current the quick charger offers, as the car passes it on; what the battery allows is chargerLimitKw	急速充電器が出せるという電流の上限
+sig	soh	79B	2161	2	u16	0.01	0	%	1	0		87	2	battery health (capacity)	SOH（容量の健康度）
+sig	capacityBars	79B	2161	4	u8	0.05	0	of 12	1	0		11.6	1	capacity bars; the meter shows the rounded number	容量の目盛り
+sig	weakCellAh	79B	2161	16	u32	0.0001	0	Ah	1	0		94	1	capacity of the weakest cell; it decides how far you get. The car takes 5.1 Ah off for safety: compare capacityAh with weakCellAh + 5.1	いちばん弱いセルの容量
+sig	weakCellSoh	79B	2161	321	u32	0.01	0	%	1	0		81.5	1	health of the weakest cell. The car takes 4.4 points off for safety: compare soh with weakCellSoh + 4.4	いちばん弱いセルの健康度
+sig	restVolts	79B	2161	20	u16	1	0	mV	63	2		3650	1	voltage of a resting cell from empty to full, 63 points at uneven steps	休んだセルの電圧の曲線
+sig	sohModel	79B	2161	146	u16	0.01	0	%	1	0		93.5	1	health by the car's wear formula alone (time, heat, use)	劣化の計算式だけの健康度
+sig	sohCorrection	79B	2161	156	s16	0.01	0	%	1	0		-6.5	1	correction of it from measured capacity; soh = sohModel + sohCorrection	実測による補正
+sig	sohCheckedDays	79B	2161	152	u32	0.0000115740741	0	days	1	0		2450	1	battery age at the last health evaluation; the next follows 90 days later, so soh stands still in between	前回の健康度の計算（電池の年齢で）
+sig	battAgeDays	79B	2161	148	u32	0.0000115740741	0	days	1	0		2500	1	age of the battery	電池の年齢
+sig	battTempMean	79B	2161	164	s8	1	0	°C	1	0		18	1	battery temperature, mean	電池の平均温度
+sig	battAwakeHours	79B	2161	181	u32	0.000277777778	0	h	1	0		3000	1	hours the battery computer has been awake in its life	電池が起きていた合計
+sig	lifeAhOut	79B	2161	189	u32	0.002	0	Ah	1	0		13000	1	charge used over the battery's life, net of regen	生涯に使った電気量
+sig	cycleWear	79B	2161	193	u16	0.01	0	%	1	0		0.5	1	health lost by use, by the car's formula	使った分の劣化（計算式）
+sig	calendarWear	79B	2161	195	u16	0.01	0	%	1	0		6	1	health lost by time, heat and standing full, by the car's formula	時間と熱による劣化（計算式）
+sig	heatWearDays	79B	2161	173	u32	0.0000115740741	0	days	1	0		1500	2	the battery's clock for ageing by heat: as many days at 25 °C would have done the same. It runs twice as fast for every 6.2 °C more	熱による劣化の時計。25 度に置き換えた日数（6.2 度上がるごとに 2 倍の速さで進む）
+sig	wearClockDays	79B	2161	177	u32	0.0000115740741	0	days	1	0		1000	2	the battery's clock for ageing by heat and by charge together; the car works out calendarWear from it. The difference over a day tells what that day cost	熱と残量による劣化の時計（calendarWear のもと。1 日の差が、その日の劣化の分）
+sig	fullCharges	79B	2162	116	u16	1	0		1	0		150	1	charges that went to full, in its life	満充電まで行った回数
+sig	startsByTemp	79B	2162	6	u16	1	0		8	2		50	1	starts by hottest battery temperature, 8 steps: below 35, 35-39, 40-44, 45-49, 50-54, 55-59, 60-64, 65 or more °C	起動した回数（電池温度べつ）
+sig	chargesByTemp	79B	2162	22	u16	1	0		8	2		30	1	charges by battery temperature at their start, steps as startsByTemp	充電した回数（電池温度べつ）
+sig	drivePeakTemps	79B	2162	38	u16	1	0		8	2		40	1	drives by their peak battery temperature, steps as startsByTemp	走行（最高温度べつ）
+sig	chargePeakTemps	79B	2162	54	u16	1	0		8	2		20	1	charges by their peak battery temperature, steps as startsByTemp	充電（最高温度べつ）
+sig	startsBySoc	79B	2162	70	u16	1	0		8	2		700	1	starts by charge, 8 steps: below 20, 20-30, 30-40, 40-50, 50-60, 60-70, 70-85, 85 or more %	起動した回数（残量べつ）
+sig	chargesBySoc	79B	2162	86	u16	1	0		8	2		80	1	charges by charge at their start, steps as startsBySoc	充電を始めた残量べつの回数
+sig	histDriveKw	79B	2165	0	u32	0.0000000291038305	0	kW	1	0		5	1	mean power of the battery while driving, since the usage history began: what is drawn and what comes back both count as positive	走行中の電池の平均の出力（使った分も回生も、足し算で数える。履歴の期間）
+sig	histQuickKw	79B	2165	8	u32	0.0000000291038305	0	kW	1	0		25	1	mean power at quick chargers, since the usage history began	急速充電の平均出力
+sig	histKm	79B	2165	16	u32	1	0	km	1	0		12000	1	distance in the usage history: not the car's life. A workshop can clear it	履歴の期間の距離
+sig	histMotorKwh	79B	2165	340	u32	0.005	0	kWh	1	0		1800	1	energy to the motor in the usage history (see histKm); reads about 7 % less than the battery gives	モーターに使った電力量
+sig	histRegenKwh	79B	2165	344	u32	0.005	0	kWh	1	0		500	1	energy won back in the usage history; reads about 7 % less than the battery gives	回生で戻した電力量
+sig	histAuxKwh	79B	2165	348	u32	0.005	0	kWh	1	0		90	1	energy for lamps, computers and the 12 V side in the usage history; reads about 7 % less than the battery gives	電装品の電力量
+sig	histClimateKwh	79B	2165	352	u32	0.005	0	kWh	1	0		200	1	energy for heating and cooling in the usage history; reads about 7 % less than the battery gives	エアコンの電力量
+sig	histNetAh	79B	2165	332	u32	0.000277777777778	0	Ah	1	0		5000	2	charge used while driving in the usage history, less what came back; a drive is booked when the car is switched off	履歴の期間に、走行で使った電気量（戻した分を引いたもの。電源を切ったときに足される）
+sig	odoRollbacks	79B	2169	0	u8	1	0		1	0		0	1	how often the battery computer has seen the odometer go down: 0 on an honest car	電池のコンピューターが、走行距離計の後戻りを見た回数（0 が正常）
+sig	odoRollbackKm	79B	2169	1	u32	1	0	km	1	0		0	1	how far the odometer went down, summed	走行距離計が後戻りした距離の合計
+sig	histDriveMin	79B	2165	356	u32	1	0	min	1	0		20000	1	driving time in the usage history	走っていた時間
+sig	histQuickMin	79B	2165	364	u32	1	0	min	1	0		1200	1	quick charging time in the usage history	急速充電の時間
+sig	histNormalMin	79B	2165	368	u32	1	0	min	1	0		18000	1	normal charging time in the usage history	普通充電の時間
+sig	histMinutes	79B	2165	372	u32	1	0	min	1	0		700000	1	length of the usage history, parked time included	履歴の長さ
+sig	minutesByTempSoc	79B	2165	20	u32	1	0	min	30	4		25000	1	time in the usage history (not the car's life) by hottest temperature (10 rows: below 0, 0-10, 11-19, 20-26, 27-32, 33-37, 38-41, 42-45, 46-49, 50 or more °C) and charge (3 columns: below 45, 45-84, 85 or more %), row by row	温度と残量べつの時間
+sig	awakeMinutesByTemp	79B	2165	140	u32	1	0	min	9	4		6000	1	time awake in the usage history by hottest temperature: below 0, 0-11, 12-21, 22-29, 30-36, 37-41, 42-45, 46-49, 50 or more °C	起きていた時間（温度べつ）
+sig	sohByYear	79B	2167	610	u16	0.01	0	%	5	2	10000	90	1	health 1, 2, 3, 5 and 8 years after the usage history began; empty when not reached	1 年ごとの健康度
+sig	hxByYear	79B	2167	460	u16	0.009765625	0	%	5	2	10000	75	1	Hx 1, 2, 3, 5 and 8 years after the usage history began	1 年ごとの Hx
+sig	kmByYear	79B	2167	40	u16	6.4	0	km	5	2	0	6000	1	distance in years 1, 2, 3, 4-5 and 6-8 of the usage history	1 年ごとの距離
+sig	cellSumVolts	79B	2102	192	u16	0.01	0	V	1	0		352	2	sum of the 96 cells, taken together with cellVolts	セル 96 本の合計電圧
+sig	limitCause	797	221101	0	u8	1	0		1	0		0	1	what limits the motor's power, 0 = nothing	出力制限の原因
+sig	coolantPumpTarget	797	221105	0	u8	1	0	%	1	0		30	1	coolant pump, wanted speed	冷却水ポンプの目標
+sig	coolantPump	797	221106	0	u16	0.1	0	%	1	0		30	1	coolant pump, real speed; 5 or 50 just after switching off mean nothing	冷却水ポンプ
+sig	wake12v	797	22110A	0	u8	0.08	0	V	1	0		12.4	1	12 V battery at the moment the car last woke up from a real sleep: the best single number for its health (below 12.0 it is weak)	起きた瞬間の 12V（弱りが分かる）
+sig	brakeForce	797	221119	0	u16	10	0	N	1	0	1023	0	1	braking force the driver asks for with the pedal, on top of what lifting off already brakes	ブレーキペダルで求めている制動力
+sig	coolantTemp	797	22111A	0	s16	0.125	0	°C	1	0		24	1	coolant temperature of motor, inverter and charger	冷却水の温度
+sig	carMode	797	221121	0	u8	1	0		1	0		30	1	what the car is doing: 0 off, 10 switched on, 11-29 starting, 30 ready to drive or driving, 31-49 shutting down, 60 normal charging, 90 quick charging	車の状態
+sig	climateLimitW	797	221125	0	u8	50	0	W	1	0		3300	1	most power the climate control may use	エアコンに許す電力
+sig	torqueWanted	797	221128	0	s16	0.015625	0	Nm	1	0		38	2	motor torque the car asks for	求めているトルク
+sig	readyToDrive	797	22112B	0	u8	0.5	0		1	0		1	1	1 when the car is ready to drive	走れる状態（READY）
+sig	preclimateMin	797	22112D	0	u8	1	0	min	1	0		0	1	time left of climate control before the start	乗る前エアコンの残り
+sig	refrigerantMpa	797	22112E	0	u8	0.02	0	MPa	1	0		0.9	2	refrigerant pressure; 0.6-2.6 is normal while the compressor runs	冷媒の圧力
+sig	accelerator	797	22117C	0	u16	0.01	0	%	1	0		17	2	accelerator pedal, 0 to 106 when floored	アクセルの踏み量
+sig	acceleratorUsed	797	221132	0	s16	0.125	0	%	1	0		14	1	accelerator after the free play at its start	アクセル（遊びを除いた分）
+sig	cruiseShown	797	22113A	0	u8	1	0	km/h	1	0		0	1	cruise control speed on the meter, 0 when off; stays 0 with ProPILOT, use cruiseSpeedSet	クルーズの速度表示
+sig	ready	797	22113E	0	u8	1	0		1	0		1	1	READY lamp, 0 when off	READY ランプ
+sig	charge12Warning	797	22113F	0	u8	1	0		1	0		0	1	warning lamp: 12 V charging, from the main computer; 0 when off, 2 while the car is on but not READY, which is normal	12V 充電の警告灯
+sig	evWarning	797	221141	0	u8	1	0		1	0		0	1	warning lamp: EV system, from the main computer; 0 when off	EV システムの警告灯
+sig	regenAvailable	797	221145	0	u8	1	0	%	1	0		100	1	how much regeneration is available (little when the battery is full or cold); regenLimitKw says it in kW; 100 means 35 kW or more	使える回生の割合
+sig	motorKw	797	221146	0	s16	0.055	0	kW	1	0		9	1	electric power the motor draws; 0 while it brakes; its scale ends at 110	モーターが使う電力（回生中は 0）
+sig	converterState	797	221175	0	u8	1	0		1	0		1	1	12 V converter: 0 off, 1 normal, 2 fault, 3 not allowed	DC-DC の状態
+sig	converterVolts	797	221176	0	u8	0.1	0	V	1	0		13.8	2	voltage the 12 V converter aims at	12V の目標電圧
+sig	radiatorFan	797	221178	0	u16	0.01	0	%	1	0		0	2	radiator fan	ラジエーターのファン
+sig	batt12Temp	797	221182	0	s16	0.125	0	°C	1	0		15	1	12 V battery temperature	12V バッテリーの温度
+sig	carMonth	797	22116A	0	u8	1	0		1	0		6	2	the car's own clock	車の時計（月）
+sig	carDay	797	22116B	0	u8	1	0		1	0		15	2	the car's own clock	車の時計（日）
+sig	carHour	797	22116C	0	u8	1	0		1	0		14	2	the car's own clock	車の時計（時）
+sig	carMinute	797	22116D	0	u8	1	0		1	0		30	2	the car's own clock	車の時計（分）
+sig	starts	797	221201	0	u16	1	0		1	0		8000	2	times the car was made ready to drive, in its life	READY にした回数（生涯）
+sig	readyHours	797	221202	0	u32	0.00277777778	0	h	1	0		1500	2	hours ready to drive, in its life	走れる状態だった時間（生涯）
+sig	quickHours	797	221204	0	u32	0.00277777778	0	h	1	0		20	2	hours of quick charging, in its life	急速充電の時間（生涯）
+sig	normalHours	797	221206	0	u32	0.00277777778	0	h	1	0		1500	2	hours of normal charging, in its life	普通充電の時間（生涯）
+sig	pumpHours	797	221211	0	u32	0.00277777778	0	h	1	0		3000	1	hours the drive system was on in its life, driving and charging; the coolant pump runs all that time	走行と充電の合計時間（生涯。冷却水ポンプが動く時間）
+sig	fanHours	797	221213	0	u16	1	0	h	1	0		250	1	hours the radiator fan ran, in its life	ファンの時間（生涯）
+sig	relayUnderLoad	797	221215	0	u16	1	0		1	0		0	1	times the main relay had to open under high current: should be 0	大電流のままリレーが切れた回数
+sig	accelSensor1	797	22120D	0	u16	4.8828125	0	mV	1	0		1200	2	accelerator sensor 1; 600-900 released	アクセルのセンサー 1
+sig	accelSensor2	797	22120E	0	u16	4.8828125	0	mV	1	0		1200	2	accelerator sensor 2; both should agree	アクセルのセンサー 2
+sig	cruiseSet	797	22122B	0	u16	0.1	0	km/h	1	0		0	1	cruise control, set speed; stays 0 with ProPILOT, use cruiseSpeedSet	クルーズの設定速度
+sig	chargePortTemp	797	221232	0	u8	1	-40	°C	1	0		18	1	temperature at the quick charge socket	急速充電口の温度
+sig	chargerCanKw	797	221235	0	u16	0.1	0	kW	1	0		0	1	power the on-board charger can take from this supply	車載充電器が取れる電力
+sig	mainsType	797	221237	0	u8	1	0		1	0		0	2	supply while charging: 0 none, 1 100 V, 2 200 V, 3 abnormal	電源の種類
+sig	motorLimit	797	221252	0	u8	2	0	%	1	0		100	1	power limit set by the inverter, 100 = none; 0 until READY	インバーターによる出力の上限
+sig	regenLimitInv	797	22125D	0	u8	2	0	%	1	0		100	1	regeneration limit set by the inverter, 100 = none; 0 until READY	インバーターによる回生の上限
+sig	compressorKw	797	221261	0	u8	0.05	0	kW	1	0		0.4	2	A/C compressor (also used for heating)	コンプレッサーの消費電力
+sig	evaporatorTemp	797	221263	0	u8	0.33333333	-30.5	°C	1	0		6	1	A/C evaporator temperature, within about 1 degree	エバポレーターの温度
+sig	brakeRegenAsk	797	221279	0	s32	0.0000152587891	0	Nm	1	0		0	1	regeneration the brakes ask the motor for	ブレーキが求める回生
+sig	wheelRpmFR	797	221275	0	u16	0.0416666667	0	rpm	1	0		350	2	front right wheel, turns per minute	右前輪の回転
+sig	wheelRpmFL	797	221276	0	u16	0.0416666667	0	rpm	1	0		350	2	front left wheel, turns per minute	左前輪の回転
+sig	wiperSwitch	797	22127E	0	u8	1	0		1	0		0	2	front wiper: 0 off, 1 slow	ワイパー
+sig	odoExact	797	2212DD	0	u32	0.00006103515625	0	km	1	0		40000	1	the odometer in the main computer; it too moves in whole kilometres only, so measure distance by adding up speed	走行距離（1 km 刻み）
+sig	powerSwitch	797	221304	0	bit7	1	0		1	0		1	2	1 while the car is switched on	電源スイッチ
+sig	epedalSwitch	797	221304	0	bit6	1	0		1	0		0	1	e-Pedal switch pressed	e-Pedal のスイッチ
+sig	brakePedal	797	221305	0	bit2	1	0		1	0		0	2	brake pedal pressed	ブレーキを踏んでいる
+sig	ecoSwitch	797	221305	0	bit1	1	0		1	0		0	1	ECO switch pressed	ECO スイッチ
+sig	mainRelay	797	221308	0	bit7	1	0		1	0		1	1	main high-voltage relay closed	メインリレー
+sig	driverDoor	797	22130B	0	bit1	1	0		1	0		0	2	driver's door open	運転席のドア
+sig	stopLamp	797	22130D	0	bit5	1	0		1	0		0	2	stop lamps on	ストップランプ
+sig	chargeTo80	797	221318	0	bit7	1	0		1	0		0	1	charging is set to stop at 80 %	80% で止める設定
+sig	epedal	797	22131A	0	bit2	1	0		1	0		0	1	e-Pedal on	e-Pedal
+sig	acSwitch	797	22131B	0	bit0	1	0		1	0		0	2	A/C switch on	A/C スイッチ
+sig	rearDefogger	797	22131B	0	bit5	1	0		1	0		0	1	rear window heater on	リアの曇り取り
+sig	turtle	797	22131B	0	bit3	1	0		1	0		0	1	warning lamp: power is limited (turtle), from the main computer	出力制限の亀マーク
+sig	blowerRuns	797	221323	0	bit5	1	0		1	0		1	2	cabin fan running	室内ファン
+sig	lowBeam	797	22132A	0	bit6	1	0		1	0		0	2	headlights on	ヘッドライト
+sig	highBeam	797	22132A	0	bit5	1	0		1	0		0	1	high beam on	ハイビーム
+sig	torqueMax	797	221126	0	s16	4	0	Nm	1	0		340	1	most motor torque allowed right now: 340 at low speed, less at higher speed and with the climate running	いま出せる最大のトルク
+sig	regenTorqueMax	797	221127	0	s16	4	0	Nm	1	0		-340	1	strongest regeneration allowed right now, negative: -340 at low speed, less from about 30 km/h on	いま使える最大の回生トルク（負の数）
+sig	battAmpsFast	797	221248	0	s16	-0.5	0	A	1	0		28	2	battery current as the main computer has it: + using, - charging; steps of 0.5, about 0.4 s fresher than battAmps	電池の電流（速い）
+sig	battVoltsFast	797	221247	0	u16	0.5	0	V	1	0		352	2	pack voltage as the main computer has it, steps of 0.5	電池の電圧（速い）
+sig	axleRpm	797	221138	0	u16	1	0	rpm	1	0		350	2	front axle, turns per minute, mean of both wheels	前輪の軸の回転
+sig	evapTarget	797	22117A	0	u8	0.33333333	-30.5	°C	1	0	255	3	1	evaporator temperature the A/C aims at; empty while the climate is off	エバポレーターの目標温度
+sig	pedalForce	797	221111	0	s16	1	0	N	1	0		700	1	force at the road the driver asks for with the accelerator; negative = braking by lifting off	アクセルで求めている駆動力
+sig	motorTemp	784	221121	0	u8	1	-40	°C	1	0		38	2	motor temperature	モーターの温度
+sig	motorTempMax	784	221122	0	u8	1	-40	°C	1	0		75	1	motor temperature, highest ever	モーターの最高記録
+sig	motorTempMin	784	221123	0	u8	1	-40	°C	1	0		-4	1	motor temperature, lowest ever	モーターの最低記録
+sig	motorOverheats	784	221124	0	u8	1	0		1	0		0	1	times the motor got too hot	モーター過熱の回数
+sig	coolantAtInverter	784	221129	0	u8	1	-40	°C	1	0		25	1	coolant temperature at the inverter	インバーターの冷却水
+sig	coolantMax	784	22112A	0	u8	1	-40	°C	1	0		55	1	coolant temperature, highest ever	冷却水の最高記録
+sig	coolantMin	784	22112B	0	u8	1	-40	°C	1	0		-5	1	coolant temperature, lowest ever	冷却水の最低記録
+sig	chipTemp	784	22112D	0	u8	1	-40	°C	1	0		52	1	inverter chip temperature, hottest spot as the car estimates it (never below 45)	インバーター素子の推定温度
+sig	chipTempMax	784	22112E	0	u8	1	-40	°C	1	0		98	1	inverter chip temperature, highest estimate ever	インバーター素子の最高記録
+sig	inverterTemp	784	221135	0	u8	1	-40	°C	1	0		30	2	inverter temperature (power module)	インバーターの温度
+sig	inverterTempMax	784	221136	0	u8	1	-40	°C	1	0		62	0	probably the inverter temperature, highest ever; doubtful	インバーターの最高記録らしい
+sig	inverter12v	784	221205	0	u16	0.001	0	V	1	0		13.6	1	12 V supply inside the inverter, about 1 V below v12	インバーターの 12V
+sig	inverterVolts	784	221221	0	u16	0.0625	0	V	1	0		351	2	high voltage at the inverter, fine steps	インバーターの高電圧
+sig	torqueCommand	784	221225	0	s16	0.015625	0	Nm	1	0		38	2	torque the inverter is told to make	インバーターへのトルク指令
+sig	motorRpmInv	784	22122A	0	s16	1	0	rpm	1	0		2800	1	motor speed in the inverter	モーター回転数（インバーター）
+sig	currentD	784	22122C	0	s16	0.0625	0	A	1	0		-40	1	motor current that weakens the field, negative; rms current of one phase = sqrt(D² + Q²) / 1.73	d 軸電流
+sig	currentQ	784	22122E	0	s16	0.0625	0	A	1	0		60	1	motor current that makes torque, - while regenerating	q 軸電流
+sig	phaseU	784	221231	0	s16	0.0625	0	A	1	0		80	1	momentary current in motor phase U	U 相電流（瞬時値）
+sig	phaseV	784	221233	0	s16	0.0625	0	A	1	0		-60	1	momentary current in motor phase V	V 相電流（瞬時値）
+sig	motorRpmMax	784	221237	0	u16	1	0	rpm	1	0		9800	0	probably the fastest the motor has ever turned	最高回転数の記録らしい
+sig	currentDWanted	784	22122B	0	s16	0.0625	0	A	1	0		-40	1	currentD the inverter aims at	d 軸電流の目標
+sig	currentQWanted	784	22122D	0	s16	0.0625	0	A	1	0		60	1	currentQ the inverter aims at	q 軸電流の目標
+sig	motorVoltsD	784	22122F	0	s16	0.0625	0	V	1	0		-40	1	voltage the inverter puts on the motor, D part; sqrt(D² + Q²) can reach 0.71 x volts	モーターにかける電圧（d 軸）
+sig	motorVoltsQ	784	221230	0	s16	0.0625	0	V	1	0		170	1	the Q part, grows with speed	モーターにかける電圧（q 軸）
+sig	mainsVolts	792	2103	0	u16	1	0	V	1	0		200	1	voltage from the wall while charging	コンセント側の電圧
+sig	chargerOutVolts	792	2103	18	u16	1	0	V	1	0		355	1	voltage the charger puts out	充電器の出力電圧
+sig	chargerOutAmps	792	2103	22	u8	1	0	A	1	0		9	1	current the charger puts out	充電器の出力電流
+sig	accessoryAmpsLow	792	2103	183	u16	0.01	0	A	1	0		15	2	output of the 12 V converter, the lowest since the last look: the steady load of lamps, fans and computers. While driving it is read about once an hour, or when asked for by name	12V 変換器の出力電流、前に見てからの最低（ランプ・ファン・電子機器のふだんの分）
+sig	accessoryAmpsHigh	792	2103	181	u16	0.01	0	A	1	0		30	2	the same, the highest since the last look: brake booster, power steering, start-up	12V 変換器の出力電流、前に見てからの最高
+sig	chargerTemp	792	22115A	0	u8	1	-40	°C	1	0		30	1	charger temperature (power electronics of charger and 12 V converter)	充電器の温度
+sig	charger12v	792	221165	0	u8	0.1	0	V	1	0		13.6	1	12 V supply inside the charger, about 0.8 V below v12	充電器の 12V
+sig	cabinTemp	744	2110	1	u8	1	-40	°C	1	0		21	2	cabin temperature	室温
+sig	outsideRaw	744	2110	0	u8	1	-40	°C	1	0		12	2	outside temperature, sensor behind the front grille, unfiltered	外気センサー
+sig	airAfterEvap	744	2110	2	u8	1	-40	°C	1	0		8	2	air temperature behind the evaporator	エバポレーター後の空気
+sig	sunload	744	2110	3	u8	5	0	W/m2	1	0		300	1	sunshine on the dashboard	日射
+sig	acOn	744	2110	10	bit7	1	0		1	0		0	2	compressor asked for cooling	冷房の要求
+sig	blowerOn	744	2110	11	bit7	1	0		1	0		1	2	cabin fan on	室内ファン
+sig	blowerVolts	744	2110	11	u7	1	0	V	1	0		6	2	cabin fan, 4 (slow) to 13 V (fast)	室内ファンの強さ
+sig	outletTarget	744	2110	12	u8	1	-100		1	0		35	1	how much warmth the climate control asks for, higher is warmer: about 105 on a cold morning. Not a temperature that is ever reached	エアコンの暖房の要求の強さ（温度ではない）
+sig	compressorRpm	744	2110	21	u16	1	0	rpm	1	0		1800	2	A/C compressor speed	コンプレッサーの回転数
+sig	compressorW	744	2110	23	u8	25	0	W	1	0		400	2	A/C compressor power, fine steps	コンプレッサーの電力（細かい）
+sig	compressorTemp	744	2110	25	u8	1	-30	°C	1	0		25	1	compressor electronics temperature	コンプレッサーの基板
+sig	heaterPercent	744	2110	36	u8	1	0	%	1	0		10	1	electric heater (about 50 W per %)	電気ヒーター
+sig	heaterAir	744	2110	43	u8	1	-30	°C	1	0		38	1	air temperature behind the heater	ヒーター後の空気
+sig	dischargeTemp	744	2110	45	u8	1	-30	°C	1	0	0	40	1	refrigerant temperature leaving the compressor	冷媒（吐出）
+sig	suctionTemp	744	2110	46	u8	1	-30	°C	1	0	0	8	1	refrigerant temperature entering the compressor	冷媒（吸入）
+sig	heatPump	744	2110	47	bit7	1	0		1	0		0	1	1 while the A/C works as a heat pump	ヒートポンプ暖房
+sig	heaterAmps	744	2110	31	u8	1	0	A	1	0		3	1	current of the electric heater; times volts = its power	電気ヒーターの電流
+sig	meterSpeed	743	220E00	0	u16	0.01	0	km/h	1	0		42	1	speed as the meter passes it on, 1.5 % above car.speed; the number the driver sees is probably higher, about 1.08 x car.speed + 2	メーターが送っている速度
+sig	outsideMeter	743	220E09	0	u8	1	-40	°C	1	0		12	2	outside temperature on the meter	メーターの外気温
+sig	gaugePower	743	220E2D	4	u8	1	0	%	1	0		100	1	power gauge: drive power available	パワーメーターの上限
+sig	gaugeRegen	743	220E2D	5	u8	1	0	%	1	0		100	1	power gauge: regeneration available	回生の上限（メーター）
+sig	warnTurtle	743	220E07	5	bit7	1	0		1	0		0	1	warning lamp: power is limited (turtle)	警告灯: 出力制限
+sig	warnEv	743	220E07	5	bit4	1	0		1	0		0	1	warning lamp: EV system fault	警告灯: EV システム
+sig	warnBattery	743	220E07	5	bit2	1	0		1	0		0	1	warning lamp: high-voltage battery	警告灯: 駆動用電池
+sig	warn12v	743	220E07	6	bit5	1	0		1	0		0	1	warning lamp: 12 V charging; lit while the car is on but not READY, which is normal	警告灯: 12V 充電
+sig	warnAbs	743	220E07	0	bit7	1	0		1	0		0	1	warning lamp: ABS	警告灯: ABS
+sig	warnBrake	743	220E07	0	bit4	1	0		1	0		0	1	warning lamp: brakes	警告灯: ブレーキ
+sig	slipping	743	220E07	0	bit5	1	0		1	0		0	1	warning lamp: a wheel is slipping (it blinks while the car catches it)	横滑り・空転のランプ
+sig	doorOpen	743	220E07	0	bit2	1	0		1	0		0	2	a door is open	半ドア
+sig	parkingBrake	743	220E07	13	bit0	1	0		1	0		0	1	parking brake lamp	パーキングブレーキ
+sig	beltOpen	743	220E07	16	not3	1	0		1	0		0	1	driver's belt not fastened	シートベルト
+sig	ecoMode	743	220E07	6	bit0	1	0		1	0		0	1	ECO mode	ECO モード
+sig	propilot	743	220E2C	3	u8	1	0		1	0		0	1	ProPILOT: 0 off, 1 on without steering help (waiting, or only holding speed and distance), 3 steering help active, 5 hands-off warning	プロパイロット
+sig	cruiseSpeedSet	743	220E07	9	u8	1	0	km/h	1	0	255	71	1	speed set on ProPILOT or cruise control, as on the speedometer (71 set: car.speed 64); empty when off, 0 until first used	プロパイロット・クルーズの設定速度（メーターの数字）
+sig	carAhead	743	220E07	8	bit3	1	0		1	0		0	2	ProPILOT sees a vehicle ahead	プロパイロットが前の車をとらえている
+sig	slipLampAgo	743	220E90	2	u8	1	0		1	0	255	39	2	how many times the car has been switched on since the wheel-slip lamp last lit: 0 on this drive, 39 means 39 or more, empty never	空転のランプが最後についてから、車の電源を入れた回数（0 は今回の走り、39 はそれ以上、空は一度もなし）
+sig	gaugeBars	743	220E2D	6	u8	1	0		1	0		1	1	bars lit on the drive side of the meter's power gauge, 0 to 14, about 8 kW each	パワーメーターの点灯数
+sig	gaugeRegenBars	743	220E2D	7	u8	1	0		1	0		0	1	bars lit on the regeneration side of the power gauge, 0 to 7 seen	回生側の点灯数
+sig	handsOff	743	220E2C	4	bit0	1	0		1	0		0	1	ProPILOT feels no hands on the wheel	ハンドルから手が離れている
+sig	laneSeen	743	220E2C	1	bit0	1	0		1	0		0	1	ProPILOT sees the lane lines	車線を認識している
+sig	hazard	745	2109	5	bit7	1	0		1	0		0	2	hazard lights	ハザード
+sig	outsideLight	745	2109	10	u16	0.00030517578125	0	V	1	0		3.5	2	brightness outside, from the sensor of the automatic headlights: 0.5 on a dark road, 3.57 in daylight (its highest), in between at dusk; under lamps at night about 0.55	外の明るさ（オートライトのセンサー。暗い道で 0.5、昼は 3.57 で頭打ち）
+sig	turnLeft	745	2109	1	bit2	1	0		1	0		0	1	left indicator switched on	左ウインカー
+sig	turnRight	745	2109	1	bit3	1	0		1	0		0	1	right indicator switched on	右ウインカー
+sig	autoLight	745	2109	2	bit4	1	0		1	0		0	2	light switch at AUTO	オートライト
+sig	flashing	745	2109	2	bit5	1	0		1	0		0	1	headlight flasher pulled	パッシング
+sig	wiperFast	745	2109	0	bit7	1	0		1	0		0	1	wiper lever at fast	ワイパー高速
+sig	wiperSlow	745	2109	0	bit6	1	0		1	0		0	2	wiper lever at slow	ワイパー低速
+sig	passengerDoor	745	2109	3	bit6	1	0		1	0		0	1	passenger's door open	助手席のドア
+sig	rearDoors	745	2109	3	bit5	1	0		1	0		0	1	rear door on the passenger's side open	後ろのドア（助手席側）
+sig	rearDoorDriver	745	2109	3	bit4	1	0		1	0		0	1	rear door behind the driver open	後ろのドア（運転席側）
+sig	backDoor	745	2109	3	bit3	1	0		1	0		0	1	tailgate open	バックドア
+sig	unlocked	745	2108	2	bit2	1	0		1	0		0	2	driver's door unlocked	運転席の鍵が開いている
+sig	failedStarts	745	2108	20	u8	1	0		1	0		0	1	starts that failed because the 12 V battery was low	12V 不足で始動に失敗した回数
+sig	bonnetOpen	74D	2110	2	bit5	1	0		1	0		0	1	bonnet open	ボンネット
+sig	steeringAngle	740	221208	0	s16	0.1	0	deg	1	0		0	2	steering wheel, + right	ハンドルの角度
+sig	brakeBar	740	221209	0	s16	0.3255	0	bar	1	0		0	2	brake fluid pressure	ブレーキの油圧
+sig	steeringTorque	742	2101	2	s8	0.1	0	Nm	1	0		0	1	how hard the driver turns the wheel	ハンドルにかける力
+sig	brakeAngle	70E	2104	2	u16	0.1	0	deg	1	0		10	1	brake pedal angle, about 10 released	ブレーキペダルの角度
+sig	brakeBarWheels	70E	2105	0	u8	1	0	bar	4	1	255	0	1	brake pressure asked for at each wheel	4 輪のブレーキ圧
+sig	speed	797	22121A	0	u16	0.1	0	km/h	1	0		42	2	vehicle speed, 0 while reversing (then rpm is negative); in programs car.speed	車速
+sig	gearCode	797	221156	0	u8	1	0		1	0		4	2	gear: 1 P, 2 R, 3 N, 4 D, 7 B; in programs car.gear	シフト
+sig	rpm	797	221255	0	s16	1	0	rpm	1	0	16383	2850	2	motor speed; in programs car.rpm	モーター回転数
+sig	torque	797	221254	0	s16	0.015625	0	Nm	1	0		38	2	motor torque, - while braking (in reverse the signs swap); in programs car.torque	モーターのトルク
+sig	soc	79B	2101	30	u32	0.0001	0	%	1	0		71.4	2	battery charge; in programs car.soc	電池の残量
+sig	volts	79B	2101	18	u16	0.01	0	V	1	0		352	2	pack voltage; in programs car.volts	電池の電圧
+sig	dash	743	220E2D	14	u8	1	0	%	1	0		66	2	charge shown on the meter; in programs car.dash	メーターの残量
+sig	range	743	220E2E	0	u16	1	0	km	1	0	0,2047,65535	148	2	range on the meter; the meter often answers nothing, so use car.range or the last value	航続可能距離
+sig	odo	743	220E01	0	u24	1	0	km	1	0		40000	2	odometer; in programs car.odo	オドメーター
+sig	v12	797	221103	0	u8	0.08	0	V	1	0		13.9	2	12 V system; in programs car.v12	12V の電圧
+sig	a12	797	221183	0	s16	0.00390625	0	A	1	0		0.6	2	12 V battery current, + charging; in programs car.a12	12V バッテリーの電流
+sig	aux	797	221152	0	u8	0.1	0	kW	1	0		0.3	2	accessories; in programs car.aux	電装品
+sig	ac	797	221151	0	u8	0.25	0	kW	1	0		0.8	1	climate with heater; in programs car.ac	エアコン（ヒーター込み）
+sig	heater	797	221262	0	u8	0.25	0	kW	1	0		0.3	1	electric heater; in programs car.heater	電気ヒーター
+sig	outside	797	22115D	0	u8	0.5	-40.5	°C	1	0	255	12	2	outside temperature; in programs car.outside	外気温
+sig	plug	797	221234	0	u8	1	0		1	0		0	2	charging plug: 0 none, 1 half, 2 in; in programs car.plug	充電プラグ
+sig	chargeKind	797	22114E	0	u8	1	0		1	0		0	2	charging: 0 not, 1 100 V, 2 200 V, 3 quick	充電の種類
+sig	chargeKw	797	221236	0	u16	0.1	0	kW	1	0		0	2	on-board charger output; in programs car.chargeKw	車載充電器の出力
+sig	quickCharges	797	221203	0	u16	1	0		1	0	65535	40	2	quick charges in its life; in programs car.quickCharges	急速充電の回数
+sig	normalCharges	797	221205	0	u16	1	0		1	0	65535	500	2	normal charges in its life; in programs car.normalCharges	普通充電の回数
+sig	battTemp1	79B	2104	2	s8	1	0	°C	1	0		18	2	battery temperature, sensor 1; in programs car.temps	電池の温度 1
+sig	battTemp2	79B	2104	5	s8	1	0	°C	1	0		18	2	battery temperature, sensor 2	電池の温度 2
+sig	battTemp4	79B	2104	11	s8	1	0	°C	1	0		17	2	battery temperature, sensor 4 (there is no 3)	電池の温度 4
+sig	battTherm1	79B	2104	0	therm	1	0	°C	1	0	65535	18	2	battery temperature, sensor 1, with tenths: from the sensor's resistance, never further than a degree from battTemp1, the car's own number	電池の温度 1（0.1 度きざみ）
+sig	battTherm2	79B	2104	3	therm	1	0	°C	1	0	65535	18	2	battery temperature, sensor 2, with tenths: from the sensor's resistance, never further than a degree from battTemp2, the car's own number	電池の温度 2（0.1 度きざみ）
+sig	battTherm4	79B	2104	9	therm	1	0	°C	1	0	65535	18	2	battery temperature, sensor 4, with tenths: from the sensor's resistance, never further than a degree from battTemp4, the car's own number	電池の温度 4（0.1 度きざみ）
+role	soc	soc
+role	hx	hx
+role	ahr	capacityAh
+role	volts	volts
+role	amps	battAmps
+role	gear	gearCode	1P2R3N4D7B
+role	speed	speed
+role	temp1	battTherm1
+role	temp2	battTherm2
+role	temp4	battTherm4
+role	cells	cellVolts
+role	v12	v12
+role	a12	a12
+role	odo	odo
+role	range	range
+role	dash	dash
+role	soh	soh
+role	quickCharges	quickCharges
+role	normalCharges	normalCharges
+role	plug	plug
+role	chargeKind	chargeKind
+role	chargeKw	chargeKw
+role	aux	aux
+role	ac	ac
+role	heater	heater
+role	outside	outside
+role	torque	torque
+role	rpm	rpm
+role	on	powerSwitch
+role	brake	brakeForce
+role	wheelLeft	wheelRpmFL
+role	wheelRight	wheelRpmFR
+# computers that answered when they were asked for trouble codes. (?) a guess
+codes	797	79A	VCM (vehicle control)
+codes	79B	7BB	battery
+codes	784	78C	motor inverter
+codes	792	793	charger
+codes	79D	7BD	shifter
+codes	740	760	ABS/VDC
+codes	70E	70F	electric brake booster
+codes	742	762	power steering
+codes	752	772	airbag
+codes	743	763	meter
+codes	744	764	air conditioner
+codes	745	765	BCM (body, keys)
+codes	74D	76D	IPDM (underhood relays)
+codes	747	767	navigation/audio
+codes	746	783	telematics (TCU)
+codes	73F	761	approaching-vehicle sound
+codes	707	727	driver assistance
+codes	70C	700	driver assistance 2 (?)
+codes	74E	76E	parking sonar (?)
+codes	755	775	computer 755
+codes	75D	77D	computer 75D
+codes	73D	73E	computer 73D
+codes	796	7B6	computer 796
+codes	7D4	7D5	computer 7D4
+codes	71D	72D	computer 71D
+codes	71E	72E	computer 71E
+codes	7F1	7F9	computer 7F1
+# for slope and energy: weight with one person (kg), half the air's density x drag x front area, rolling resistance, turns of the motor (radians) per metre, motor speed per km/h, volts of 96 cells x 3.7
+const	mass	1595
+const	air	0.3973
+const	tyres	0.011
+const	motor	26.37
+const	rpm_kmh	69.95
+const	full_volts	355.2
+# measured on 540 km of mapped motorway (26 December 2026): resistance of the whole battery; W that motor and inverter take while they turn; metres of road for a metre worked out from the speed; kilometres on the odometer for a kilometre of road
+const	ohms	0.083
+const	idle	1360
+const	road	0.9957
+const	odo	1.021

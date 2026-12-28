@@ -1,0 +1,5 @@
+idf_component_register(SRCS main.c INCLUDE_DIRS . PRIV_REQUIRES canvas heap esp_system esp_psram esp_timer EMBED_TXTFILES lab2.js cute2.js)
+target_compile_options(${COMPONENT_LIB} PRIVATE -w)
+if(NOT DEFINED ENV{PROFILE_GEN})
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE NO_PROFILE)
+endif()

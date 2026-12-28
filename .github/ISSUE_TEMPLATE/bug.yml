@@ -1,0 +1,33 @@
+name: 不具合の報告 / Bug report
+description: 本体、準備、みんなの画面、Muse の動き / The gadget, the set-up, the gallery or what Muse does with them
+body:
+- type: dropdown
+  id: where
+  attributes:
+    label: どこで / Where?
+    options:
+    - 本体 / the gadget
+    - 準備 / installing and pairing
+    - みんなの画面 / the gallery
+    - Muse の動き / what Muse did
+    - そのほか / somewhere else
+  validations:
+    required: true
+- type: textarea
+  id: what
+  attributes:
+    label: 何をして、どうなりましたか / What did you do, and what happened?
+    description: 画面の写真があると助かります。 / A photo of the screen helps. Japanese or English is welcome.
+  validations:
+    required: true
+- type: input
+  id: version
+  attributes:
+    label: 版、本体、車、アダプタ / Version, gadget, car, adapter
+    placeholder: 0.6.0, Core2 v1.3, Suzuki Spacia 2018, Vgate iCar Pro BLE
+- type: textarea
+  id: status
+  attributes:
+    label: hana.status の答え / What hana.status says
+    description: Muse に「hana.status の答えを見せて」と頼めます。位置は消してください。車台番号、SDK トークン、hana_ で始まる鍵は、絶対に書かないでください。 / Ask Muse "call hana.status and show me the answer". Take out positions. Never post a chassis number, your SDK token or a key that begins with hana_.
+    render: json

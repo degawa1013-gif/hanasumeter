@@ -1,0 +1,11 @@
+# 塗りの内側のくり返しだけを IRAM に置く
+[mapping:canvas]
+archive: libcanvas.a
+entries:
+    canvas_paint:edge (noflash_text)
+    canvas_paint:span (noflash_text)
+    canvas_paint:mask_row (noflash_text)
+    canvas_paint:store (noflash_text)
+    canvas_paint:acc_paint (noflash_text)
+    canvas_paint:load_low (noflash_text)
+    canvas_paint:store_low (noflash_text)

@@ -1,0 +1,226 @@
+# Hanasumeter
+
+[日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety)
+
+**“Show my battery level as a candle.”**
+
+Hanasumeter is a dashboard display you customise by talking. Tell [Muse](https://muse.ai) on your phone what you want to see. Muse writes the program and your M5Stack Core2 tries it in 12 scenarios before displaying it. A Bluetooth LE OBD-II adapter lets the device read and record values such as speed and battery charge.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.en.png">
+  <img src="docs/demo.en.webp" width="760" alt="A sentence is said, and the screen in the dashboard changes: a digital dash of the eighties, a pufferfish that swells when the turbo kicks in, a cat that jumps when the driver brakes, a candle while the car charges">
+</picture>
+
+*The demo runs real programs with sample data. The time it takes to create each screen has been shortened.*
+
+> **0.6.0 preview · No road test yet.**
+> The 553 km drive was recorded with **0.5.0** in a 2018 Nissan Leaf ZE1 (40 kWh, Japan). Tests of 0.6.0 include a hardware upgrade, replaying recorded data and simulated vehicles. No other car has been tested on the road. [Test results and limitations](#what-has-been-tested)
+
+## Getting started
+
+Check the [hardware](#what-you-need) and [safety notes](#safety) first. While parked, send this message to Muse on your phone.
+
+```text
+Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md and help me set up the car gadget.
+```
+
+It asks what you have, says honestly what is known to work with it, and goes through everything with you, one step at a time ([setup.md](setup.md)). What only you do: type in your SDK token, touch the gadget to pair it, plug the adapter into the car. No gadget yet? [What you need](#what-you-need) is further down.
+
+## The gallery
+
+A place to show, like, install and remix screens, made for people with a gadget and for people who just want to look: every card is the real program, driving a made-up car. Press "Remix", send one sentence to **your own** Muse, and the screen in front of you changes while it works. Car files are shared there, too, and wishes. It isn't open yet; you can start it on your own computer ([community/](community/)).
+
+## What you can say
+
+![Eight screens, each under the sentence it was made for](docs/gallery-prompts.png)
+
+*Only the city at night (bottom right) was made by Muse itself. The others were made by another AI that had read the same manuals. Values are samples.*
+
+In any car that answers ([which ones do](#which-cars)):
+
+- "Show me the speed, as big as it gets." · "Bigger." · "The one before was better."
+- "Tell me when I go over 120." · "Count my hard braking."
+- With a GPS unit plugged in: "How far did we climb today?" The height above the sea, the place, and a track for your maps.
+- "Any trouble codes?" While the car is parked it asks the computers that the car file names; without a file the engine's, in the way the law has for every engine. It never erases any.
+
+With an engine:
+
+- "Revs and coolant like the gauges of an old roadster." · "Tell me when the engine is warm, and at once above 105 degrees."
+- "How long did the engine idle this week?" · "How much fuel is left?" (Not every car tells.)
+
+Electric, once there is a car file:
+
+- "Just the charge, as a candle." · "Power and charge, like in a laboratory." · "Tell me when the battery is above 40 degrees."
+- "Is there a weak cell?" It compares how far each cell sags under load during your drives.
+
+## Which cars
+
+What the gadget knows about a car stands in a text file ([docs/CARFILE.md](docs/CARFILE.md)): where its computers are, what they answer, what the numbers mean.
+
+| Car | What you get | Tried |
+|---|---|---|
+| **By itself:** petrol, diesel and hybrid cars that answer standard OBD-II requests | automatically records the values the car reports, such as speed, revs, coolant temperature and fuel level | simulated: petrol and hybrid, with short and with long addresses (29 bits, Honda for example), also on the emulated gadget |
+| **With a car file:** a car whose numbers somebody has named | everything the file names. The one for the [Nissan Leaf ZE1](#the-nissan-leaf-ze1) is built in; the place for others is [the gallery](#the-gallery) | Leaf ZE1 on the road with 0.5.0. Loading and switching files tested in simulation with 0.6.0 |
+| **Neither:** most electric cars, and in all others whatever goes beyond the official values | nothing yet. In many models you and Muse can [find out what the numbers mean](#naming-the-numbers), once for each, and share the file | simulated |
+
+**Finding out which car it is.** A new gadget knows no car. When the adapter is there, it asks for the official values, in the short and the long form of addresses, and then the one question by which it knows the car whose file is built in. If it needs another file than the one it began with, it starts again once by itself. Moved to another car later, it finds that out, too.
+
+In a car without a file it says once how many official values there are, and Muse asks you for make, model and year: there may be more to find. If no computer answers although the car's USB gives power, the screen says "No answer from the car": either the car is off, or it is one the gadget doesn't know yet. Then tell Muse which car it is.
+
+### Naming the numbers
+
+Muse does that together with you ([NEWCAR.md](components/hana/NEWCAR.md)): two sittings while parked, in which you read numbers from the dashboard and work switches, and two ordinary drives. Which numbers there are has to be known first, because the gadget never tries one after another. Some cars say it themselves: the computers of a Leaf keep lists of their numbers, and by what people report so do those of many older Japanese cars. Most newer cars don't. For them Muse needs a public collection that knows the model ([OBDb](https://github.com/OBDb) has hundreds of them); a car with neither tells this gadget nothing more. Look before you buy.
+
+A program then compares everything the car answered with what is known (official values, motion sensor, clock, what you read aloud) and proposes names, each with its reason and a grade. It finds speed, odometer, revs, gear, charge, cells and every switch you work; current and voltage only in some cars. It does not find battery health, most temperatures or limits; those need somebody who knows. The result is a file that the next owner of that car loads; there its names count as "probably" until they have held on that car, too.
+
+How far that goes, measured: in 36 invented cars that keep such lists, beginning with the file the program itself writes, it named about 500 of the 976 quantities it could see. About 230 of them it called sure on the first evening and about 340 after a second day with the gadget, because the number itself was right on that car: compared with what the driver read aloud, with a switch they worked, or with an official value on two days; the others are "probably". Every one was compared with what the car really did, and none was wrong. In 660 such cars it was one in 3,000 of the sure ones and one in 500 of the others, nearly always a twin of the real number that lags a little behind it. On a real Leaf's recordings with all names hidden an earlier version found 3 to 12 names after a single drive of half an hour and 19 after a whole day, of 149 that moved.
+
+### The Nissan Leaf ZE1
+
+The second generation (in Japan from October 2017, elsewhere from 2018), with 40 kWh. About 440 of its numbers are recorded raw; 139 of them are understood so far, with 268 named values in them, and the others are waiting for somebody. What only this file has so far:
+
+- Each of the 96 cells, and which one is weak. LeafSpy's own check works only in P, says its help.
+- How the car has been used: charges by temperature and by state of charge, hours awake, records, the car's own estimate of its wear.
+- Slope and climb without GPS, worked out from the motor's work and the motion sensor, and where the electricity went.
+- The temperatures of motor, inverter, battery and coolant, and trouble codes from 27 computers.
+
+Nobody has tried the first generation, or a bigger battery. If the gadget doesn't recognise such a Leaf, Muse can load this file by hand (`hana.car`, load `leaf`), and part of it may answer.
+
+## What you need
+
+| What | Which |
+|---|---|
+| Car | any with an OBD-II socket, from about 2008 on. What it tells: [see above](#which-cars) |
+| Gadget | M5Stack Core2 v1.1 (tested). Shops now sell its successor v1.3 instead (about 45 US dollars at M5Stack in 2026). That one, v1.0, for AWS, Tough, CoreS3, CoreS3 SE and StackChan are written and emulated, never run on real hardware ([docs/BOARDS.md](docs/BOARDS.md): please read it before you are the first). Tough and CoreS3 SE have no motion sensor: they read the official values and a Leaf ZE1, nothing else |
+| Adapter | A Bluetooth **LE** ELM327 adapter (service FFF0, 18F0, FFE0 or E7810A71) whose Bluetooth name contains obd, vlink, vgate, veepeak, carista, viecar, kiwi or elm327. Really used: one unbranded clone that says `ELM327 v1.5`, Bluetooth name `OBDII`. One with a maker's name costs about 25 US dollars (2026). The first one that works is remembered; to change it, take the old one out and tell Muse "forget the adapter" (`hana.configure`): nothing else is lost |
+| In the car | a USB socket and a USB-C cable for power, and something that holds the gadget firmly: its motion sensor feels whether the car stands |
+| GPS (optional) | M5Stack GPS unit, or any receiver that sends NMEA, in the red socket. Found by itself. Only simulated so far |
+| Phone | with the Muse app. One iPhone has been used; nobody has tried Android. The gadget talks to it over Bluetooth, no tethering |
+| Muse | an account, and a [Gadget SDK token](https://gadgets.muse.ai/sdk-terms) of your own. Muse isn't offered in every country, and free use has a weekly limit: look first |
+| Computer | once, to install: any with Chrome or Edge; to build it yourself, Linux (macOS untried) with [ESP-IDF](https://docs.espressif.com/projects/esp-idf/) v6.0.3 |
+
+## Safety
+
+This thing is connected to a car. Please read this part.
+
+- **It only reads.** The only requests it can send are "read data" (services 0x01, 0x21 and 0x22) and "read trouble codes" (0x19 02; at an engine also 0x03 and 0x07, the official way). There is no code for writing, clearing, resetting or controlling anything, also not for Muse, and not for a car file from a stranger: every request is written by one function, from checked digits.
+- **Who may be asked** is decided by a table in the firmware, by address and make, never by what a file calls a computer. Brakes, steering and shifter: only while the car is parked. Airbag, cameras, keys and telematics of the makes in that table: never, with one exception (the Leaf ZE1, below). An address the table doesn't know is asked only while parked. In a make it doesn't know, that may be an airbag, too.
+- **Parked** means that three witnesses agree: the car's official speed is 0, the gadget's motion sensor has felt nothing for three seconds, and you have touched "It is parked" on the screen. What a car file calls the gear isn't believed. The make stands large above the button, and your touch confirms it. A car that gives no official speed, like most electric ones, has only two: your touch and ten quiet seconds. The first movement ends it, and no request goes out later than half a second after that look.
+- **What only you may do needs your finger** on the gadget's own glass, put down after the question could be read: saying that the car is parked, approving a phone, setting the gadget up again. No page and no program can do it for you.
+- **A computer that goes silent or says "busy"** has to answer a question it knows before it gets a new one. If it doesn't, also a minute later, it is left alone until the car has slept (two hours at most), and the number after which it went wrong isn't asked again: not on another day, not with another file. Only when the car is switched off right after such a number, or its answer gets lost, can the gadget not tell; then it may be asked once more. What the computer said last leaves the screen after about twenty seconds, or after four minutes for what is read once a minute. If one of your alerts was watching it, the gadget tells you once that it can't any more.
+- **New numbers only while parked, and none by trial.** The official values are asked from the start, also on the road. Anything else that this car has never answered is tried for the first time while it is parked. What a car has answered counts in that car only: after every connection it first shows, by lists it keeps itself, that it is still the same one. In another car everything begins anew. The gadget asks for what the car file names, plus what the car's own lists name; it never tries numbers one after another. (Once, a brute-force scan left the on-board charger of the author's Leaf answering "busy" to diagnosis until the car had slept. That range is blocked now.)
+- **The adapter draws from the car's 12 V battery all the time, also while the car is off.** If the car stands for more than a few days, take it out: a flat 12 V battery is the likeliest harm this project can do.
+- **Some owner's manuals** advise against plugging anything but a workshop's tester into this socket. Look into yours.
+- **When the car is switched off**, the gadget leaves it alone so that it can sleep: a minute after the USB power has gone. If the socket stays on, it asks once a minute at most after ten minutes of standing, and nothing at all after an hour.
+- **In a Nissan Leaf ZE1**, so far the only car whose file has been proven on the road, the car itself is the witness, and nobody has to touch anything: the gadget asks it for gear and speed right before every request to brakes, steering, shifter, airbag, driver assistance or telematics, and sends that request only in P. Airbag, driver assistance and telematics: trouble codes only, and only when you ask for them. About twenty basic readings of battery, main computer and dashboard are asked from the start, also on the road. The gadget can read this car's switch, too, and leaves the car alone a minute after it is off.
+- All of this is tested against a simulated car, including drivers who shift to D at the worst moment ([test/car/](test/car/)). Still: no warranty, at your own risk, and mind the law about screens in cars where you live. Look at the road.
+
+## Privacy
+
+- The recordings (speed, temperatures, everything the car answers) go to **your own Muse workspace, a computer run by Meta**, through the Muse app. Without that, nothing leaves the gadget. There is no other server.
+- Never read, never recorded: chassis number (VIN), serial numbers of parts, keys and theft protection, the car's own log of doors and starts. The numbers known to hold them are closed. In a car nobody has looked into yet a chassis number may stand where nobody expects it: it is recognised by its form, thrown away before anybody sees it, and that number is never asked again. A form nobody has thought of would get through, so look at a recording before you give it to a stranger.
+- Recorded, with the second: what the car tells while it is awake; with a car file that is also when a door, a belt, a light or a switch changes. Whoever shares the car should know.
+- The gadget has no GPS of its own; plug one in, and every position is recorded, too. Without one the shape of the road can still be worked out from the recording, and someone who knows where a drive began could lay it on a map. Treat the recordings accordingly.
+- When you talk to the gadget, your voice goes to Muse. The microphone opens when you touch the screen for it, or when a program you had made calls for it (at most once a minute); the screen shows that it is listening. The self-test that Muse can start listens for about a second, too, and reports only how loud it was.
+- To delete: tell Muse to delete `workspace/hana-log`. If you go on using the gadget, it puts its manuals there again after its next start. On the gadget: hold the middle of the strip below the status page for 5 seconds. **That erases everything on it at once:** pairing, screens, programs, alerts, settings and every recording that hasn't been sent. Your SDK token stays: before you give the gadget away for good, erase that, too, with `esptool` ([below](#install)), or install once more from the installer page, tick "Erase device", and enter no token.
+- **If you give one to somebody else, tell them this first.** The SDK terms ask for it, too. They also say that at most 50 gadgets with your token may go to others, and that none may be sold.
+
+## Install
+
+**From the browser** (Chrome or Edge on a computer, nothing to install): a page writes the finished firmware onto the gadget and hands it your own SDK token over USB. **https://degawa1013-gif.github.io/hanasumeter/**
+
+**Or build it yourself**, with ESP-IDF v6.0.3 in `~/esp/esp-idf-v6` (or `IDF_PATH` set):
+
+```sh
+# 1. keep what is on the gadget now (esptool: see below)
+~/esptool/bin/python -m esptool -p /dev/ttyACM0 read-flash 0 0x1000000 ~/backup.bin
+
+# 2. your SDK token, one line, readable only by you
+mkdir -p ~/.config/muse-gadgets && (umask 077; echo 'CONFIG_GADGET_SDK_TOKEN="mgst_..."' > ~/.config/muse-gadgets/sdkconfig.sdk_token)
+
+# 3. build and flash (fetches the right version of the SDK; CoreS3 family: BOARD=cores3)
+./build.sh flash /dev/ttyACM0
+```
+
+Then add the gadget in the Muse app, touch its screen when it asks, plug the adapter into the car and switch the car on (ignition or READY, not only ACC). What comes then [depends on the car](#which-cars). In a Leaf ZE1 stay in P for three minutes the first time: most of its numbers are tried only there.
+
+The built-in screens and alerts are in English, or in Japanese when the phone is on Japan's time; the ones Muse makes for you are in your language. Say "use miles and Fahrenheit" or "speak Japanese" to change them (`hana.configure`). The clock follows the phone's time zone. Touch the screen, or swipe, to change the page; the last one is the status page.
+
+**Upgrading from 0.5.0?** Back up first and leave “Erase device” unchecked. After the update, ask Muse to copy only missing files from `workspace/leaf-log` to `workspace/hana-log`, keeping the originals. [Changes](CHANGELOG.md)
+
+**esptool** saves, restores and erases the gadget from any computer:
+
+```sh
+python3 -m venv ~/esptool && ~/esptool/bin/pip install esptool
+# on Windows: py -m pip install esptool, and below  py  instead of  ~/esptool/bin/python  and  backup.bin  instead of  ~/backup.bin
+```
+
+| To | Command |
+|---|---|
+| Keep what is on it now (your token is in this file, too: give it to nobody) | `~/esptool/bin/python -m esptool -p PORT read-flash 0 0x1000000 ~/backup.bin` |
+| Back to how it was | `~/esptool/bin/python -m esptool -p PORT write-flash 0 ~/backup.bin` |
+| Erase everything, your token too | `~/esptool/bin/python -m esptool -p PORT erase-flash` |
+
+To build without your token, for others: `PUBLIC=1 ./build.sh`.
+
+## How it works
+
+```
+car ─ OBD adapter ─BLE─ gadget ─BLE─ phone (Muse app) ─ Muse
+                          │                              │
+      reads, records, warns, draws          writes programs, answers, analyses
+```
+
+- **Reading** ([components/hana/](components/hana/)): what a screen needs first, then everything else in fair turns, 6 to 10 answers a second. Recorded as CSV every few seconds, and raw, compressed, every change. Four megabytes of storage bridge about eight hours without a phone.
+- **Car files** ([components/hana/cars/](components/hana/cars/)): two are built in, "any car with the official values", with which a new gadget begins, and the Nissan Leaf ZE1. Others are loaded by Muse, kept in the flash, checked line by line; a damaged one falls back to the one before.
+- **Programs** ([PROGRAMS.md](components/hana/PROGRAMS.md), written for Muse): plain JavaScript on one 320x240 canvas, as in a browser, plus `car.*`, `hana.*` and `sci.*`. Screens, and programs that run in the background.
+- **Rehearsal:** before anybody sees a new program, the gadget runs it with sample values in twelve situations (driving, braking, charging, freezing morning...), and Muse gets the pictures and mends what looks wrong. It reads the parts that are plugged into the gadget, but writes to none of them. A program that hangs, eats memory or crashes can't take the gadget down.
+- **Drawing** ([components/canvas/](components/canvas/)): a canvas engine of its own: the 2D API without patterns and filters, checked against Chrome picture by picture; only what changed is painted again.
+- **Knowledge** ([CAR.md](components/hana/CAR.md), [hanadata.py](components/hana/hanadata.py)): the table of named values and the program that turns recordings into tables, weak cells, climbs and energy. [hanacar.py](components/hana/hanacar.py) is its other half: it finds out what the numbers of a car without a file mean.
+
+## What has been tested
+
+| What | How far |
+|---|---|
+| Real car: Nissan Leaf ZE1 (2018, 40 kWh, Japan), with one Core2 v1.1, one adapter, one iPhone | parked and charging: reading, trouble codes, talking, recording |
+| Real drive | 553 km in one day of December with five quick charges, recorded by the gadget itself with version 0.5.0. Everything arrived; but of 451 minutes on the road 80 were not read, because reading stood still during every talk with Muse, and the adapter disconnected 93 times. The reading and reconnection logic changed in 0.6.0. The effect on the road is still unknown |
+| 0.6.0 preview | Upgraded a Core2 v1.1 from 0.5.0 and checked that screens, settings and pairing survived. Tested with recorded data and simulated cars. No road test yet |
+| Real phone and Muse | pairing, voice, recordings, screens and programs made by Muse |
+| Other M5Stack models | emulated only |
+| The first generation of the Leaf, bigger batteries, other adapters | not at all. Your report is worth a lot |
+| Any car but this one | only simulated: petrol, hybrid, electric, short and long addresses, cars that go silent, files from ill-meaning strangers. Not one real one |
+| Finding out what a car's numbers mean | on the Leaf's recordings with all names hidden, and on invented cars. Not on a real one nobody has a file for |
+| Outside Japan | not at all. English, miles, Fahrenheit and time zones are written and tested on a PC and in the emulator |
+
+## Try it without a car, a gadget or Muse
+
+On Ubuntu or Debian: `sudo apt install git gcc zlib1g-dev xxd python3-numpy python3-pil`. Each of the three tests takes a minute or two.
+
+```sh
+git clone https://github.com/degawa1013-gif/hanasumeter hanasumeter && cd hanasumeter
+git clone --depth 1 --branch v1.7.19 https://github.com/DaveGamble/cJSON managed_components/espressif__cjson/cJSON      # once; building the firmware fetches it, too
+components/canvas/sim/build.sh                                   # the drawing engine on your computer
+cp components/hana/standard.js my.js                             # or a page of your own
+python3 tools/gadget.py hana.screen '{"path": "my.js"}'          # the same answers and pictures as from the gadget
+python3 test/test_car.py                                         # the reading code in a simulated Leaf ZE1
+python3 test/test_othercars.py                                   # and in invented petrol, hybrid and electric cars, with hostile files
+CARS=3 python3 test/test_chain.py -v                             # the whole way from a car without a file to names, and how many of them are right
+```
+
+How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was learnt on the way, in Japanese: [docs/NOTES.ja.md](docs/NOTES.ja.md).
+
+## Make it better, or make it yours
+
+Whoever finds a fault, repairs one or takes it somewhere else is welcome:
+
+- **It works, it doesn't, this is what my car gives:** open an [issue](https://github.com/degawa1013-gif/hanasumeter/issues). A report from a car, adapter, phone or M5Stack that [hasn't been tried yet](#what-has-been-tested) is worth the most. Questions, and things to show, go into the [discussions](https://github.com/degawa1013-gif/hanasumeter/discussions).
+- **I repaired something:** send a pull request. The tests run by themselves, also the one with a driver who shifts to D at the worst moment. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run them at home and which few rules don't bend.
+- **I made my own version:** the licence lets you, and nobody has to agree with your changes. Fork it, set a tag, and GitHub builds your version with an installer page of its own ([how](CONTRIBUTING.md#your-own-version)). Then add a line to [docs/VERSIONS.md](docs/VERSIONS.md), so that others find it.
+- **I don't write code, but I made a screen or found out something about my car:** show it in the [discussions](https://github.com/degawa1013-gif/hanasumeter/discussions) until [the gallery](#the-gallery) opens.
+- **I want to help and don't know where:** [docs/HELP-WANTED.md](docs/HELP-WANTED.md), sorted by what it takes.
+
+## Licence and thanks
+
+MIT, except where a file says otherwise; other people's work is listed in [THIRD_PARTY.md](THIRD_PARTY.md). What the Leaf's numbers mean comes from the people who worked them out and published them, above all michu79, philipkocanda, OBDb, OVMS and dalathegreat, and from experiments with one patient car. Which address is what in each make: openpilot's opendbc, evDash and bigjimny.com.
+
+Not made, endorsed or supported by Nissan, Meta or M5Stack. "Nissan", "Leaf", "Muse" and "M5Stack" belong to their owners.

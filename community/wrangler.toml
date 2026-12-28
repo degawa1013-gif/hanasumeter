@@ -1,0 +1,36 @@
+# The gallery on Cloudflare (free plan). Nothing has to be filled in here: "node tools/open.mjs" puts the gallery online, and this file stays as it is, so "git pull" can always bring a newer one.
+name = "hana-screens"
+main = "server/worker.mjs"
+compatibility_date = "2026-12-01"
+preview_urls = false             # only the newest version has an address. An old one would go on working on the same databases, with all that was wrong with it
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+# No ids: wrangler (4.102 or newer) looks for both databases by their names, in the account that is signed in. Only after "The way back" (README.md) a new name stands here, and with it a line database_id = "..."
+[[d1_databases]]
+binding = "DB"
+database_name = "hana-screens"
+migrations_dir = "migrations"
+
+# the daily copies go into a database of their own
+[[d1_databases]]
+binding = "KEEP"
+database_name = "hana-screens-copies"
+
+# at most 120 changes (likes, comments, posts ...) a minute from one address, counted before the database is touched
+[[ratelimits]]
+name = "BRAKE"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+# at most 1200 questions a minute from one address, and one that reads many rows counts for several. A class of 35 behind one address, each at a workbench, asks about 930 times
+[[ratelimits]]
+name = "READS"
+namespace_id = "1002"
+simple = { limit = 1200, period = 60 }
+
+# every 10 minutes: go on with the daily copy, list what has waited long enough, throw away what is old
+[triggers]
+crons = ["*/10 * * * *"]

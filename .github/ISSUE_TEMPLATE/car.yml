@@ -1,0 +1,43 @@
+name: 動作報告 / Compatibility report
+description: 車種、アダプタ、スマホ、本体の動作結果を教えてください。 / Tell us what worked or failed with your equipment.
+body:
+- type: input
+  id: car
+  attributes:
+    label: 車 / Car
+    description: メーカー、車種、年式、ガソリン・ディーゼル・ハイブリッド・電気のどれか、どの国向けか / Make, model, year, petrol, diesel, hybrid or electric, country it was made for
+    placeholder: Toyota Yaris, 2021, hybrid, Europe
+  validations:
+    required: true
+- type: input
+  id: gadget
+  attributes:
+    label: 本体と版 / Gadget and version
+    description: 画面を何度か触ると、「版」の出ているページが来ます / Touch the screen until the page with the line "Version" comes
+    placeholder: Core2 v1.1, 0.6.0
+  validations:
+    required: true
+- type: input
+  id: phone
+  attributes:
+    label: スマホ / Phone
+    description: 機種と OS。使ったのは、まだ iPhone 1 台だけです / Model and system. Only one iPhone has been used so far
+    placeholder: Pixel 9, Android 16
+- type: input
+  id: adapter
+  attributes:
+    label: OBD アダプタ / OBD adapter
+    description: メーカー、型、Bluetooth の名前 / Maker, model, Bluetooth name
+- type: textarea
+  id: works
+  attributes:
+    label: 動くもの、動かないもの / What works, what doesn't
+  validations:
+    required: true
+- type: textarea
+  id: answer
+  attributes:
+    label: 車の答え / What the car answers
+    description: Muse に「hana.car の答えを見せて」と頼めます。走ったあとなら「hanadata.py health も」。知らない人に見せたくないものと、GPS があれば位置を消してください。車台番号、部品の番号、SDK トークンは、絶対に書かないでください。 / Ask Muse "call hana.car and show me the answer". After a drive, also "run hanadata.py health". Take out anything you don't want strangers to read, and positions
+      if a GPS is plugged in. Never post a chassis number (VIN), part numbers or your SDK token.
+    render: json

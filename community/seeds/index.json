@@ -1,0 +1,1040 @@
+{
+ "author": "作例 Examples",
+ "bio": "この場所を作るとき、AI に Muse の役をさせて作った見本です。\nMade by an AI playing Muse while this place was built.",
+ "screens": [
+  {
+   "name": "digital",
+   "title": "あのころのデジパネ",
+   "wish": "若いころの車、デジタルメーターだったんだよ。回転がこう、坂みたいにのぼってくやつ。キー回すとぜんぶ点いてさ。あれ、もう一回見たいな",
+   "about": "エンジンのある車なら、どれでも。燃料と水温は、出ない車では消えます。赤い所の始まり（6500）は車によって違うので、Muse に自分の車の数字を言ってください。",
+   "tags": [
+    "レトロ",
+    "エンジン",
+    "数字"
+   ],
+   "scene": "power",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "The digital dash I used to have",
+     "wish": "The car I had when I was young had a digital dash. The revs climbed up like a hill, you know. You turned the key and everything lit up at once. I’d love to see that one more time",
+     "about": "For any car with an engine. Fuel and water temperature go away in cars that don’t give them. Where the red begins (6500) differs from car to car, so tell Muse the figure of yours."
+    }
+   }
+  },
+  {
+   "name": "cat",
+   "title": "寝ている猫",
+   "wish": "ねこ。寝てて、ブレーキ踏んだらびくってなるの。それだけでいい",
+   "tags": [
+    "かわいい",
+    "動物"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Sleeping cat",
+     "wish": "A cat. It sleeps, and when I brake it starts up. That’s all I want"
+    }
+   }
+  },
+  {
+   "name": "fugu",
+   "title": "ターボでふくらむフグ",
+   "wish": "うちの軽、ターボ付いちょるんよ。効いたらフグがぷくーってふくらむやつ、できる？ 下関なもんで",
+   "about": "過給は、吸気管の圧力と外の気圧との差です。いちばんまるくなるのは、その車がこれまでに出した最大のところ。ターボのない車では、ずっとすいすい泳いでいます。見本の車にはターボがないので、見本の数字はアクセルから作っています。",
+   "tags": [
+    "エンジン",
+    "動物",
+    "アート"
+   ],
+   "scene": "power",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Pufferfish with a turbo",
+     "wish": "My little kei car’s got a turbo, see. Could you make one where a pufferfish goes all round when it kicks in? I’m from Shimonoseki, that’s why",
+     "about": "Shimonoseki is Japan’s town of the pufferfish. The number is the pressure in the intake above that of the air outside. The fish is roundest at the most this car has ever given. In a car without a turbo it just swims along. The sample car has none, so there the number is made from the accelerator."
+    }
+   }
+  },
+  {
+   "name": "starship",
+   "title": "宇宙船",
+   "wish": "宇宙船のコックピットっぽくして。スピード出すと星がビュンって流れるの",
+   "about": "走っている間は、星を流しません。動くものにはつい見入ってしまうので、速いほど長い筋にしました。停まっていると、ゆっくり漂います。",
+   "tags": [
+    "宇宙",
+    "夜"
+   ],
+   "scene": "power",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Starship",
+     "wish": "Make it look like the cockpit of a spaceship. When I go faster the stars should rush past",
+     "about": "On the road the stars don’t move, because moving things draw the eye. The faster you go, the longer their trails are. When the car is parked they drift."
+    }
+   }
+  },
+  {
+   "name": "pump",
+   "title": "Dad’s old gas pump",
+   "wish": "My dad ran a filling station. Make it look like one of his old pumps, with the numbers rolling over, and count up what I’m burning in dollars. I paid 3.19 this time",
+   "about": "It adds up the fuel the engine says it burns. Some trucks only tell how much air they take in: then it says EST. The little wheel behind the glass stands still when the engine burns nothing, as when you coast downhill in gear. Hold a finger on it while you’re standing to start again at zero.",
+   "tags": [
+    "レトロ",
+    "お金",
+    "エンジン"
+   ],
+   "scene": "driving",
+   "car": "standard-obd",
+   "lang": "en",
+   "alt": {
+    "ja": {
+     "title": "親父のガソリン計量機",
+     "wish": "親父がガソリンスタンドをやっててね。あの古い計量機みたいに、数字がくるっと回るやつにしてくれ。燃やしたぶんを、ドルで足していって。今回は 3.19 だった",
+     "about": "エンジンが教えてくれる燃料の消費を足していきます。吸った空気の量しか言わない車では、EST.（推定）と出ます。ガラスの中の小さな羽根は、ギアを入れたまま坂を下るときのように、エンジンが何も燃やしていないと止まります。停まっているときに長く押すと、ゼロに戻ります。"
+    }
+   },
+   "sample": {
+    "gas": {
+     "price": 3.19
+    }
+   }
+  },
+  {
+   "name": "needle",
+   "title": "昔の丸いメーター",
+   "wish": "昔の車の丸いメーターみたいなの、針がスーッと動くやつ。夜はオレンジっぽく光ってほしい",
+   "tags": [
+    "レトロ",
+    "夜"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Round old speedometer",
+     "wish": "Like the round meters of old cars, with a needle that glides. At night I want it to glow a bit orange"
+    }
+   }
+  },
+  {
+   "name": "scarf",
+   "title": "マフラーを編む車",
+   "wish": "編み物が好きなんだけど、エンジンが回ってる時と休んでる時で毛糸の色を変えて、マフラー編んでくれない？ ハイブリッドだから、けっこう休むの。あ、マフラーって、首に巻くほうね",
+   "about": "回転が 0 の間を「休み」と数えます。ハイブリッドのほか、信号でエンジンが止まる車でも。走った 1 分が 1 段で、450 段（7 時間半）で 180cm の 1 本になります。車を切っても、編みかけは残ります。",
+   "tags": [
+    "エンジン",
+    "エコ運転",
+    "記録"
+   ],
+   "scene": "driving",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "The car knits a muffler",
+     "wish": "I love knitting. Could you knit me a muffler, with one wool for when the engine runs and another for when it rests? It’s a hybrid, so it rests quite a lot. Oh, I mean the kind you wear round your neck",
+     "about": "“At rest” is when the engine doesn’t turn. For hybrids, and for cars that stop their engine at lights. Every minute of driving is one row, and 450 rows (seven and a half hours) make a finished one of 180 cm. What has been knitted stays when the car is switched off."
+    }
+   }
+  },
+  {
+   "name": "yen",
+   "title": "1 キロいくら",
+   "wish": "今の電費を円で出して。1キロあたり何円かかってるか。電気代は31円で",
+   "tags": [
+    "お金",
+    "エコ運転"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Yen per kilometre",
+     "wish": "Show the consumption in yen. How many yen each kilometre costs. Electricity is 31 yen"
+    }
+   }
+  },
+  {
+   "name": "gate",
+   "title": "いま何速？",
+   "wish": "マニュアル乗りはじめたんだけど、いま何速か分かんなくなるんだよね。メーターにも出ないし。昔のスポーツカーの、鉄のみぞをカチャカチャ動かすやつで見せて",
+   "about": "段を教えてくれる車は少ないので、回転と速さの比から、走るうちに覚えます。ひととおりの段を使って 10 分ほど走ると、数字に墨が入ります。試したのは計算で作った 5 段と 6 段の車だけで、本物のマニュアル車ではまだです。段のない CVT では使えません。",
+   "tags": [
+    "エンジン",
+    "シンプル"
+   ],
+   "scene": "driving",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Which gear am I in?",
+     "wish": "I’ve just started driving a manual, and I lose track of which gear I’m in. The dash doesn’t show it either. Show me on one of those metal plates with slots, where the lever goes click-clack, like in old sports cars",
+     "about": "Few cars tell their gear, so it learns: engine speed divided by road speed is always the same in one gear. After ten minutes or so in all of them, the numbers on the plate are filled with ink. It has been tried with calculated cars of five and six gears only, not in a real one yet. It is no use with a CVT, which has no gears."
+    }
+   }
+  },
+  {
+   "name": "notebook",
+   "title": "手書きのノート",
+   "wish": "画面の字ぜんぶ手書きっぽくできる？ ノートみたいに。残りと、あと何キロと、外の気温",
+   "tags": [
+    "手書き",
+    "しずか"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Handwritten notebook",
+     "wish": "Can you make all the writing look handwritten? Like a notebook. What’s left, how many kilometres, and the temperature outside"
+    }
+   }
+  },
+  {
+   "name": "icicles",
+   "title": "けさのつらら",
+   "wish": "去年の冬、買い物先でバッテリー上がっちゃって、寒いなか一時間も待ったのさ。今年は、弱ってきたら先に教えてほしいの。むずかしいのはいらないから、ひと目で",
+   "about": "エンジンをかけるとき、12V の電池がどこまで下がったかを、つららの長さにします。長くなってきたら、弱ってきたしるしです。寒い朝は元気な電池でも深く下がるので、気温が分かる車では、そのぶんを差し引いて比べます。かける前から読めている必要があるので、キーを ON にして、画面に「どうぞ」と出てからかけてください。先にかかった朝は、つららができません。見本の 12 本は、作った数字です。",
+   "tags": [
+    "エンジン",
+    "冬",
+    "点検",
+    "記録"
+   ],
+   "scene": "parked",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "This morning’s icicle",
+     "wish": "Last winter the battery died on me at the shops, and I stood in the cold for an hour. This year I’d like to be told before it comes to that. Nothing complicated, please. Just one look",
+     "about": "How far the 12 V battery drops while the engine is being started is the length of the icicle. When they grow longer, it is getting weak. On a cold morning a healthy one drops further, too: in cars that tell the temperature this is allowed for. It has to be reading before the engine is started, so turn the key to ON and wait until the screen says “start it now”. If the engine runs before that, there is no icicle that morning. The twelve in the sample are made up."
+    }
+   }
+  },
+  {
+   "name": "water",
+   "title": "Water filling up",
+   "wish": "How long till 80%? Make it look like water filling up or something",
+   "tags": [
+    "充電"
+   ],
+   "scene": "quick",
+   "car": "nissan-leaf-ze1",
+   "lang": "en",
+   "alt": {
+    "ja": {
+     "title": "水が満ちていく充電",
+     "wish": "80% まであとどれくらい？ 水が満ちていくみたいに見せて"
+    }
+   }
+  },
+  {
+   "name": "cylinders",
+   "title": "エンジンの なか",
+   "wish": "エンジンの なかって どうなってるの？ みせて！ ぐるぐる まわるやつも！",
+   "about": "動くのは、車が停まっている間だけです。本物の 30 分の 1 の速さで動きます。まわる数と、水の温度と、火の大きさは、本物の値です。4 気筒の絵ですが、しくみはどのエンジンもだいたい同じです。",
+   "tags": [
+    "こども",
+    "エンジン"
+   ],
+   "scene": "light",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Inside the engine",
+     "wish": "What does it look like inside the engine? Show me! And the thing that goes round and round!",
+     "about": "It moves only while the car stands, at a thirtieth of the real speed. How often it turns, how warm the water is and how big the fire is are the real values. The picture has four cylinders, but most engines work like this."
+    }
+   }
+  },
+  {
+   "name": "kettle",
+   "title": "エンジン、あったまった？",
+   "wish": "軽のガソリン車なんだけど、エンジンがあったまるまで無理させたくない。やかんみたいなので見せて",
+   "tags": [
+    "エンジン",
+    "温度",
+    "冬"
+   ],
+   "scene": "driving",
+   "car": "standard-obd",
+   "lang": "ja",
+   "about": "エンジンのある車なら、どれでも。水温が 75 度を超えると湯気が立ちます。アクセルを踏むと、炭が赤くなります。",
+   "alt": {
+    "en": {
+     "title": "Is the engine warm yet?",
+     "wish": "It’s a small petrol car. I don’t want to push the engine before it’s warm. Show me with something like a kettle",
+     "about": "For any car with an engine. Steam rises once the coolant is above 75 degrees. The harder the engine works, the redder the coals."
+    }
+   }
+  },
+  {
+   "name": "chime",
+   "title": "画面の中の風鈴",
+   "wish": "ミラーに風鈴さげたいんだけど、運転のじゃまになるからだめなんだって。じゃあ画面の中でいいから、さげて。曲がったらゆれて、ちりんって鳴るの",
+   "about": "どの車でも。使うのは、動きのセンサーと時計だけです。時と分のあいだに下がっています。ガラスの絵は季節で、短冊のことば（二十四節気）は半月ごとに変わります。走っている間は、短冊だけが静かに傾きます。さわると、音が止まります。",
+   "tags": [
+    "季節",
+    "音",
+    "時計",
+    "しずか"
+   ],
+   "scene": "parked",
+   "car": "standard-obd",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "A wind chime inside the screen",
+     "wish": "I’d like to hang a wind chime from the mirror, but they say it gets in the way of driving. Then hang it inside the screen instead. When I turn, it should sway and go ting",
+     "about": "For any car: it only uses the motion sensor and the clock, and hangs between the hours and the minutes. The picture on the glass follows the seasons, and the words on the paper change every half month: they are the 24 seasons of the old calendar. On the road only the paper leans, quietly. A touch turns the sound off."
+    }
+   }
+  },
+  {
+   "name": "train",
+   "title": "電車の運転席",
+   "wish": "でんしゃの うんてんせき にして！ つぎは〜ってやつも だして！",
+   "tags": [
+    "こども",
+    "のりもの"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Train driver’s seat",
+     "wish": "Make it a train driver’s seat! And show “next stop …” too!"
+    }
+   }
+  },
+  {
+   "name": "warm-up",
+   "title": "Kalt nie über 2000",
+   "wish": "Ich fahr jetzt den alten Diesel von meinem Vater. Er sagt immer: kalt nie über 2000, und nach der Autobahn nicht gleich ausmachen, wegen dem Turbo. Ich vergess beides. Mach mir da ein Schild draus, so wie die über der Autobahn",
+   "about": "Der rote Ring bleibt, bis das Öl 70° hat. Sagt das Auto nichts über sein Öl, zählt das Wasser, und dann dauert es länger. Nach schneller Fahrt zeigt die blaue Scheibe, wie viele Sekunden der Motor noch laufen soll: eine Faustregel, keine Messung. Danach kommt das P.",
+   "tags": [
+    "エンジン",
+    "温度",
+    "冬"
+   ],
+   "scene": "cold",
+   "car": "standard-obd",
+   "lang": "de",
+   "alt": {
+    "en": {
+     "title": "Never above 2000 when it’s cold",
+     "wish": "I’m driving my father’s old diesel now. He always says: never above 2000 when it’s cold, and after the motorway don’t switch it off straight away, because of the turbo. I forget both. Make me a sign of it, like the ones above the motorway",
+     "about": "The red ring stays until the oil is at 70°. If the car says nothing about its oil, the water counts, and then it takes longer. After fast driving the blue disc shows for how many seconds the engine should go on running: a rule of thumb, not a measurement. Then comes the P."
+    },
+    "ja": {
+     "title": "冷えてるうちは 2000 まで",
+     "wish": "親父の古いディーゼルに乗ることになってさ。親父がいつも言うんだ、冷えてるうちは 2000 を超えるな、高速のあとはすぐ切るな、ターボが傷むから、って。どっちも忘れるんだよね。アウトバーンの上にある、あの標識みたいにして",
+     "about": "赤い輪は、オイルが 70 度になるまで出ています。オイルの温度を言わない車では水温を見て、そのぶん長めに待ちます。飛ばしたあとは、青い丸が、あと何秒エンジンを回しておくかを出します。測った値ではなく、めやすです。そのあと P が出ます。"
+    }
+   },
+   "offset": -2
+  },
+  {
+   "name": "heart",
+   "title": "ピンクのハート",
+   "wish": "妻が運転する時は妻用にして。ピンクでかわいいやつ",
+   "tags": [
+    "かわいい",
+    "家族"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Pink heart",
+     "wish": "When my wife drives, make it hers. Something pink and cute"
+    }
+   }
+  },
+  {
+   "name": "songs",
+   "title": "あと なんきょく？",
+   "wish": "まだ着かないの？って、5 分おきに聞かれるの。5 歳だから、あと何分って言っても分かんないのよ。歌であと何曲、とかで見せられない？ ナビだと、あと 40 分くらい",
+   "about": "どの車でも。1 曲は 3 分です。着く時刻は Muse が送ります。ナビの時刻が変わったら、また言ってください。小鳥のとまり方は「きらきら星」の楽譜で、車を停めてさわると、残っている小鳥が歌います。",
+   "tags": [
+    "こども",
+    "おでかけ",
+    "音"
+   ],
+   "scene": "parked",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "How many more songs?",
+     "wish": "Are we there yet? Every five minutes. She’s five, so telling her the minutes doesn’t help. Could you show her how many more songs it is? The navigation says about 40 minutes",
+     "about": "For any car. One song is 3 minutes. Muse sends the time you arrive; if the navigation changes its mind, say so again. The birds sit on the wires as the notes of “Twinkle, twinkle, little star”. Park and touch them, and those that are left sing it."
+    }
+   },
+   "sample": {
+    "arrival": {
+     "in": 40
+    }
+   }
+  },
+  {
+   "name": "candle",
+   "title": "ろうそく",
+   "wish": "充電中はろうそくの炎みたいなのがゆらゆらしてて、充電が進むほどろうそくが長くなるやつ。パーセントは小さくていい",
+   "tags": [
+    "充電",
+    "しずか"
+   ],
+   "scene": "charging",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Candle",
+     "wish": "While charging, something like a candle flame that flickers, and the candle gets longer as the charge goes up. The percentage can be small"
+    }
+   }
+  },
+  {
+   "name": "poster",
+   "title": "A poster of the range",
+   "wish": "Show me a minimal Bauhaus-style poster with just the range. Make it art.",
+   "tags": [
+    "アート"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "en",
+   "alt": {
+    "ja": {
+     "title": "航続距離のポスター",
+     "wish": "航続距離だけの、バウハウスみたいなすっきりしたポスターにして。アートっぽく"
+    }
+   }
+  },
+  {
+   "name": "race",
+   "title": "レースのメーター",
+   "wish": "レースカーのメーターみたいにして！ パワー出すと上のランプがバーって光るやつ",
+   "tags": [
+    "レース"
+   ],
+   "scene": "power",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Racing dash",
+     "wish": "Make it like the dash of a race car! The one where the lights on top go baaah when you give it power"
+    }
+   }
+  },
+  {
+   "name": "cup",
+   "title": "コップの水",
+   "wish": "荒い運転したらコップの水がこぼれるやつ。Gで",
+   "tags": [
+    "エコ運転",
+    "あそび"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "A glass of water",
+     "wish": "If I drive roughly, the water in the glass spills. By the G"
+    }
+   }
+  },
+  {
+   "name": "rpg",
+   "title": "残量は体力",
+   "wish": "昔のRPGみたいなドット絵で、残量をHPバーにして",
+   "tags": [
+    "ドット絵",
+    "あそび"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Charge is health",
+     "wish": "Pixel art like an old role-playing game, with the charge as the HP bar"
+    }
+   }
+  },
+  {
+   "name": "scope",
+   "title": "緑のオシロスコープ",
+   "wish": "なんか古いオシロスコープみたいな緑の画面にして、電流がびよーんって流れるやつ",
+   "about": "波が流れるのは、停まっている間です。充電の電流がよく分かります。走っている間は波を止め、高さだけを電流に合わせます。",
+   "tags": [
+    "レトロ",
+    "研究室"
+   ],
+   "scene": "charging",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Green oscilloscope",
+     "wish": "Make it a green screen like some old oscilloscope, with the current flowing across it like bwoooing",
+     "about": "The wave flows while the car is parked, and shows the current of a charge. On the road it stands still, and only its height follows the current."
+    }
+   }
+  },
+  {
+   "name": "dog",
+   "title": "いぬを飼う",
+   "wish": "いぬを飼いたい。エコに走ったらごはんもらえるとか",
+   "tags": [
+    "かわいい",
+    "動物",
+    "エコ運転"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Keeping a dog",
+     "wish": "I want to keep a dog. If I drive economically it gets food, or something like that"
+    }
+   }
+  },
+  {
+   "name": "nixie",
+   "title": "ニキシー管の時計",
+   "wish": "ニキシー管の時計にして。下に残量もちっちゃく",
+   "tags": [
+    "レトロ",
+    "時計",
+    "夜"
+   ],
+   "scene": "parked",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Nixie clock",
+     "wish": "Make it a nixie tube clock. And the charge small underneath"
+    }
+   }
+  },
+  {
+   "name": "console",
+   "title": "研究室の制御盤",
+   "wish": "研究室の制御盤みたいなの。ランプとかスイッチとかメーターとかいっぱいで、でも値は本物で",
+   "tags": [
+    "研究室",
+    "レトロ"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Laboratory console",
+     "wish": "Like a control panel in a lab. Lots of lamps and switches and meters, but with real values"
+    }
+   }
+  },
+  {
+   "name": "big",
+   "title": "でっかい字",
+   "wish": "字がこまくて見えん。残りとあと何キロ走れるかだけ、でっかく頼む",
+   "tags": [
+    "大きな字",
+    "シンプル"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Big letters",
+     "wish": "The writing is so small I can’t see it. Just what’s left and how many kilometres I can go, really big please"
+    }
+   }
+  },
+  {
+   "name": "quiet",
+   "title": "数字ひとつ",
+   "wish": "高級車みたいに、残りだけ。数字ひとつ、あと何もいらない",
+   "tags": [
+    "シンプル",
+    "夜"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "One number",
+     "wish": "Like a luxury car: only what’s left. One number, nothing else"
+    }
+   }
+  },
+  {
+   "name": "balloons",
+   "title": "さわって遊ぶ風船",
+   "wish": "子どもがぐずってる。4歳。なんか触って遊べるやつ、いますぐ",
+   "about": "遊べるのは、車が停まっている間だけです。走っている間は止まった絵になり、さわっても鳴りません。",
+   "tags": [
+    "こども",
+    "あそび"
+   ],
+   "scene": "parked",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Balloons to pop",
+     "wish": "My kid is fussing. Four years old. Something to touch and play with, right now",
+     "about": "It can only be played while the car is parked. On the road it is a still picture, and touching it does nothing."
+    }
+   }
+  },
+  {
+   "name": "mountain",
+   "title": "実家まで行けるか",
+   "wish": "残りの電池で実家まで行けるか教えて。実家まで42キロ、途中に峠ある",
+   "about": "行き先までの距離と峠は、Muse が送ります。残量がまだ読めていないあいだは、行けるかどうかを答えません。",
+   "tags": [
+    "おでかけ",
+    "残量"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Will I make it to my parents?",
+     "wish": "Tell me whether the battery gets me to my parents’ house. 42 kilometres, with a mountain pass on the way",
+     "about": "Muse sends the distance and the pass. As long as the charge hasn’t been read, it doesn’t say whether you will make it."
+    }
+   },
+   "sample": {
+    "home": {
+     "km": 42,
+     "climbM": 350,
+     "passFrom": 14,
+     "passTo": 26
+    },
+    "last": {
+     "soc": 76,
+     "dash": 71,
+     "soh": 90
+    }
+   }
+  },
+  {
+   "name": "noodles",
+   "title": "カップ麺 3 分",
+   "wish": "カップ麺 3分",
+   "tags": [
+    "タイマー",
+    "あそび"
+   ],
+   "scene": "parked",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Cup noodles, 3 minutes",
+     "wish": "Cup noodles, 3 minutes"
+    }
+   }
+  },
+  {
+   "name": "engine",
+   "title": "エンジンの音",
+   "wish": "エンジン音みたいなの鳴らせる？踏んだら上がるやつ。うるさかったらすぐ止めたい",
+   "tags": [
+    "音",
+    "レトロ"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Engine sound",
+     "wish": "Can you make something like an engine sound? One that goes up when I step on it. I want to be able to stop it quickly if it’s too loud"
+    }
+   }
+  },
+  {
+   "name": "cells",
+   "title": "96 個のセルの地図",
+   "wish": "96 個のセル、ヒートマップで見せて。低いやつがどれかも。研究室っぽく",
+   "tags": [
+    "研究室",
+    "電池"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Map of 96 cells",
+     "wish": "Show me the 96 cells as a heat map. And which ones are low. Like in a lab"
+    }
+   }
+  },
+  {
+   "name": "warmth",
+   "title": "電池、あったまった？",
+   "wish": "さむい日って電池大丈夫なん？ あったまってるかひと目で",
+   "tags": [
+    "冬",
+    "電池"
+   ],
+   "scene": "cold",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Is the battery warm yet?",
+     "wish": "Is the battery all right on cold days? I want to see at a glance whether it has warmed up"
+    }
+   }
+  },
+  {
+   "name": "sweep",
+   "title": "赤い光が走る",
+   "wish": "赤いやつが左右に動くの。速いほど速く",
+   "about": "左右に走るのは、車が停まっている間だけです。走っている間はまん中で光り、速いほど広がります。",
+   "tags": [
+    "夜",
+    "光"
+   ],
+   "scene": "parked",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Red light sweeping",
+     "wish": "The red thing that moves left and right. The faster I go, the faster",
+     "about": "It runs from side to side only while the car is parked. On the road the light stays in the middle, and the faster you go, the wider it is."
+    }
+   },
+   "wait": 5
+  },
+  {
+   "name": "paper",
+   "title": "論文のグラフ",
+   "wish": "論文のグラフみたいな画面にして。グリッドとか凡例とか、あの感じで。出力と車速を重ねて",
+   "tags": [
+    "研究室",
+    "グラフ"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "A figure from a paper",
+     "wish": "Make it look like a figure in a paper. Grid, legend, that kind of thing. Power and speed on top of each other"
+    }
+   }
+  },
+  {
+   "name": "gforce",
+   "title": "G メーター",
+   "wish": "Gメーターほしい。丸の中を玉が動くやつ。最大も残るやつ",
+   "tags": [
+    "レース"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "G meter",
+     "wish": "I want a G meter. A ball moving in a circle. One that keeps the maximum"
+    }
+   },
+   "offset": -38,
+   "wait": 9
+  },
+  {
+   "name": "heating",
+   "title": "暖房のレシート",
+   "wish": "暖房でどんだけ損してるの？ キロとお金で",
+   "tags": [
+    "冬",
+    "お金"
+   ],
+   "scene": "cold",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Receipt for the heating",
+     "wish": "How much am I losing with the heating? In kilometres and money"
+    }
+   }
+  },
+  {
+   "name": "whoosh",
+   "title": "ヒューン",
+   "wish": "走行音みたいなの出せる？ スピードに合わせてブーンって",
+   "tags": [
+    "音",
+    "あそび"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Whoosh",
+     "wish": "Can you make a driving sound? Like vrooom, following the speed"
+    }
+   }
+  },
+  {
+   "name": "vietnamese",
+   "title": "日本語とベトナム語",
+   "wish": "奥さんベトナム人なんで、ベトナム語も一緒に出してほしい。残りと充電のやつ",
+   "tags": [
+    "ことば",
+    "家族"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Japanese and Vietnamese",
+     "wish": "My wife is Vietnamese, so I’d like Vietnamese shown as well. What’s left and the charging"
+    }
+   }
+  },
+  {
+   "name": "three-traces",
+   "title": "三段の波形",
+   "wish": "電圧と電流と出力、オシロみたいに三段で並べて。止めて線動かしたら値読めるやつ",
+   "tags": [
+    "研究室",
+    "グラフ"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Three traces",
+     "wish": "Voltage, current and power in three rows, like an oscilloscope. One where I can stop it and move a line to read the values"
+    }
+   }
+  },
+  {
+   "name": "eco-game",
+   "title": "エコのたまご",
+   "wish": "エコ運転の点数ほしい。ゲームっぽく。でも走ってる時うるさいのはイヤ",
+   "tags": [
+    "エコ運転",
+    "あそび"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Eco egg",
+     "wish": "I want points for economical driving. Like a game. But I don’t want it to be noisy while driving"
+    }
+   }
+  },
+  {
+   "name": "no-colour",
+   "title": "色に頼らない",
+   "wish": "赤と緑が同じに見えるんだよね。回生してるのか使ってるのか、色なしでも分かるようにして",
+   "tags": [
+    "見やすさ",
+    "シンプル"
+   ],
+   "scene": "regen",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Without relying on colour",
+     "wish": "Red and green look the same to me. Make it so that I can tell without colour whether it’s regenerating or using"
+    }
+   }
+  },
+  {
+   "name": "scatter",
+   "title": "出力と車速の散布図",
+   "wish": "研究室のモニタみたいに、出力と車速の散布図だして。回帰線と式と R2 も。新しい点ほど明るく",
+   "tags": [
+    "研究室",
+    "グラフ"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Power against speed",
+     "wish": "Like a monitor in a lab, show me a scatter plot of power and speed. With regression line, formula and R². The newer the brighter"
+    }
+   }
+  },
+  {
+   "name": "temps",
+   "title": "4 つの温度",
+   "wish": "モーターとインバーターと電池と冷却水の温度、並べて見たい",
+   "tags": [
+    "温度",
+    "レース"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Four temperatures",
+     "wish": "I want to see the temperatures of motor, inverter, battery and coolant side by side"
+    }
+   }
+  },
+  {
+   "name": "histogram",
+   "title": "出力のヒストグラム",
+   "wish": "出力のヒストグラムと平均と標準偏差と中央値と…まあ統計ぜんぶ。あ、でもごちゃごちゃさせないで",
+   "tags": [
+    "研究室",
+    "グラフ"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Histogram of the power",
+     "wish": "A histogram of the power, and mean and standard deviation and median and … well, all the statistics. But don’t make it cluttered"
+    }
+   }
+  },
+  {
+   "name": "shake",
+   "title": "ハンドルのふるえ",
+   "wish": "高速で80キロくらいになるとハンドルがぶるぶるするんだけど、振動の周波数とか見れたりする？",
+   "tags": [
+    "研究室",
+    "点検"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Shaking steering wheel",
+     "wish": "At around 80 on the motorway my steering wheel shakes. Can you see the frequency of the vibration or something?"
+    }
+   }
+  },
+  {
+   "name": "logger",
+   "title": "取れる値ぜんぶ",
+   "wish": "データロガーっぽいのもほしい。取れる値ぜんぶ、数字の表でびっしり。変わったとこ光らせて",
+   "tags": [
+    "研究室",
+    "数字"
+   ],
+   "scene": "driving",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Every value there is",
+     "wish": "I also want something like a data logger. All the values you can get, packed as a table of numbers. Light up the ones that changed",
+     "about": "The temperature and humidity inside the car need a sensor and a program in the background. Everything else works without."
+    }
+   },
+   "about": "車内の温度と湿度は、温度計をつないで裏のプログラムで読むと出ます。なくても、ほかの値は出ます。"
+  },
+  {
+   "name": "life",
+   "title": "この車のこれまで",
+   "wish": "この車、これまでどう使われてきたの？ 充電のくせとか",
+   "tags": [
+    "電池",
+    "記録"
+   ],
+   "scene": "parked",
+   "car": "nissan-leaf-ze1",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "This car’s life",
+     "wish": "How has this car been used until now? Its charging habits and so on"
+    }
+   }
+  }
+ ],
+ "wishes": [
+  {
+   "title": "充電が終わったら花火が上がるやつ",
+   "about": "夜だけ。昼は静かに終わりだけ教えてほしい",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Fireworks when charging is done",
+     "about": "Only at night. By day just tell me quietly that it’s done"
+    }
+   }
+  },
+  {
+   "title": "今日いちばんきつかった坂を、山の形で見せて",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "Today’s hardest climb, drawn as a mountain",
+     "about": ""
+    }
+   }
+  },
+  {
+   "title": "車を降りる前に、忘れ物を聞いてくれる画面",
+   "about": "スマホ、財布、鍵。確かめたら消える",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "A screen that asks what I forgot before I get out",
+     "about": "Phone, wallet, keys. It goes away once I’ve checked"
+    }
+   }
+  },
+  {
+   "title": "助手席の人とふたりで遊べる、しりとり",
+   "lang": "ja",
+   "alt": {
+    "en": {
+     "title": "A word chain game for two, with the person beside me",
+     "about": ""
+    }
+   }
+  }
+ ]
+}

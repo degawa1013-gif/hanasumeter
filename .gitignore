@@ -1,0 +1,11 @@
+managed_components/
+dev_signing_key.pem
+__pycache__/
+*.proof.json
+# a backup of a gadget holds its token, its pairing and the last drives
+*.bin
+!/components/canvas/fonts/fonts.bin
+.env*
+# what tools/gadget.py and people's own recordings leave here
+/workspace/
+/.gadget/

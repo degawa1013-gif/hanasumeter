@@ -1,0 +1,40 @@
+[
+ {
+  "file": "standard-obd.car.tsv",
+  "title": "エンジンのある車の、公式の値",
+  "maker": "公式の値",
+  "model": "OBD-II",
+  "years": "2010〜",
+  "power": "other",
+  "status": "trying",
+  "about": "ガソリン車・ディーゼル車・ハイブリッド車なら、2010 年ごろからのほとんどの車が、どのメーカーでも答える値です。車速、回転数、冷却水の温度、燃料、12V など、1 台で 15〜50 個。どれが出るかは車によります。本体にはじめから入っているので、入れるものはありません。\nいまのところ、作り物の車で試しただけです。エンジンのある本物の車では、まだだれも確かめていません。試した人は、下の「動いた」「だめだった」で、どの車だったかを教えてください。",
+  "source": "SAE J1979 (OBD-II)",
+  "licence": "MIT",
+  "lang": "ja",
+  "alt": {
+   "en": {
+    "title": "Official values of cars with an engine",
+    "about": "Nearly every petrol, diesel and hybrid car from about 2010 on answers these, whoever made it: speed, revs, coolant, fuel, 12 V and others, 15 to 50 of them in one car. Which ones depends on the car. The gadget has this file built in, so there is nothing to load.\nSo far it has been tried with simulated cars only. Nobody has checked it in a real car with an engine yet. If you have tried it, please tell below in which car, and whether it works."
+   }
+  }
+ },
+ {
+  "file": "leaf-ze1.car.tsv",
+  "title": "リーフ ZE1 の、268 の値",
+  "maker": "日産",
+  "model": "リーフ ZE1",
+  "years": "2017〜",
+  "power": "electric",
+  "status": "works",
+  "about": "日産 リーフ ZE1 が答える番号のうち、意味の分かっている 268 の値です。本体にはじめから入っているので、入れるものはありません。\n40 kWh の車 1 台で、駐車中と 553 km の長旅で確かめました。62 kWh の車と 2017 年より前のリーフでは、まだだれも試していません。",
+  "source": "michu79, philipkocanda, OBDb, OVMS",
+  "licence": "MIT",
+  "lang": "ja",
+  "alt": {
+   "en": {
+    "title": "268 values of the Leaf ZE1",
+    "about": "Of the numbers a Nissan Leaf ZE1 answers these are the 268 values whose meaning is known. The gadget has this file built in, so there is nothing to load.\nChecked in one 40 kWh car, parked and on a drive of 553 km. Nobody has tried it yet in a 62 kWh car or in a Leaf from before 2017."
+   }
+  }
+ }
+]
