@@ -1,6 +1,6 @@
 # Hanasumeter
 
-[日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety)
+[日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety) · [Feedback](#feedback-and-contributions)
 
 **“Show my battery level as a candle.”**
 
@@ -28,7 +28,9 @@ It asks what you have, says honestly what is known to work with it, and goes thr
 
 ## The gallery
 
-A place to show, like, install and remix screens, made for people with a gadget and for people who just want to look: every card is the real program, driving a made-up car. Press "Remix", send one sentence to **your own** Muse, and the screen in front of you changes while it works. Car files are shared there, too, and wishes. It isn't open yet; you can start it on your own computer ([community/](community/)).
+What makes a display easy to read in your car? The gallery is a place to share your own designs, suggest ideas and try screens that others have made. It isn't open yet. In the meantime, we’d love to see your designs in [Discussions](https://github.com/degawa1013-gif/hanasumeter/discussions). You can also [run the gallery locally](community/).
+
+Each screen runs real code with simulated vehicle data, so you can try it without a device. You can like a screen, install it on your own dashboard or choose **Remix** and send the suggested prompt to Muse to adapt it. You can also share car files.
 
 ## What you can say
 
@@ -67,7 +69,7 @@ In a car without a file it says once how many official values there are, and Mus
 
 ### Naming the numbers
 
-Muse does that together with you ([NEWCAR.md](components/hana/NEWCAR.md)): two sittings while parked, in which you read numbers from the dashboard and work switches, and two ordinary drives. Which numbers there are has to be known first, because the gadget never tries one after another. Some cars say it themselves: the computers of a Leaf keep lists of their numbers, and by what people report so do those of many older Japanese cars. Most newer cars don't. For them Muse needs a public collection that knows the model ([OBDb](https://github.com/OBDb) has hundreds of them); a car with neither tells this gadget nothing more. Look before you buy.
+Muse does that together with you ([NEWCAR.md](components/hana/NEWCAR.md)): two sittings while parked, in which you read numbers from the dashboard and work switches, and two ordinary drives. Which numbers there are has to be known first, because the gadget never tries one after another. Some cars say it themselves: the computers of a Leaf keep lists of their numbers, and by what people report so do those of many older Japanese cars. Most newer cars don't. For them Muse needs a public collection that knows the model ([OBDb](https://github.com/OBDb) has hundreds of them); a car with neither tells this gadget nothing more. If you’re deciding whether to buy the hardware, please check whether data is available for your model first.
 
 A program then compares everything the car answered with what is known (official values, motion sensor, clock, what you read aloud) and proposes names, each with its reason and a grade. It finds speed, odometer, revs, gear, charge, cells and every switch you work; current and voltage only in some cars. It does not find battery health, most temperatures or limits; those need somebody who knows. The result is a file that the next owner of that car loads; there its names count as "probably" until they have held on that car, too.
 
@@ -89,7 +91,7 @@ Nobody has tried the first generation, or a bigger battery. If the gadget doesn'
 | What | Which |
 |---|---|
 | Car | any with an OBD-II socket, from about 2008 on. What it tells: [see above](#which-cars) |
-| Gadget | M5Stack Core2 v1.1 (tested). Shops now sell its successor v1.3 instead (about 45 US dollars at M5Stack in 2026). That one, v1.0, for AWS, Tough, CoreS3, CoreS3 SE and StackChan are written and emulated, never run on real hardware ([docs/BOARDS.md](docs/BOARDS.md): please read it before you are the first). Tough and CoreS3 SE have no motion sensor: they read the official values and a Leaf ZE1, nothing else |
+| Gadget | M5Stack Core2 v1.1 (tested). Shops now sell its successor v1.3 instead (about 45 US dollars at M5Stack in 2026). That one, v1.0, for AWS, Tough, CoreS3, CoreS3 SE and StackChan are written and emulated, never run on real hardware (see [test coverage and precautions for each board](docs/BOARDS.md)). Tough and CoreS3 SE have no motion sensor: they read the official values and a Leaf ZE1, nothing else |
 | Adapter | A Bluetooth **LE** ELM327 adapter (service FFF0, 18F0, FFE0 or E7810A71) whose Bluetooth name contains obd, vlink, vgate, veepeak, carista, viecar, kiwi or elm327. Really used: one unbranded clone that says `ELM327 v1.5`, Bluetooth name `OBDII`. One with a maker's name costs about 25 US dollars (2026). The first one that works is remembered; to change it, take the old one out and tell Muse "forget the adapter" (`hana.configure`): nothing else is lost |
 | In the car | a USB socket and a USB-C cable for power, and something that holds the gadget firmly: its motion sensor feels whether the car stands |
 | GPS (optional) | M5Stack GPS unit, or any receiver that sends NMEA, in the red socket. Found by itself. Only simulated so far |
@@ -185,7 +187,7 @@ car ─ OBD adapter ─BLE─ gadget ─BLE─ phone (Muse app) ─ Muse
 | 0.6.0 preview | Upgraded a Core2 v1.1 from 0.5.0 and checked that screens, settings and pairing survived. Tested with recorded data and simulated cars. No road test yet |
 | Real phone and Muse | pairing, voice, recordings, screens and programs made by Muse |
 | Other M5Stack models | emulated only |
-| The first generation of the Leaf, bigger batteries, other adapters | not at all. Your report is worth a lot |
+| The first generation of the Leaf, bigger batteries, other adapters | Untested. If you’ve already tried one, we’d appreciate [a short note about your experience](#feedback-and-contributions) |
 | Any car but this one | only simulated: petrol, hybrid, electric, short and long addresses, cars that go silent, files from ill-meaning strangers. Not one real one |
 | Finding out what a car's numbers mean | on the Leaf's recordings with all names hidden, and on invented cars. Not on a real one nobody has a file for |
 | Outside Japan | not at all. English, miles, Fahrenheit and time zones are written and tested on a PC and in the emulator |
@@ -207,15 +209,16 @@ CARS=3 python3 test/test_chain.py -v                             # the whole way
 
 How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was learnt on the way, in Japanese: [docs/NOTES.ja.md](docs/NOTES.ja.md).
 
-## Make it better, or make it yours
+## Feedback and contributions
 
-Whoever finds a fault, repairs one or takes it somewhere else is welcome:
+Thanks for trying Hanasumeter. Even a short note like “My Leaf showed the battery level” or “I paired my phone but got stuck on the next step” can help someone with the same setup. If you’d like to share your experience, we’d be grateful to hear from you.
 
-- **It works, it doesn't, this is what my car gives:** open an [issue](https://github.com/degawa1013-gif/hanasumeter/issues). A report from a car, adapter, phone or M5Stack that [hasn't been tried yet](#what-has-been-tested) is worth the most. Questions, and things to show, go into the [discussions](https://github.com/degawa1013-gif/hanasumeter/discussions).
-- **I repaired something:** send a pull request. The tests run by themselves, also the one with a driver who shifts to D at the worst moment. [CONTRIBUTING.md](CONTRIBUTING.md) says how to run them at home and which few rules don't bend.
-- **I made my own version:** the licence lets you, and nobody has to agree with your changes. Fork it, set a tag, and GitHub builds your version with an installer page of its own ([how](CONTRIBUTING.md#your-own-version)). Then add a line to [docs/VERSIONS.md](docs/VERSIONS.md), so that others find it.
-- **I don't write code, but I made a screen or found out something about my car:** show it in the [discussions](https://github.com/degawa1013-gif/hanasumeter/discussions) until [the gallery](#the-gallery) opens.
-- **I want to help and don't know where:** [docs/HELP-WANTED.md](docs/HELP-WANTED.md), sorted by what it takes.
+- **Questions, feedback and screen designs** are welcome in [Discussions](https://github.com/degawa1013-gif/hanasumeter/discussions). We’d love to see what makes your dashboard easier to read.
+- **Already tried it with your hardware?** Our [compatibility form](https://github.com/degawa1013-gif/hanasumeter/issues/new?template=car.yml) helps us document what works. Knowing where you got stuck helps us improve the instructions, too.
+- **Interested in contributing?** Here are [some ways to help](docs/HELP-WANTED.md) and [how to submit changes and run the tests](CONTRIBUTING.md). Small fixes to the documentation are welcome.
+- **Made your own version?** The MIT licence lets you publish it with [its own installer](CONTRIBUTING.md#your-own-version). You’re welcome to share it in the [community directory](docs/VERSIONS.md).
+
+English and Japanese are both welcome. Posts are public, so please check photos and logs for vehicle identification numbers, location data and SDK tokens before sharing. For safety concerns, please [contact us privately](SECURITY.md).
 
 ## Licence and thanks
 

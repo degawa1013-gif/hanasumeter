@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-- name: 質問、作ったもの / A question, or something you made
+- name: ご質問・作品の紹介 / Questions and projects
   url: https://github.com/degawa1013-gif/hanasumeter/discussions
-  about: 画面、車、自分の版。日本語でかまいません / Screens, cars, versions of your own. English or Japanese
-- name: 車や運転する人に危ないこと / Something that could hurt a driver or a car
+  about: 質問や、自作の画面・車種別ファイル・改造版の紹介はこちらへ。日本語・英語どちらも歓迎です。 / Ask a question or share a screen, car file or custom version in Japanese or English.
+- name: 安全に関わる問題のご連絡 / Report a safety concern
   url: https://github.com/degawa1013-gif/hanasumeter/security/advisories/new
-  about: 先に公開の場所に書かず、ここから非公開で知らせてください / Please don't write it in public first. Report it privately here
+  about: 車や人に危険が及ぶおそれがある場合は、こちらから非公開でご連絡ください。 / If a problem could put people or vehicles at risk, please report it privately here.

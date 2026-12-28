@@ -1,21 +1,29 @@
-# Contributing
+# ご協力いただける方へ / Contributing
 
-In English or Japanese, as you like. 日本語でかまいません。
+ハナスメーターを試してくださり、ありがとうございます。もしよければ、使ってみて気づいたことを日本語か英語でお聞かせください。「この機種で動いた」「この手順で止まった」という短いご報告も、同じ機器を使う方の助けになります。
 
-| You have... | The way |
+Thank you for trying Hanasumeter. If you’d like to share your experience, a short note about what worked or where you got stuck helps others using the same equipment. Japanese and English are both welcome.
+
+| こんなとき / What you’d like to do | 投稿先・手順 / Where to go |
 |---|---|
-| a question | [Discussions: Q&A](https://github.com/degawa1013-gif/hanasumeter/discussions/categories/q-a) |
-| something to show: a screen, a car, a version of your own | [Discussions: Show and tell](https://github.com/degawa1013-gif/hanasumeter/discussions/categories/show-and-tell) |
-| a fault, or a report on your car, adapter, phone or M5Stack: it works, it doesn't | [Issues](https://github.com/degawa1013-gif/hanasumeter/issues) |
-| a repair or an addition | a pull request: fork, a branch, `git push`, done. The tests run by themselves (for somebody's very first one GitHub may ask the owner to let them); what fails says why. Small ones are the easiest to take |
-| changes that belong to you alone, or that don't fit in here | [your own version](#your-own-version), with an installer page of its own |
-| time, but no plan | [docs/HELP-WANTED.md](docs/HELP-WANTED.md) |
+| 質問したい / Ask a question | [Discussions · Q&A](https://github.com/degawa1013-gif/hanasumeter/discussions/categories/q-a) |
+| 作った画面や車種別のファイル、自分の版を紹介したい / Share a screen, car file or your own version | [Discussions · Show and tell](https://github.com/degawa1013-gif/hanasumeter/discussions/categories/show-and-tell) |
+| 動作結果や不具合を伝えたい / Report compatibility or a bug | [Issues](https://github.com/degawa1013-gif/hanasumeter/issues) |
+| 修正や機能追加を提案したい / Suggest a code change | プルリクエスト（小さな変更も歓迎します） / Pull requests, including small fixes |
+| 自分用に改造して配布したい / Share a modified version | [専用の書き込みページを作る手順 / Your own version and installer](#your-own-version) |
+| ほかの参加方法を知りたい / Explore more ways to help | [お使いの機器別の例 / Examples by device](docs/HELP-WANTED.md) |
 
-The most useful thing is a report on **a car, an adapter or an M5Stack nobody has tried yet** ([what has been tested](README.en.md#what-has-been-tested)). Open an issue with make, model and year, what `hana.car` without parameters answers (ask Muse: "call hana.car and show me the answer"), and what went wrong. Leave out chassis numbers and part numbers.
+[確認済みの組み合わせ](README.md#本当に試したところ)以外の情報もありがたいです。車ならメーカー・車種・年式と、分かる範囲で試した結果を添えていただけると助かります。安全な場所に停車してから Muse に「`hana.car` の答えを見せて」と頼むこともできます。**公開する前に、位置情報、車台番号、部品番号、SDK トークン、`hana_` で始まる鍵は取り除いてください。** 安全に関わる問題は[非公開の窓口](https://github.com/degawa1013-gif/hanasumeter/security/advisories/new)へお願いします。
+
+If your equipment isn’t on the [tested list](README.en.md#what-has-been-tested), a report is especially helpful. For cars, the make, model, year and whatever you observed are useful. Once safely parked, you can also ask Muse to call `hana.car` without parameters and show the result. **Remove locations, VINs, part numbers, SDK tokens and keys starting with `hana_` before posting.** Please [report safety issues privately](https://github.com/degawa1013-gif/hanasumeter/security/advisories/new).
+
+コードを提案する場合は、フォークしたリポジトリでブランチを作り、`git push` 後にプルリクエストを開きます。テストは自動で実行されます。初回は GitHub が管理者に実行の承認を求めることがあります。
+
+For code changes, fork the repository, create a branch, push it with `git push` and open a pull request. Tests run automatically and report failures. GitHub may ask a maintainer to approve the first run.
 
 ## Found out what a number means?
 
-It belongs into the car's file, and that needs no change of the firmware: a file is made, tried and shared with Muse ([NEWCAR.md](components/hana/NEWCAR.md)), one for each model. Until the gallery is open, put it into the [discussions](https://github.com/degawa1013-gif/hanasumeter/discussions/categories/show-and-tell). `python3 components/hana/hanadata.py car check FILE` says whether it is right. Which computers of a make are brakes, airbags or cameras belongs into [cars/who.tsv](components/hana/cars/who.tsv), with a source.
+It belongs into the car's file, and that needs no change of the firmware: a file is made, tried and shared with Muse ([NEWCAR.md](components/hana/NEWCAR.md)), one for each model. If you’d like to share your file while the gallery is in development, [Show and Tell](https://github.com/degawa1013-gif/hanasumeter/discussions/categories/show-and-tell) is open to work in progress. `python3 components/hana/hanadata.py car check FILE` says whether it is right. Which computers of a make are brakes, airbags or cameras belongs into [cars/who.tsv](components/hana/cars/who.tsv), with a source.
 
 Only the two files that are built in, [any car with the official numbers](components/hana/cars/standard-obd.car.tsv) and [the Nissan Leaf ZE1](components/hana/cars/nissan-leaf-ze1.car.tsv), change by pull request:
 

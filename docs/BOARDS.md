@@ -1,13 +1,14 @@
 # M5Stack models, and how they were checked
 
-**Only the Core2 v1.1 has run on real hardware.** All others (Core2 v1.0, v1.3, for AWS; Tough; CoreS3, CoreS3 SE, CoreS3-Lite, StackChan) were written from M5Stack's own sources and circuit diagrams and run in an emulator. The Tough and the CoreS3 SE have no motion sensor, so they can't tell whether a car stands: in any car but a Leaf ZE1 they read the official values and nothing else. If you have one of these models, you are the first. Please do it like this:
+**Only the Core2 v1.1 has run on real hardware.** All others (Core2 v1.0, v1.3, for AWS; Tough; CoreS3, CoreS3 SE, CoreS3-Lite, StackChan) were written from M5Stack's own sources and circuit diagrams and run in an emulator. The Tough and the CoreS3 SE have no motion sensor, so they can't tell whether a car stands: in any car but a Leaf ZE1 they read the official values and nothing else. If you decide to try one of these models, please back up your device before you begin.
 
 1. **Save what is on it:** `~/esptool/bin/python -m esptool -p PORT read-flash 0 0x1000000 ~/backup.bin` (how to get esptool: [README](../README.en.md#install)). Back again: `write-flash 0 ~/backup.bin`.
 2. Install (README), with `BOARD=cores3` for the CoreS3 family. If it can't be written to, hold the reset button for about 3 seconds until the green light comes on.
-3. Watch the USB console: `hana.hw: M5Stack ...: power chip 0x..` should name your model. `unknown power chip` means that it stopped without writing anything to it. Tell us the number.
+3. Watch the USB console: `hana.hw: M5Stack ...: power chip 0x..` should name your model. `unknown power chip` means that it stopped without writing anything to it.
 4. When a picture appears, tell Muse: "test the gadget's hardware" (8 seconds, it beeps and buzzes). Without a phone: `tools/screen.py --do hana.hardware '{"action": "test"}' --port PORT` (needs pyserial).
 5. Wrong colours, upside down, touch off the mark, too quiet: Muse can correct that without new firmware ([HARDWARE.md](../components/hana/HARDWARE.md)).
-6. Whether it worked or not, open an issue with the model, the numbers it showed and the answer of the test.
+
+If you’ve tried a board, we’d appreciate a [short note about your experience](https://github.com/degawa1013-gif/hanasumeter/issues/new?template=car.yml). The model name, power chip number and any test results can help the next person with that board, even if setup stopped halfway. Please leave personal information and keys out of public posts.
 
 The rest of this page is in Japanese: which parts differ, why nothing is ever written to an unknown power chip, how the models were simulated, how to add one.
 
@@ -73,11 +74,12 @@ QEMU=/path/to/qemu-system-xtensa test/boards/emulate.py                  # 全�
 
 1. **今のファームを丸ごと退避する**: `~/esptool/bin/python -m esptool -p ポート read-flash 0 0x1000000 ~/backup.bin`（esptool の入れ方は [README](../README.md#入れ方)）。戻すときは `write-flash 0 ~/backup.bin`
 2. 組んで書く: `BOARD=cores3 ./build.sh flash ポート`
-3. USB の表示に `hana.hw: M5Stack … : power chip 0x…` と機種の名前が出るかを見る。`unknown power chip` なら何も書き換えずに止まっているので、番号を教えてほしい
+3. USB の表示に `hana.hw: M5Stack … : power chip 0x…` と機種名が出るかをご確認ください。`unknown power chip` と表示された場合は、電源チップに何も書き込まずに処理を停止しています。
 4. 画面が出たら、Muse に「本体の点検をして」と頼む（`hana.hardware` の `test`、約 8 秒）。iPhone がまだなら USB から（pyserial が要る）:
    `tools/screen.py --do hana.hardware '{"action": "test"}' --port ポート`
 5. 色が変、上下が逆、タッチがずれる、声が小さい、といった違いは、ファームを直さなくても Muse が直せる（[HARDWARE.md](../components/hana/HARDWARE.md)。60 秒で勝手に戻る試用つき）
-6. うまくいっても、いかなくても、機種・表示された番号・点検の答えを Issue に
+
+お試しくださり、ありがとうございます。もしよろしければ、機種名や電源チップの番号、点検結果など、分かる範囲で[動作報告フォーム](https://github.com/degawa1013-gif/hanasumeter/issues/new?template=car.yml)から教えていただけると助かります。途中で止まった場合も、同じ機種をお使いの方の参考になります。投稿は公開されますので、個人情報や鍵は載せないようお願いします。
 
 CoreS3 の仲間で書き込めないときは、リセットボタンを緑の光が出るまで（3 秒ほど）押すと、書き込みを待つ状態になる。
 

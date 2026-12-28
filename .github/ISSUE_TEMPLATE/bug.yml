@@ -1,10 +1,18 @@
 name: 不具合の報告 / Bug report
-description: 本体、準備、みんなの画面、Muse の動き / The gadget, the set-up, the gallery or what Muse does with them
+description: 本体や初期設定、みんなの画面、Muse でお困りのとき / Problems with the gadget, setup, gallery or Muse
 body:
+- type: markdown
+  attributes:
+    value: |
+      ご報告ありがとうございます。どの操作で困ったかが分かると、原因を調べる手がかりになります。分かる範囲で大丈夫です。
+      Thank you for reporting this. Even a brief description of where you got stuck helps us investigate.
+
+      **ここは公開の場です。** 写真や文章から、位置情報、車台番号、部品番号、SDK トークン、`hana_` で始まる鍵を取り除いてください。安全に関わる問題は[非公開でご連絡ください](https://github.com/degawa1013-gif/hanasumeter/security/advisories/new)。
+      **Issues are public.** Remove locations, VINs, part numbers, SDK tokens and keys starting with `hana_` from images and text. Please [report safety issues privately](https://github.com/degawa1013-gif/hanasumeter/security/advisories/new).
 - type: dropdown
   id: where
   attributes:
-    label: どこで / Where?
+    label: どこで起きましたか？ / Where did this happen?
     options:
     - 本体 / the gadget
     - 準備 / installing and pairing
@@ -17,17 +25,17 @@ body:
   id: what
   attributes:
     label: 何をして、どうなりましたか / What did you do, and what happened?
-    description: 画面の写真があると助かります。 / A photo of the screen helps. Japanese or English is welcome.
+    description: 日本語でも英語でも大丈夫です。写真はなくてもかまいません。 / Japanese or English is welcome. A screenshot is optional.
   validations:
     required: true
 - type: input
   id: version
   attributes:
-    label: 版、本体、車、アダプタ / Version, gadget, car, adapter
+    label: バージョン、本体、車、アダプタ / Version, gadget, car, adapter
     placeholder: 0.6.0, Core2 v1.3, Suzuki Spacia 2018, Vgate iCar Pro BLE
 - type: textarea
   id: status
   attributes:
-    label: hana.status の答え / What hana.status says
-    description: Muse に「hana.status の答えを見せて」と頼めます。位置は消してください。車台番号、SDK トークン、hana_ で始まる鍵は、絶対に書かないでください。 / Ask Muse "call hana.status and show me the answer". Take out positions. Never post a chassis number, your SDK token or a key that begins with hana_.
+    label: hana.status の結果（任意） / hana.status output (optional)
+    description: 停車中に Muse に「hana.status の答えを見せて」と頼めます。個人情報や鍵を含まない部分だけで十分です。 / While parked, ask Muse to call hana.status and show the result. Share only the relevant parts after removing private details and keys.
     render: json

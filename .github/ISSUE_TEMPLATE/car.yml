@@ -1,11 +1,19 @@
 name: 動作報告 / Compatibility report
-description: 車種、アダプタ、スマホ、本体の動作結果を教えてください。 / Tell us what worked or failed with your equipment.
+description: お使いの車や機器で動いたこと、動かなかったこと / What worked or failed with your car or equipment
 body:
+- type: markdown
+  attributes:
+    value: |
+      試してくださり、ありがとうございます。動いたところも、うまくいかなかったところも、同じ機器を使う方の参考になります。追加の走行は不要です。
+      Thank you for trying Hanasumeter. A short note about what worked or failed helps people with similar equipment. There’s no need to make another trip.
+
+      **操作は安全な場所に停車してからお願いします。** ここは公開の場です。位置情報、車台番号、部品番号、SDK トークン、`hana_` で始まる鍵は載せないでください。
+      **Please park safely before using the controls.** Issues are public. Leave out locations, VINs, part numbers, SDK tokens and keys starting with `hana_`.
 - type: input
   id: car
   attributes:
     label: 車 / Car
-    description: メーカー、車種、年式、ガソリン・ディーゼル・ハイブリッド・電気のどれか、どの国向けか / Make, model, year, petrol, diesel, hybrid or electric, country it was made for
+    description: メーカー、車種、年式、動力の種類、販売地域。車を使っていない場合は「車なし」で大丈夫です。 / Make, model, year, powertrain (petrol, diesel, hybrid or electric) and market. If you didn’t use a car, “no car” is fine.
     placeholder: Toyota Yaris, 2021, hybrid, Europe
   validations:
     required: true
@@ -13,7 +21,7 @@ body:
   id: gadget
   attributes:
     label: 本体と版 / Gadget and version
-    description: 画面を何度か触ると、「版」の出ているページが来ます / Touch the screen until the page with the line "Version" comes
+    description: 停車中に画面を何度かタップすると「版」が表示されます。分からなければ機種名だけでも助かります。 / While parked, tap through the screens to find “Version”. The model alone is fine if you’re unsure.
     placeholder: Core2 v1.1, 0.6.0
   validations:
     required: true
@@ -21,23 +29,23 @@ body:
   id: phone
   attributes:
     label: スマホ / Phone
-    description: 機種と OS。使ったのは、まだ iPhone 1 台だけです / Model and system. Only one iPhone has been used so far
+    description: 機種と OS。これまでの確認は iPhone 1 台のため、他の機種の情報も助かります。 / Model and OS. We’ve tested one iPhone so far, so reports from other phones are especially useful.
     placeholder: Pixel 9, Android 16
 - type: input
   id: adapter
   attributes:
     label: OBD アダプタ / OBD adapter
-    description: メーカー、型、Bluetooth の名前 / Maker, model, Bluetooth name
+    description: メーカー、型番、製品の Bluetooth 名（個人名や端末固有の番号は除く） / Make, model and Bluetooth name, without personal names or device IDs
 - type: textarea
   id: works
   attributes:
-    label: 動くもの、動かないもの / What works, what doesn't
+    label: 動いたこと、動かなかったこと / What worked or didn’t
+    description: 「ペアリングできた」など、一言でも助かります。 / A short note such as “Pairing worked” is helpful.
   validations:
     required: true
 - type: textarea
   id: answer
   attributes:
-    label: 車の答え / What the car answers
-    description: Muse に「hana.car の答えを見せて」と頼めます。走ったあとなら「hanadata.py health も」。知らない人に見せたくないものと、GPS があれば位置を消してください。車台番号、部品の番号、SDK トークンは、絶対に書かないでください。 / Ask Muse "call hana.car and show me the answer". After a drive, also "run hanadata.py health". Take out anything you don't want strangers to read, and positions
-      if a GPS is plugged in. Never post a chassis number (VIN), part numbers or your SDK token.
+    label: 車から読めた情報（任意） / Vehicle readings (optional)
+    description: Muse に「hana.car の答えを見せて」と頼めます。走行後なら hanadata.py health も参考になります。位置情報などを除いた抜粋で十分です。 / Ask Muse to call hana.car and show the result. After a drive, hanadata.py health can also help. A short excerpt without locations or private details is enough.
     render: json
