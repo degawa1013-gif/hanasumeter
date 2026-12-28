@@ -4,7 +4,7 @@
 car	acme-dot-2019	Acme Dot (2019), 660 cc	petrol
 bus	11	500
 ecu	ENGINE	7E0	7E8	free	5	0100-01E0 2100-2160	engine
-ecu	METER	7C0	7C8	parked	5	-	instrument cluster: nobody knows this address yet, so only while parked
+ecu	METER	7C0	7C8	parked	5	-	instrument cluster: unlisted address, query only while parked
 num	7E0	0100 010D/1 010C/1 0105/5 0142/5 22F802
 num	7C0	2101/10 220E01/60!
 sig	speed	7E0	010D	0	u8	1	0	km/h	1	0		42	1	vehicle speed	車速
