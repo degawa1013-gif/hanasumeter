@@ -314,7 +314,7 @@ class Chain(test_othercars.OtherCars):
                 said = tool(w, "car", "study", "--all", "--mass", str(kg))
                 found = json.loads((w / "cars/daihatsu-sample.study.json").read_text())["found"]
                 amps = [f for f in found if f["what"] == "battAmps"]
-                self.assertEqual("--mass is of no use here" in said, name[0] == "h")
+                self.assertEqual("--mass is unused for cars with engines" in said, name[0] == "h")
                 if name[0] == "h": self.assertEqual(amps, [])
                 for f in [f for f in found if f["sure"] and f["what"] in ("battAmps", "volts")]: self.assertEqual(judge(f, c, answers(w), j)[0], "right", f)
                 self.assertEqual(bool(amps), any(f["what"] == "volts" and f["sure"] for f in found))
