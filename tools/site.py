@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Puts together the web page that installs the firmware from Chrome or Edge: the SDK's own installer page (Apache-2.0, unchanged but for names and texts), with the two images of this project.
+"""Puts together the web page that installs the firmware from Chrome or Edge: the SDK's own installer page (Apache-2.0, with a guided setup flow), with the two images of this project.
 
   PUBLIC=1 ./build.sh && PUBLIC=1 BOARD=cores3 ./build.sh       # images without a token
   python3 tools/site.py OUT [--name NAME] [--repo https://github.com/you/project]
@@ -10,6 +10,8 @@ It publishes nothing. The images hold no SDK token: the page asks everybody for 
 import argparse, json, os, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from installer.bridge import add_guide
 SDK = pathlib.Path(os.environ.get("MUSE_SDK", pathlib.Path.home() / "dev/muse-gadget-sdk-hana")) / "web-flasher"
 CACHE = pathlib.Path.home() / ".cache/hanasumeter"
 BACK_EN = "{tried_en} It replaces what is on it now. To be able to go back, save that first. Linux, macOS: `python3 -m venv ~/esptool && ~/esptool/bin/pip install esptool`, then `~/esptool/bin/python -m esptool -p PORT read-flash 0 0x1000000 ~/factory.bin` (back again: `write-flash 0 ~/factory.bin`). Windows: `py -m pip install esptool`, then `py -m esptool -p PORT read-flash 0 0x1000000 factory.bin`. Installing takes about {min} minutes. An update keeps everything as long as \"Erase device\" stays empty. Before the gadget goes to somebody else, install once more, tick \"Erase device\" and enter no token: your token is on it."
@@ -78,6 +80,7 @@ def update_notes():
         if old in text:
             f.write_text(text.replace(old, "?v=" + os.environ["GITHUB_SHA"]))
 
+    add_guide(out, os.environ["GITHUB_SHA"], change, say)
     add_play(out)
 
 
@@ -143,6 +146,7 @@ def main():
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     subprocess.run([sys.executable, SDK / "stamp_modules.py", a.out, commit or "local"], check=True)
     (a.out / "build.json").write_text(json.dumps({"commit": commit}) + "\n")
+    add_guide(a.out, commit or "local", change, say)
     add_play(a.out)
     for x in (a.out, *a.out.rglob("*")): x.chmod(0o755 if x.is_dir() else 0o644)      # copies from a folder only its owner may read: GitHub Pages refuses those
     size = sum(x.stat().st_size for x in a.out.rglob("*") if x.is_file())

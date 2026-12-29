@@ -85,9 +85,10 @@
       <p data-en="Simulated EV and gas drives on your phone or computer.">EVもガソリン車も、PCやスマホで模擬走行できます。</p>
       </div>
       <div class="entry">
-        <button id="fit" aria-haspopup="dialog" data-en="Set up a Leaf display">リーフで使うには</button>
-        <a id="feedback" data-en="Give feedback ↗">試した感想・困った点 ↗</a>
+        <a id="fit" href="../" aria-describedby="fitNote" data-en="Install on M5Stack →">M5Stackに入れる →</a>
+        <a id="feedback" target="_blank" rel="noopener noreferrer" data-en="Give feedback ↗">感想・困った点 ↗</a>
       </div>
+      <p id="fitNote" data-en="Installs the default display without your edits.">本体は標準画面で起動。編集内容は転送されません。</p>
     </section>
     <section class="studio">
       <div class="drivebar">
@@ -195,34 +196,9 @@
     <span data-en="Simulated readings and sounds. For play, not vehicle diagnostics.">模擬データで遊ぶ体験版です。実車の診断には使えません。</span>
     <a href="muse.txt" data-en="For Muse · Create a GIF for this chat">Muse用・会話で試走GIFを作る手順</a>
     <a id="lab" href="?view=studio" data-en="Design studio">制作スタジオ</a>
-    <a id="project" data-en="About the in-car display ↗">車で使うには ↗</a>
+    <a id="project" data-en="GitHub ↗">GitHub ↗</a>
   </footer>
   </div>
-  <dialog id="install" aria-labelledby="fitTitle">
-    <div class="fitHead"><h2 id="fitTitle" data-en="See charge and temperature in your Leaf">リーフで残量と温度を見る</h2>
-      <button id="fitClose" data-en="Close">閉じる</button></div>
-    <p class="trial" data-en="0.6.0 preview · The download has not been tested on hardware or on the road. The 553 km drive used 0.5.0 in a 2018 Leaf ZE1, 40 kWh, Japan.">0.6.0 試用版は配布ファイルの実機書き込み・実車走行ともに未確認です。2018年式のリーフ ZE1（40 kWh・日本仕様）で553 km走ったのは 0.5.0 です。</p>
-    <details open><summary data-en="1. Check your equipment">1. 手持ちの機材を確認</summary>
-    <p data-en="The development setup used an M5Stack Core2 v1.1, a Bluetooth LE ELM327 OBD-II adapter and an iPhone with Muse. You also need a USB data cable, a mount and a computer for initial setup.">開発時に使ったのは M5Stack Core2 v1.1、Bluetooth LE 対応の ELM327 互換 OBD-II アダプタ、Muse を入れた iPhone です。ほかに通信用USBケーブル、固定具、初回書き込み用のPCが必要です。</p>
-    <a id="fitParts" data-en="Equipment and compatibility ↗">対応機種と必要なもの ↗</a>
-    <button class="primary" id="setupCopy" data-en="Copy setup request for Muse">Museに送る準備の文をコピー</button>
-    <p id="setupNote" role="status" data-en="Paste into your Muse chat for step-by-step help.">Museの会話に貼り付けると、ひとつずつ準備を進められます。</p>
-    </details>
-    <details><summary data-en="2. Install from a computer">2. PCから本体に書き込む</summary>
-    <p data-en="Back up the gadget first. Installation replaces its contents. Enter your Muse SDK token only in the installer, never in chat.">本体の中身を上書きします。元に戻せるよう、先にバックアップを取ってください。MuseのSDKトークンは書き込みページにだけ入力し、会話には貼らないでください。</p>
-    <div class="fitLinks"><a href="https://gadgets.muse.ai/settings/sdk-tokens" data-en="Get a token ↗">トークンを取得 ↗</a>
-      <a href="../" id="flasher" data-en="Open installer ↗">書き込みページへ ↗</a>
-      <button id="sendPC" data-en="Copy installer link">PC用リンクをコピー</button>
-    </div>
-    <p id="pcNote" role="status" data-en="Use Chrome or Edge on a computer.">PCのChromeかEdgeを使います。</p>
-    </details>
-    <details><summary data-en="3. Check the readings while parked">3. 停車中に表示を確認</summary>
-    <p data-en="Read the safety notes and your owner’s manual first. Pair the display in Muse, then connect the adapter while parked in P with the parking brake on. On first use the gadget restarts once. When charge and temperature appear, stay in P for about three more minutes for the initial checks. The 40°C example here does not change the device alert, which defaults to above 45°C.">安全上の注意と車の取扱説明書を確認し、Museで本体を登録します。安全な場所でPに入れ、パーキングブレーキをかけたままアダプタを接続します。初回は本体が一度再起動します。残量と温度が出たら、初回の読み取りのためPのままさらに3分ほど待ちます。40℃超は体験版の例です。実機の標準通知は45℃超です。</p>
-    <div class="fitLinks"><a id="fitSafety" data-en="Safety ↗">安全上の注意 ↗</a><a id="fitSteps" data-en="Full instructions ↗">詳しい手順 ↗</a></div>
-    </details>
-    <p data-en="What worked or got in the way? A short note while parked helps. GitHub reports are public.">表示できたか、どこで迷ったか。停車中にひと言いただけると助かります。GitHubへの投稿は公開されます。</p>
-    <a id="fitReport" data-en="Share feedback on GitHub ↗">試した結果を伝える ↗</a>
-  </dialog>
   <dialog id="shelf">
     <h2 data-en="My dashboards">お気に入り</h2>
     <p data-en="Saved on this browser only, up to 12 designs.">このブラウザだけに、12件まで保存できます。</p>

@@ -1,0 +1,136 @@
+<!-- Hanasumeter, MIT. The installer inside this guide comes from the Muse Gadget SDK. -->
+<header class="mast">
+  <a class="brand" href="./" data-go="choose">
+    <svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24a17 17 0 0 1 34 0" fill="none" stroke="#71c9ff" stroke-width="3" stroke-linecap="round"/><path fill="#87efdd" d="M7 25v-3h10L29 9l-7 13h9v3Z"/></svg>
+    <span data-en="Hanasumeter">ハナスメーター</span>
+  </a>
+  <span class="release" data-en="0.6.0 preview">0.6.0 試用版</span>
+  <!--LANG-->
+</header>
+<nav class="steps" aria-label="Setup">
+  <button data-go="choose"><b>1</b><span data-en="Model">機種選び</span></button>
+  <button data-go="write"><b>2</b><span data-en="Install">書き込み</span></button>
+  <button data-go="pair"><b>3</b><span data-en="Pair">Museに登録</span></button>
+  <button data-go="car"><b>4</b><span data-en="Connect">車に接続</span></button>
+</nav>
+<noscript>JavaScriptを有効にして、PCのChromeまたはEdgeで開いてください。 Enable JavaScript in desktop Chrome or Edge.</noscript>
+<p id="loading" role="status">準備中… / Loading…</p>
+<section id="choose" class="pane" hidden>
+  <div class="intro">
+    <div class="kick">NISSAN LEAF <span>ZE1 · 40 kWh</span></div>
+    <h1 tabindex="-1" data-en="Set up your Leaf display">リーフにメーターを取り付ける</h1>
+    <p class="lead" data-en="Start with the model on the back of your M5Stack.">M5Stackの裏面にある機種名を選んでください。</p>
+    <p hidden class="trial" id="chooseFirst" role="status" data-en="Select your model below before installing.">書き込む機種を下から選んでください。</p>
+    <div class="models">
+      <button data-board="core2"><span class="mini two" aria-hidden="true"></span><span><strong>Core2</strong><small>v1.0 · v1.1 · v1.3 · AWS</small></span><i>→</i></button>
+      <button data-board="cores3"><span class="mini three" aria-hidden="true"></span><span><strong>CoreS3</strong><small>CoreS3 · SE · Lite · StackChan</small></span><i>→</i></button>
+    </div>
+    <details class="more"><summary data-en="Another model or not sure?">機種がわからない・一覧にない</summary>
+      <p data-en="Check the label on the back or the box. Basic, Fire, StickC, StopWatch and Tab5 cannot use these files. If in doubt, stop here.">裏面や箱の型名を確認してください。Basic、Fire、StickC、StopWatch、Tab5には書き込めません。機種がわからない場合は先に進まないでください。</p>
+      <p data-en="Tough uses the Core2 build. It has no microphone. Tough and CoreS3 SE have no motion sensor.">ToughはCore2用を選びます。マイクはありません。ToughとCoreS3 SEには加速度センサーもありません。</p>
+      <a data-doc="boards" data-en="Check the model list ↗">機種別の確認状況 ↗</a>
+    </details>
+  </div>
+  <aside class="gear">
+    <!--HARDWARE-->
+    <h2 data-en="What you’ll need">用意するもの</h2>
+    <ul>
+      <li data-en="M5Stack, mount and a USB data cable">M5Stack本体、固定具、通信用USBケーブル</li>
+      <li data-en="ELM327-compatible Bluetooth LE OBD-II adapter">Bluetooth LE対応のELM327互換OBD-IIアダプタ</li>
+      <li data-en="A phone running Muse (tested on iPhone)">Museを入れたスマホ（iPhoneで確認）</li>
+      <li data-en="Computer with Chrome or Edge for installation">書き込み用のPC（ChromeまたはEdge）</li>
+    </ul>
+    <a data-doc="parts" data-en="Check compatibility before buying ↗">購入前に対応機材を確認する ↗</a>
+  </aside>
+  <div class="resume">
+    <strong data-en="Already installed?">書き込み済みの方</strong>
+    <button class="link" data-go="pair" data-en="Pair with Muse →">Museに登録する →</button>
+    <button class="link" data-go="car" data-en="Connect to the car →">車への接続から →</button>
+  </div>
+</section>
+<section class="pane narrow" id="write" hidden>
+  <p class="kick"><span id="modelName"></span><button class="link" data-go="choose" data-en="Change model">機種を変更</button></p>
+  <h1 tabindex="-1" id="installTitle" data-en="Install from your computer">PCから本体に書き込む</h1>
+  <div id="handoff" hidden>
+    <p class="lead" data-en="Open this link in Chrome or Edge on a computer. Your model is already selected.">このリンクをPCのChromeかEdgeで開くと、選んだ機種の書き込みから始められます。</p>
+    <div class="box">
+      <label for="pcURL" data-en="Installer link for your computer">PCで開くリンク</label>
+      <input type="text" id="pcURL" readonly>
+      <div class="row"><button class="button" id="copyPC" data-en="Copy link">リンクをコピー</button><button class="button secondary" id="sharePC" hidden data-en="Share">共有する</button></div>
+      <p id="pcHint" class="note" role="status" data-en="This browser cannot write to the device. You won’t need a token here.">このブラウザではUSB書き込みができません。トークンはPCで入力します。</p>
+    </div>
+    <p data-en="After installation, return to this page on your phone.">PCで書き込みが終わったら、この画面に戻ってください。</p>
+    <button class="link next" data-go="pair" data-en="Already installed · Pair with Muse →">書き込み済み・Museに登録する →</button>
+  </div>
+  <div id="desktop" hidden>
+    <p class="lead" id="plug"></p>
+    <p class="trial" id="tested"></p>
+    <div class="more">
+      <strong data-en="Installation will overwrite your device. Back up anything you want to keep.">本体の中身を上書きします。残したいものは先に保存してください。</strong>
+      <details><summary data-en="Backup and recovery instructions">バックアップと復元の手順</summary>
+        <p data-en="Replace PORT with the device port. Keep the backup private. It may contain your keys and driving data.">PORTは本体のポート名に置き換えます。保存したファイルには鍵や走行記録が含まれる場合があります。人に渡さないでください。</p>
+        <!--BACKUP-->
+      </details>
+    </div>
+    <div id="sdkLoading" role="status" data-en="Preparing the USB installer…">書き込みの準備中…</div>
+    <div id="sdk" hidden>
+      <!--SDK-->
+    </div>
+    <details class="more"><summary data-en="Can’t find the USB port?">USBポートが表示されないとき</summary>
+      <p data-en="Close other programs using the port. Try a different USB data cable or port. For CoreS3, hold reset for about 3 seconds until the green light comes on.">ポートを使っている別のアプリを閉じ、通信用ケーブルやUSB端子を替えてください。CoreS3はリセットボタンを緑のランプが点くまで約3秒長押しします。</p>
+      <a href="https://docs.m5stack.com/en/download" data-en="M5Stack USB drivers ↗">M5StackのUSBドライバー ↗</a>
+    </details>
+    <button class="link next" data-go="pair" data-en="Already installed and have a token on the device? Pair →">本体に書き込み・トークン設定済みの方は登録へ →</button>
+  </div>
+</section>
+<section id="pair" class="pane narrow" hidden>
+  <p id="delivered" class="success" role="status" hidden></p>
+  <h1 tabindex="-1" data-en="Add your M5Stack to Muse">スマホのMuseに登録する</h1>
+  <p class="lead" data-en="Keep your M5Stack powered on. Turn on Bluetooth on your phone.">本体の電源を入れたまま、スマホのBluetoothをオンにします。</p>
+  <div class="box qr" id="scan" hidden>
+    <img src="pair.png" width="126" height="126" alt="QR">
+    <div><h2 data-en="Continue on your phone">ここからはスマホで</h2>
+    <p data-en="Scan to open these instructions. The QR contains only the public guide link.">カメラで読み取ると、同じ手順をスマホで開けます。QRに含まれるのは案内ページのURLだけです。</p></div>
+  </div>
+  <ol class="directions">
+    <li><h2 data-en="Allow community devices">コミュニティのデバイスを許可</h2><p data-en="In Muse, go to Settings → Devices → Developer mode and enable “Allow community devices”.">Museの「設定 → デバイス → 開発者モード」で「コミュニティのデバイスを許可」をオンにします。</p></li>
+    <li><h2 data-en="Tap + in Devices">「デバイス」に戻って＋を押す</h2><p data-en="Select your MuseGadget-XXXXXX. The final six characters vary by device.">一覧から自分の MuseGadget-XXXXXX を選びます。末尾の6文字は本体ごとに異なります。</p></li>
+    <li><h2 data-en="Confirm on the M5Stack">M5Stackの画面で承認</h2><p data-en="Tap the large button on the device for your own request. Check that it appears in your phone’s device list.">自分の登録要求を確認し、本体に出た大きなボタンをタップします。スマホの一覧に追加されたら次へ進んでください。</p></li>
+  </ol>
+  <button class="button forward" data-go="car" data-en="Device added · Connect to the car →">登録できたので車につなぐ →</button>
+  <details class="more"><summary data-en="Device missing from Muse?">本体が見つからないとき</summary>
+    <p data-en="Check Bluetooth permissions and keep the phone near the device. If token delivery failed, open the installer on a computer, pick your model and use “Already installed?” to resend the token. No reflash needed.">Bluetoothの権限を確認してスマホを本体に近づけます。トークン送信に失敗した場合はPCで機種を選び直し、「インストール済みの場合」から再送できます。再書き込みは不要です。</p>
+    <button class="link" data-go="choose" data-en="Back to models →">機種選びに戻る →</button>
+  </details>
+</section>
+<section id="car" class="pane narrow" hidden>
+  <div class="kick">NISSAN LEAF <span>ZE1 · 40 kWh</span></div>
+  <h1 tabindex="-1" data-en="Connect while parked">停車中にリーフにつなぐ</h1>
+  <p class="lead" data-en="Read the vehicle manual first. Park safely in P and set the parking brake. Do not operate the device while driving.">車の取扱説明書でOBD-II機器を使えることを確認し、安全な場所でPに入れ、パーキングブレーキをかけます。操作は停車中だけにしてください。</p>
+  <p class="trial"><span data-en="Vehicle readings are recorded and sent through the app to your Muse workspace.">車の数値は記録され、アプリを通じて自分のMuseの作業場所に送られます。</span> <a data-doc="privacy" data-en="Privacy ↗">記録について ↗</a></p>
+  <ol class="directions">
+    <li><h2 data-en="Mount the display and plug in the adapter">本体を固定してアダプタを挿す</h2><p data-en="Keep the display clear of your view, airbags and pedals. Plug the Bluetooth LE OBD-II adapter into the 16-pin socket under the driver’s dashboard. Power the M5Stack via the car’s USB.">視界やエアバッグ、ペダルの邪魔にならない位置に固定します。運転席の足元の16ピン端子にBluetooth LEのOBD-IIアダプタを挿し、本体は車のUSBから給電します。</p></li>
+    <li><h2 data-en="Keep the car in P and switch to READY">PのままREADYにする</h2><p data-en="Press the brake and power on the Leaf. The M5Stack finds the adapter automatically. On first use it restarts once and opens the default display automatically.">ブレーキを踏んで車の電源を入れます。本体がアダプタを自動で探し、初回は一度再起動します。標準画面は自動で開きます。</p></li>
+    <li><h2 data-en="Look for charge (%) and temperature (°C)">電池残量（%）と電池温度（℃）を確認</h2><p data-en="Allow about 30 seconds for readings. On first use stay in P for another 3 minutes. The battery reading may differ from the dash. No test drive needed.">表示まで約30秒が目安です。初回は表示後もPのままさらに約3分待ちます。電池側の残量と純正メーターには差が出ることがあります。走行は不要です。</p></li>
+  </ol>
+  <div class="row"><button class="button" id="seen" data-en="I see both readings">両方表示された</button><button class="button secondary" id="helpCar" data-en="A reading is missing">表示されない</button></div>
+  <div id="done" tabindex="-1" hidden class="box">
+    <h2 data-en="Your first check is complete">初回の表示確認は完了です</h2>
+    <p data-en="While parked, ask Muse to make the charge larger or show the same percentage as the dash. The default battery alert is above 45°C.">停車中に「純正メーターと同じ残量を大きく表示して」とMuseに頼めます。実機の電池温度の通知は標準で45℃超です。</p>
+    <a data-doc="report" data-en="Optional · Tell us what worked on GitHub ↗">動作報告にご協力いただけると助かります ↗</a>
+  </div>
+  <div id="fix" tabindex="-1" class="box" hidden>
+    <h2 data-en="Check the message on your M5Stack">本体に出ている表示を確認</h2>
+    <p data-en="Looking for adapter · Check its power light. Close other OBD apps. Wi-Fi and classic Bluetooth-only adapters cannot connect.">「アダプタを探している」なら、アダプタの電源ランプを確認し、ほかのOBDアプリを閉じます。Wi-Fi専用、従来のBluetooth専用の製品は使えません。</p>
+    <p data-en="Waiting for the car or a dash instead of a reading · Stay in P, check READY and wait for the initial checks. Never drive to trigger a reading.">「車が答えない」や「−」のままなら、PとREADYを確認して初回の読み取りを待ちます。表示のために走り出す必要はありません。</p>
+    <button id="ask" class="link" data-en="Copy a diagnostic request for Muse">Museに確認を頼む文をコピー</button>
+    <p class="note" role="status" id="asked"></p>
+    <textarea id="manual" readonly hidden aria-label="Muse"></textarea>
+  </div>
+  <p class="note" data-en="The adapter draws 12 V power even when parked. Unplug it if the car will sit for several days.">車の電源を切ってもアダプタは12Vバッテリーを消費します。何日も乗らないときは抜いてください。</p>
+</section>
+<div class="fine">
+  <p data-en="0.6.0 preview · The download hasn’t been flashed to real hardware or road-tested. The 553 km drive in a 2018 Japanese Leaf ZE1 used 0.5.0.">0.6.0 試用版は配布ファイルの実機書き込み・実車走行ともに未確認です。2018年式の日本仕様リーフ ZE1 で553 km走ったのは0.5.0です。</p>
+  <div><a data-doc="safety" data-en="Safety ↗">安全上の注意 ↗</a><a data-doc="repo">GitHub ↗</a><a data-doc="report" data-en="Feedback (public) ↗">動作報告（公開）↗</a><a id="demo" href="play/?run=climb" data-en="Browser demo">模擬走行を見る</a></div>
+  <p data-en="An independent project, unaffiliated with Meta, M5Stack or any automaker.">Meta、M5Stack、自動車メーカーとは関係のない個人のプロジェクトです。</p>
+</div>

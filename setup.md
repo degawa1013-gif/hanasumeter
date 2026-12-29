@@ -52,11 +52,12 @@ They sign in at [gadgets.muse.ai/settings/sdk-tokens](https://gadgets.muse.ai/se
 
 Everything that is on the gadget now is replaced. If they want to go back one day, they save it first; the installer page shows how.
 
-1. Connect the gadget to the computer by USB and switch it on.
-2. Open **https://degawa1013-gif.github.io/hanasumeter/** in Chrome or Edge, and keep that tab in front.
-3. Step 1 of the page takes the token. It goes to the gadget over the cable, at the very end, and nowhere else.
-4. Step 2 of the page: choose the board, press **Connect & install** and choose the port. No port in the list: another cable, another socket, or the [USB driver of M5Stack](https://docs.m5stack.com/en/download).
-5. A small window follows: **Install Hanasumeter**, then "Erase device". That box stays empty, also the first time: **Next**, **Install**. Writing takes about 8 minutes for a Core2, 2 for a CoreS3. It is over when the page says "Done". If it says that the token didn't go through, "Already installed?" further down sends it again.
+1. Connect the gadget to a computer with a USB data cable and turn it on. Open **https://degawa1013-gif.github.io/hanasumeter/?lang=en** in desktop Chrome or Edge.
+2. Pick **Core2** or **CoreS3** to match the label on the back. If they started on their phone, copy or share the link and open it on the computer. Check the selected model and use **Change model** if needed.
+3. Have them paste their own SDK token in the installer. It goes to the gadget over USB. Never ask them to paste it into chat.
+4. After backing up and checking the model, have them confirm the overwrite, press **Connect & install** and pick the gadget’s port. If missing, try another data cable, another port or the [M5Stack USB driver](https://docs.m5stack.com/en/download).
+5. Press **Install Hanasumeter**, leave **Erase device** unchecked even the first time, then **Next** → **Install**. Allow about 8 minutes for Core2 or 2 minutes for CoreS3. Keep the tab in front and the cable connected.
+6. Once verification and token delivery succeed, the pairing guide opens. The QR code takes them to the same instructions on their phone. If only token delivery failed, use **Already installed?** for that model to resend it without reinstalling.
 
 Building it from the sources is described in the [README](README.en.md). Offer that only to people who want it.
 

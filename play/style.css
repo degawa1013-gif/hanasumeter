@@ -265,26 +265,13 @@ button:disabled { opacity:.46; cursor:default }
 #status { min-height:3.5em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
 #studio .actions { gap:6px; flex-wrap:wrap }
 #studio .actions a { padding-inline:10px; font-size:14px }
-.entry, .fitHead, .fitLinks { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px }
-.entry { margin-top:10px; font-size:14px }
-#fit { min-height:40px; padding:0 17px; border-radius:11px; background:#89e7e1; color:#082233; font-weight:700 }
+.entry { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:14px }
+#fit { display:inline-flex; align-items:center; min-height:44px; padding:0 17px; border-radius:11px; background:#89e7e1; color:#082233; font-weight:700; text-decoration:none }
+#fitNote { margin-top:6px; font-size:12px; line-height:1.5 }
 #feedback { font-size:13px; color:#b3ccec }
-#install { width:min(94vw,550px); padding:0 21px 22px; max-height:90svh; overscroll-behavior:contain }
-.fitHead { background:#121e32; position:sticky; top:0; justify-content:space-between; padding:8px 0 4px; z-index:1 }
-.fitHead h2 { margin:0 }
-#fitClose, #sendPC, .fitLinks a { color:#a4d5ff; font-size:14px }
-#install p { margin:0 0 9px; line-height:1.62 }
-#install .trial { font-size:13px; color:#ffc28d; margin-bottom:16px }
-#install summary { min-height:51px; color:white; font-size:16px }
-#install details { padding-bottom:3px }
-#install details:last-of-type { margin-bottom:12px; border-bottom:1px solid var(--edge) }
-#install a { display:inline-block; font-size:14px; text-decoration:underline; text-underline-offset:3px }
-#setupCopy { min-height:48px; font-size:15px; margin:8px 0 }
-#setupNote, #pcNote { font-size:13px }
 @media (max-width:840px) {
-  .entry { justify-content:center; margin:0 auto 10px; gap:14px }
-  #fit { font-size:13px; min-height:36px; padding-inline:14px }
+  .entry { justify-content:center; margin:0 auto; gap:6px 12px }
+  #fit { font-size:13px; padding-inline:13px }
+  #fitNote { margin-bottom:12px }
   #feedback { font-size:12px }
-  #install { padding-inline:15px }
-  #install h2 { font-size:15px }
 }

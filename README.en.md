@@ -6,36 +6,44 @@
 
 [日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety) · [Feedback](#feedback-and-contributions)
 
-On long drives home in my Nissan Leaf, I kept wondering how hot the battery was getting. Constantly checking it wore me out, so I built this.
+**See battery charge and temperature side by side on an M5Stack in your 40 kWh Nissan Leaf ZE1.**
 
-**See battery charge and temperature side by side on a small display in your 40 kWh Nissan Leaf ZE1.**
+**[Install Hanasumeter on your M5Stack and connect it to your Leaf →](https://degawa1013-gif.github.io/hanasumeter/?lang=en)**
+
+Use Chrome or Edge on a computer for installation. Already installed? Skip ahead to pairing your phone or connecting to your car.
+
+On long drives home in my Leaf, I kept wondering how hot the battery was getting. Constantly checking it wore me out, so I built this.
 
 “Let me know if the battery goes above 40°C.” “Make the percentage bigger.” While parked, ask [Muse](https://muse.ai) on your phone to change the alert or layout. No coding required.
-
-**[Try the Leaf display on a computer or phone](https://degawa1013-gif.github.io/hanasumeter/play/?run=climb&lang=en)** · [Set up the in-car display](https://degawa1013-gif.github.io/hanasumeter/play/?setup=1&lang=en)
-
-No car, hardware or account needed for the browser demo. Select **Peak temperature** to see what changes above 40°C during a simulated climb.
 
 > **0.6.0 preview · No road test yet.**
 > The 553 km drive was recorded with **0.5.0** in a 2018 Nissan Leaf ZE1 (40 kWh, Japan). We tested a development build of 0.6.0 on a Core2 v1.1. The distributed firmware has not been installed on hardware or tested on the road. [Test results and limitations](#what-has-been-tested)
 
 ## Getting started
 
-**For a 40 kWh Leaf ZE1, start by checking charge and temperature while parked.** No test drive is needed.
+1. **Check your model.** The development setup used an M5Stack Core2 v1.1, a Bluetooth LE ELM327-compatible OBD-II adapter and an iPhone running Muse. Check [equipment and compatibility](#what-you-need) before buying anything.
+2. **Install from your computer.** Back up the M5Stack first. Installation overwrites its contents. Connect it with a USB data cable. Open the [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en). Use [your Muse SDK token](https://gadgets.muse.ai/settings/sdk-tokens) to complete the installation. Keep the token out of chat.
+3. **Pair it with Muse on your phone.** Turn on Bluetooth. In Muse, go to Settings → Devices → Developer mode and allow community devices. Return to Devices, tap **+**, choose `MuseGadget-XXXXXX` and confirm on the M5Stack screen.
+4. **Connect to your Leaf while parked.** Read the [safety notes](#safety) and your owner’s manual. Park safely, select P and set the parking brake. Secure the display and power it from the car’s USB port. Plug the adapter into the OBD-II socket under the dashboard on the driver’s side. Hold the brake, press the power button and look for READY.
 
-1. **Check what you have.** The development setup used an M5Stack Core2 v1.1, a Bluetooth LE ELM327-compatible OBD-II adapter and an iPhone running Muse. Check [equipment and compatibility](#what-you-need) before buying anything.
-2. **Install from a computer.** Use a USB data cable and Chrome or Edge. The installer replaces the contents of the gadget. Back up anything you want to keep first. See the [installer](https://degawa1013-gif.github.io/hanasumeter/) for backup instructions. Get [your Muse SDK token](https://gadgets.muse.ai/settings/sdk-tokens) for installation. Keep it out of chat.
-3. **Check the display while parked.** Read the [safety notes](#safety) and the owner's manual. Pair the gadget in Muse. With the car safely parked in P and the parking brake set, connect the adapter. On first use the gadget restarts once. Once you see both readings, stay in P for about three more minutes to let the initial checks finish.
+The M5Stack restarts once on first use. When you see **battery charge and temperature**, stay in P for about three more minutes to let the initial checks finish. No test drive is needed.
 
-**For step-by-step help, send this message to Muse on your phone.**
+The default charge reading can differ from the percentage on the Leaf’s dashboard. The device alert defaults to **above 45°C**. The 40°C alert is a customization example.
+
+<details>
+<summary>Need help? Send this message to Muse on your phone.</summary>
 
 ```text
 Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md and help me set up the dashboard with the equipment I have. Guide me one step at a time until I see the readings while parked.
 ```
 
-See the [setup and troubleshooting guide](setup.md). The gadget’s default charge reading can differ from the percentage on the Leaf’s dashboard. The device alert defaults to **above 45°C**. The 40°C alert is a customization example.
+[Detailed setup and troubleshooting guide](setup.md)
 
-If you try it, please [tell us which step you reached](https://github.com/degawa1013-gif/hanasumeter/issues/new?template=leaf.yml). Feedback on just the browser demo is welcome too. Reports are public. Please omit VINs, locations and tokens.
+</details>
+
+If you try it, please [tell us which step you reached](https://github.com/degawa1013-gif/hanasumeter/issues/new?template=leaf.yml). Reports are public. Please omit VINs, locations and tokens.
+
+No car or hardware handy? [See a simulated Leaf drive on your computer or phone](https://degawa1013-gif.github.io/hanasumeter/play/?run=climb&lang=en).
 
 ## The gallery
 
@@ -146,7 +154,7 @@ This thing is connected to a car. Please read this part.
 
 ## Install
 
-**From the browser** (Chrome or Edge on a computer, nothing to install): a page writes the finished firmware onto the gadget and hands it your own SDK token over USB. **https://degawa1013-gif.github.io/hanasumeter/**
+**From your browser**, use Chrome or Edge on a computer. The [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en) sends the firmware and your own SDK token to the M5Stack over USB.
 
 **Or build it yourself**, with ESP-IDF v6.0.3 in `~/esp/esp-idf-v6` (or `IDF_PATH` set):
 

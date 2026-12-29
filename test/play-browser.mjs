@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 const {chromium,webkit,firefox}=await import(process.env.PLAYWRIGHT||'playwright');
 const folder=fileURLToPath(new URL('../play/',import.meta.url));
 const base=process.env.PLAY_LIVE || 'https://example.github.io/hanasumeter/play/';
+const installer=new URL('../',base).href;
 const name=process.argv[2]||'chrome';
 const browser=await ({chrome:chromium,webkit,firefox})[name].launch(
   name==='chrome'?{channel:'chrome'}:name==='webkit'&&process.env.WK?{executablePath:process.env.WK}:{});
@@ -22,6 +23,7 @@ const pageFor=async(width,locale)=>{
     const url=r.request().url().split('?')[0];
     if(url===base+'drives.json' && width===320) await new Promise(resolve=>setTimeout(resolve,350));
     if(url.startsWith('blob:')) return r.continue();
+    if(url===installer) return r.fulfill({contentType:'text/html',body:'<main id="choose"><button data-board="core2">Core2</button></main>'});
     if(!url.startsWith(base)) {errors.push('outgoing '+url);return r.abort();}
     const path=join(folder,url.slice(base.length)||'index.html');
     if(url===base+'engine/') return r.fulfill({path:join(folder,'..','community','public','play','index.html')});
@@ -46,6 +48,10 @@ const live=async(p,extras='')=>{
   assert.equal(await size(p),0);
   assert.equal(await p.locator('#failure').isVisible(),false);
 };
+async function atInstaller(p,en){
+  await p.waitForSelector('#choose [data-board=core2]');
+  assert.equal(p.url().split('#')[0],installer+(en?'?lang=en':''));
+}
 try{
   for (const [width,locale] of [[320,'ja-JP'],[390,'ja-JP'],[412,'en-US'],[1280,'en-US']]) {
     const p=await pageFor(width,locale);
@@ -68,23 +74,16 @@ try{
     assert.match(await p.innerText('#live'),/43 °C/);
     assert.match(await p.innerText('#alertText'),/40°C|40℃/);
     await shot(p,'hot-'+width);
+    assert.ok((await p.getAttribute('#feedback','href')).endsWith('/issues/new?template=leaf.yml'));
+    assert.equal(await p.getAttribute('#fit','href'),en?'../?lang=en':'../');
+    assert.match(await p.innerText('#fitNote'),en?/default display/:/標準画面/);
     await tap(p,'#fit');
-    assert.ok(await p.isVisible('#install[open]'));
-    await shot(p,'guide-'+width);
-    assert.equal(await p.locator('#install').evaluate(d=>d.scrollWidth-d.clientWidth),0);
-    await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.fitCopy=t;}}}));
-    await tap(p,'#setupCopy');
-    const setup=await p.evaluate(()=>window.fitCopy);
-    assert.ok(setup.includes(en?'/main/setup.md':'/main/setup.ja.md'));
-    assert.ok(setup.includes(en?'Nissan Leaf':'日産リーフ'));
-    assert.ok((await p.getAttribute('#fitReport','href')).endsWith('/issues/new?template=leaf.yml'));
-    await tap(p,'#install details:nth-of-type(2) summary');
-    await tap(p,'#sendPC');
-    assert.equal(await p.evaluate(()=>window.fitCopy),new URL('../',base).href);
-    await tap(p,'#fitClose');
+    await atInstaller(p,en);
+    await p.goBack(); await p.waitForSelector('#live strong');
     await tap(p,'[data-kind=gas]');
     assert.equal(await p.isVisible('#leafIntro'),false);
     assert.ok(await p.isVisible('#otherIntro'));
+    assert.ok((await p.getAttribute('#feedback','href')).endsWith('/issues/new?template=idea.yml'));
     await p.selectOption('#run','summer'); await tap(p,'#peak');
     assert.match(await p.innerText('#live'),/116 °C/);
     assert.notEqual(await p.innerText('#alertText'),'');
@@ -154,9 +153,15 @@ try{
     console.log(name,width,locale,'edit, undo, favorites, Muse, challenge, sound, charge OK');
   }
   const p=await pageFor(390,'ja-JP');
-  await live(p,'?setup=1'); assert.ok(await p.isVisible('#install[open]'));
-  await tap(p,'#fitClose');
-  await live(p,'?run=coast'); assert.equal(await p.inputValue('#main'),'speed');
+  await live(p,'?run=coast');
+  for(const query of ['?setup=1','?setup=1&lang=en','?lang=ja&setup=1&run=noise']){
+    await p.goto(base+query,{waitUntil:'commit'});
+    await atInstaller(p,query.includes('lang=en'));
+    // A legacy link must replace its history entry, so Back returns to the drive.
+    await p.goBack(); await p.waitForSelector('#live strong');
+    assert.equal(await p.inputValue('#run'),'coast');
+  }
+  assert.equal(await p.inputValue('#main'),'speed');
   assert.equal(await p.locator('[data-face=dog]').getAttribute('aria-pressed'),'true');
   const guide=readFileSync(join(folder,'muse.txt'),'utf8');
   const examples=guide.match(/\?view=studio[\w.=&?~]+/g);

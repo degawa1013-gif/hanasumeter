@@ -1,0 +1,46 @@
+<svg viewBox="0 0 440 210" class="hardware" aria-hidden="true">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b7cde5"/><stop offset=".25" stop-color="#475970"/><stop offset=".62" stop-color="#142035"/><stop offset=".9" stop-color="#607791"/><stop offset="1" stop-color="#2b435e"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#293344"/><stop offset=".37" stop-color="#0c111c"/><stop offset="1" stop-color="#101721"/>
+    </linearGradient>
+    <linearGradient id="obd" x1=".1" y1="0" x2=".6" y2="1">
+      <stop stop-color="#395974"/><stop offset=".49" stop-color="#1c354e"/><stop offset="1" stop-color="#111d2e"/>
+    </linearGradient>
+    <linearGradient id="charge"><stop stop-color="#75efd7"/><stop offset="1" stop-color="#5cc8fe"/></linearGradient>
+    <radialGradient id="shade"><stop stop-color="#02060c" stop-opacity=".88"/><stop offset="1" stop-color="#040910" stop-opacity="0"/></radialGradient>
+    <path id="pin" d="M0 0v7" stroke="#f4c684" stroke-width="3"/>
+    <g id="pins"><use href="#pin"/><use href="#pin" x="9"/><use href="#pin" x="18"/><use href="#pin" x="27"/><use href="#pin" x="36"/><use href="#pin" x="45"/><use href="#pin" x="54"/><use href="#pin" x="63"/></g>
+  </defs>
+  <ellipse cx="212" cy="185" rx="222" ry="23" fill="url(#shade)"/>
+  <g transform="translate(38 11) rotate(-5 99 90) skewY(2)">
+    <rect x="7" y="5" width="200" height="174" rx="18" fill="url(#body)"/>
+    <rect width="201" height="174" rx="17" fill="url(#face)" stroke="url(#body)" stroke-width="2"/>
+    <rect x="12" y="11" width="177" height="132" rx="3" fill="#071323" stroke="#080c13" stroke-width="2"/>
+    <g font-family="system-ui, sans-serif" font-weight="650" text-anchor="middle" fill="#ddebff">
+      <text x="100" y="31" font-size="10" data-en="Charge">電池残量</text>
+      <text x="92" y="86" font-size="68" fill="#6bdaff" letter-spacing="-4">72</text>
+      <text x="150" y="83" font-size="17">%</text>
+      <path stroke="#263c55" stroke-width="5" d="M23 97h155"/><path stroke="url(#charge)" stroke-width="5" d="M23 97h112"/>
+      <path stroke="#294158" d="M100 106v31"/>
+      <text x="56" y="116" font-size="8" data-en="Battery temp">電池温度</text><text x="145" y="116" font-size="8" data-en="Range">走行可能距離</text>
+      <text x="56" y="134" font-size="16">34 °C</text><text x="145" y="134" font-size="16">186 km</text>
+    </g>
+    <g fill="none" stroke="#8b5740" stroke-width="1.6"><circle cx="44" cy="158" r="4"/><circle cx="100" cy="158" r="4"/><circle cx="156" cy="158" r="4"/></g>
+  </g>
+  <g transform="translate(271,70)" fill="none" stroke="#77eed7" stroke-linecap="round" stroke-width="2">
+    <path d="M-3 -25l11 10-20 17m0-18L8 2-3 12Z"/>
+    <path d="M-15 -9q-3 4 0 8m26-8q3 4 0 8" opacity=".5"/>
+  </g>
+  <g transform="translate(302 74) rotate(9 58 60)">
+    <path d="M4 28L10 10Q11 5 16 5h85q6 0 7 6l6 19-8 30v39q0 6-6 6H17l-8-6V58Z" fill="url(#body)" stroke="#7087a3"/>
+    <rect x="10" y="32" width="97" height="68" rx="6" fill="url(#obd)" stroke="#405d77"/>
+    <path d="M3 23Q2 18 9 18h99q6 0 5 6l-6 29q-1 4-6 4H15q-5 0-6-5Z" fill="#111c2b" stroke="#8da9c2" stroke-width="1.4"/>
+    <path d="M11 25h94l-5 25H16Z" fill="#04090e" stroke="#4d6278"/>
+    <use href="#pins" x="27" y="28"/><use href="#pins" x="27" y="41"/>
+    <text x="58" y="83" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="750" letter-spacing="1.5" fill="#cfdfed">OBD-II</text>
+    <circle cx="58" cy="90" r="2" fill="#7afbd3"/>
+  </g>
+</svg>

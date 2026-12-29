@@ -5,6 +5,9 @@
   const params = new URLSearchParams(location.search);
   const en = params.has('lang') ? params.get('lang') === 'en' : !navigator.language.startsWith('ja');
   const tr = (ja, english) => en ? english : ja;
+  // Old setup links should work even when the simulator data is unavailable.
+  const installer=tr('../','../?lang=en');
+  if(params.get('setup')==='1') return location.replace(installer);
   const base = new URL('./', location.href);
   const lang=en?1:0;
   const response=await fetch('drives.json');
@@ -25,8 +28,10 @@
     return openStudio(params,supplied,en);
   }
   const slug = base.pathname.split('/').filter(Boolean)[0], user = base.hostname.split('.')[0];
-  $('project').href = base.hostname.endsWith('.github.io') && slug ?
-    'https://github.com/' + user + '/' + slug + (en ? '/blob/main/README.en.md' : '') : '../';
+  const published=base.hostname.endsWith('.github.io') && slug;
+  const repo=published?'https://github.com/'+user+'/'+slug:new URL('../',base).href.slice(0,-1);
+  $('project').href=published?repo+tr('','/blob/main/README.en.md'):installer;
+  $('fit').href=installer;
   $('lang').textContent=tr('English','日本語'); $('lang').lang=tr('en','ja');
   $('lang').onclick=()=>{ location.href=link()+'&lang='+tr('en','ja'); };
   let until;
@@ -49,39 +54,6 @@
   }
   $('close').onclick=()=>$('manual').close();
 
-  // Keep hardware setup separate from the demo. A tap can only open a
-  // guide, follow a link or copy a request. No credentials enter this page.
-  const published=base.hostname.endsWith('.github.io') && slug;
-  const repo=published?'https://github.com/'+user+'/'+slug:new URL('../',base).href.slice(0,-1);
-  const setupFile=tr('setup.ja.md','setup.md');
-  const setupGuide=published?'https://raw.githubusercontent.com/'+user+'/'+slug+'/main/'+setupFile:repo+'/'+setupFile;
-  $('fitParts').href=$('project').href+tr('#要るもの','#what-you-need');
-  $('fitSafety').href=$('project').href+tr('#安全','#safety');
-  $('fitSteps').href=published?repo+'/blob/main/'+setupFile:setupGuide;
-  $('fitReport').href=repo+'/issues/new?template=leaf.yml';
-  $('fit').onclick=()=>{
-    if(soundRequested) hush();
-    $('install').showModal();
-    $('install').scrollTop=0;
-  };
-  for(const link of document.querySelectorAll('#install a, #feedback')) {
-    link.target='_blank'; link.rel='noopener noreferrer';
-  }
-  $('fitClose').onclick=()=>$('install').close();
-  $('setupCopy').onclick=async()=>{
-    const ask=tr(setupGuide+' を読んで、日産リーフの残量と電池温度を停車中に確認できるところまで、手元の機材で一つずつ案内して。最初に年式と電池容量を確認して。',
-      'Read '+setupGuide+' and help me see charge and battery temperature in my parked Nissan Leaf using the equipment I have. Check the model year and battery size first. Guide me one step at a time.');
-    const hint=tr('コピーしました。スマホのMuseに貼り付けてください。','Copied. Paste into Muse on your phone.');
-    if(await copy(ask,hint)) $('setupNote').textContent=hint;
-  };
-  $('sendPC').onclick=async()=>{
-    const hint=tr('コピーしました。PCのChromeかEdgeで開いてください。','Copied. Open in Chrome or Edge on your computer.');
-    if(await copy($('flasher').href,hint)) $('pcNote').textContent=hint;
-  };
-  if(!navigator.serial) {
-    $('flasher').hidden=true;
-    $('pcNote').textContent=tr('このブラウザでは書き込めません。リンクをPCのChromeかEdgeで開いてください。','This browser cannot install the firmware. Open the copied link in Chrome or Edge on your computer.');
-  }
   async function share(url,text='') {
     if (navigator.share) {
       try { await navigator.share({title:tr('私のメーター','My dashboard'),url,text}); return; }
@@ -299,8 +271,7 @@
     $('undo').disabled=!history.length;
     const custom=!!design.ui, leaf=design.run==='climb';
     $('leafIntro').hidden=!leaf; $('otherIntro').hidden=leaf;
-    $('fit').hidden=!leaf;
-    $('feedback').href=leaf?$('fitReport').href:repo+'/issues/new?template=idea.yml';
+    $('feedback').href=repo+'/issues/new?template='+(leaf?'leaf':'idea')+'.yml';
     $('peak').textContent=leaf?tr('温度のピークへ','Peak temperature'):tr('見どころへ','Highlight');
     document.title=leaf?tr('日産リーフの電池残量と温度をひと目で','Leaf battery charge and temperature')+' | '+tr('ハナスメーター','Hanasumeter'):
       here().title[lang]+' | '+tr('ハナスメーター','Hanasumeter');
@@ -482,7 +453,6 @@
   soundButton(); sync(); show(params.get('game')==='1'?'game':'build');
   $('loading')?.remove();
   $('human').hidden=false;
-  if(params.get('setup')==='1' && design.run===Design.firstRun) $('fit').click();
 })().catch(err=>{
   console.error(err);
   document.getElementById('loading')?.remove();
