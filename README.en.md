@@ -12,7 +12,7 @@ Hanasumeter is an add-on display for the 40 kWh Nissan Leaf ZE1. Ask Muse to cha
 
 **[Install on Core2 →](https://degawa1013-gif.github.io/hanasumeter/?board=core2&lang=en)** · [Other models or resume](https://degawa1013-gif.github.io/hanasumeter/?lang=en)<br>[Shopping list](#what-you-need) · [Steps](#getting-started)
 
-**The example kit costs ¥17,198 in Japan.** Allow about 8 minutes to flash a Core2, about 30 seconds for the first readings and another 3 minutes parked. Total time including preparation, mounting and pairing hasn’t been measured.
+Allow about 8 minutes to flash a Core2, about 30 seconds for the first readings and another 3 minutes parked. Total time including preparation, mounting and pairing hasn’t been measured.
 
 > **0.6.0 preview.** The distributed firmware has not yet been flashed on hardware or tested on the road. The drive used **0.5.0**. [Test coverage by vehicle and hardware](#what-has-been-tested)
 
@@ -29,7 +29,7 @@ Hanasumeter is an add-on display for the 40 kWh Nissan Leaf ZE1. Ask Muse to cha
 | [USB-A to C data cable, 1.5 m · 113563](https://akizukidenshi.com/catalog/g/g113563/)<br>Akizuki, in stock. Skip if you have a data cable that reaches | ¥130 |
 | [Amon hook-and-loop tape S · 3951](https://www.yodobashi.com/product/100000001006585717/)<br>Yodobashi, low stock. Check [surface compatibility](https://www.amon.jp/products2/detail.php?product_code=3951) and secure retention | ¥240 |
 
-Prices checked on December 29, 2026. The total includes one of each and assumes you have a computer, phone and USB-A power in the car. Shipping, data and service fees are extra. The four parts have not been tested together in a car.
+Prices checked on December 29, 2026. This list assumes you already have a computer, a phone and USB-A power in the car. Shipping, data and service fees are extra. The four parts have not been tested together in a car.
 
 <details>
 <summary>USB-C computers, alternatives to Core2 v1.1 and existing adapters</summary>

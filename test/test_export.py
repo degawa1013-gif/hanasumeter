@@ -99,7 +99,7 @@ class Export(unittest.TestCase):
             prices = re.findall(r"^\| \[.*?\]\(https://.*?\).*?\| ¥([0-9,]+) \|$", text, re.M)
             self.assertEqual(len(prices), 4)
             total = sum(int(p.replace(",", "")) for p in prices)
-            self.assertIn(f"{total:,}", text.split("## ")[0])
+            self.assertNotIn(f"{total:,}", intro)
             self.assertIn("553 km", text)
             self.assertIn("563 km", text)
         self.assertEqual(ja.split("```js\n")[1].split("```")[0], en.split("```js\n")[1].split("```")[0])
