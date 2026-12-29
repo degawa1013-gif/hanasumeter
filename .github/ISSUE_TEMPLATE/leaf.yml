@@ -27,13 +27,23 @@ body:
     validations:
       required: true
   - type: input
+    id: vehicle
+    attributes:
+      label: 使ってみた車両（任意） / Vehicle (optional)
+      placeholder: 日産リーフ ZE1 40 kWh / Nissan Leaf ZE1 40 kWh
+  - type: input
+    id: model_year
+    attributes:
+      label: 年式（任意） / Model year (optional)
+      placeholder: "2018"
+  - type: input
     id: kit
     attributes:
       label: お使いの機材（任意） / Setup (optional)
-      placeholder: "2018 ZE1 40 kWh, Core2 v1.1, 0.6.0, BLE ELM327, iPhone"
+      placeholder: "Core2 v1.1, 0.6.0, BLE ELM327, iPhone"
   - type: textarea
     id: detail
     attributes:
-      label: 便利だったこと・迷ったこと（任意） / What helped or got in the way? (optional)
+      label: 困ったこと・使ってよかったこと（任意） / What got in the way or worked well? (optional)
       description: 一言でも、次の改善に役立ちます。 / A sentence is enough.
       placeholder: "残量はすぐ読めた。温度の数字ももう少し大きいとうれしい。"

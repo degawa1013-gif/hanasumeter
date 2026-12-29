@@ -75,15 +75,30 @@ class Export(unittest.TestCase):
         self.assertIn("[日本語](README.md)", en[:200])
         for text, setup, demo, scope in ((ja, "setup.ja.md", "demo.ja", "試用版"), (en, "setup.md", "demo.en", "preview")):
             self.assertIn(f"/main/{setup}", text)
-            hero = text.split("\n\n", 2)[1]
-            self.assertTrue(hero.startswith("![") and hero.endswith(f"](docs/{demo}.gif)"), hero)
+            lead = "\n".join(text.splitlines()[:3])
+            for word in ("ZE1", "47.1", "31.6"):
+                self.assertIn(word, lead)
+            chart = "docs/fast-charge." + demo.split(".")[-1] + ".svg"
+            self.assertEqual(re.search(r"!\[.*?\]\((.*?)\)", text)[1], chart)
+            for kw in (47.1, 46.8, 31.6):
+                self.assertIn(f">{kw}</text>", (ROOT / chart).read_text())
+            self.assertIn(f"docs/{demo}.gif", text)
+            self.assertLess(text.index(chart), text.index(f"docs/{demo}.gif"))
+            self.assertEqual(text.count("```js\n"), 1)
             gif = (ROOT / f"docs/{demo}.gif").read_bytes()
             self.assertTrue(gif.startswith(b"GIF89a"))
             self.assertIn(b"NETSCAPE2.0", gif)
             self.assertLess(len(gif), 4_000_000)
             self.assertIn(f"docs/{demo}.png", text)
-            for word in ("0.6.0", scope, "553 km", "0.5.0"):
+            for word in ("0.6.0", scope, "0.5.0"):
                 self.assertIn(word, text.split("## ")[0])
+            prices = re.findall(r"^\| \[.*?\]\(https://.*?\).*?\| ¥([0-9,]+) \|$", text, re.M)
+            self.assertEqual(len(prices), 4)
+            total = sum(int(p.replace(",", "")) for p in prices)
+            self.assertIn(f"{total:,}", text.split("## ")[0])
+            self.assertIn("553 km", text)
+            self.assertIn("563 km", text)
+        self.assertEqual(ja.split("```js\n")[1].split("```")[0], en.split("```js\n")[1].split("```")[0])
 
     def test_links_lead_somewhere(self):
         """every link inside the project names a file that is published, and a heading that stands in it"""
