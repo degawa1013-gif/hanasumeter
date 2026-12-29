@@ -14,9 +14,11 @@ const Design = (() => {
     oil: ['油温','Oil temp','°C',150,'oil'], outside: ['外気温','Outside','°C',50,'outside'],
     gear: ['ギア','Gear','',6,null], noise: ['異音','Noise','',1,null], off: ['非表示','Hide','',1,null]
   };
+  const firstRun = 'climb';
+  // The demo uses integer readings. "Above 40°C" first matches at 41.
   const defaults = {
     coast: 'dog.speed.charge.temp.white.0.coast',
-    climb: 'big.charge.temp.speed.orange.40.pass',
+    climb: 'big.charge.temp.range.sky.41.pass',
     charge: 'dial.charge.power.temp.mint.0.park',
     sprint: 'retro.rpm.speed.gear.mint.0.night',
     summer: 'dial.oil.water.outside.orange.110.pass',
@@ -63,7 +65,8 @@ const Design = (() => {
     const tiles=layout(run,ui);
     if(!tiles) return null;
     const watch=gas(run)?'oil':'temp';
-    return {run,style,main,left,right,tone,color:colors[tone][0],watch,limit:+limit,scene,ui,tiles};
+    const batteryPanel=style==='big' && !ui && main==='charge' && left==='temp' && right==='range';
+    return {run,style,main,left,right,tone,color:colors[tone][0],watch,limit:+limit,scene,ui,tiles,batteryPanel};
   }
   // Keep a custom face for comparison on another run. Unchanged presets
   // switch to the new route's own demonstration. EV and petrol signals differ.
@@ -72,7 +75,7 @@ const Design = (() => {
     const scene=run==='charge'?'park':d.scene==='park'?defaults[run].split('.').at(-1):d.scene;
     return parse(run,encode({...d,scene}),d.ui);
   }
-  const from = p => parse(p.get('run')??'coast',p.get('m'),p.get('ui')??'');
+  const from = p => parse(p.get('run')??firstRun,p.get('m'),p.get('ui')??'');
   const shown = d => d.tiles.length ? d.tiles.map(a=>a.field) : [d.main,d.left,d.right].filter(k=>k!=='off');
-  return {colors,fields,defaults,suggestion,gas,encode,url,parse,from,shown,reroute};
+  return {colors,fields,firstRun,defaults,suggestion,gas,encode,url,parse,from,shown,reroute};
 })();

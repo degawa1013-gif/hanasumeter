@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#080d19">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; frame-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>メーターをつくって、走らせよう。 | ハナスメーター</title>
+  <title>日産リーフの電池残量と温度をひと目で | ハナスメーター</title>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="メーターをつくって、走らせよう。 | ハナスメーター">
-  <meta property="og:description" content="車がなくても、スマホで遊べる。柴犬を助手席に乗せて、EVやガソリン車で6つのコースを試走しよう。">
+  <meta property="og:title" content="日産リーフの電池残量と温度をひと目で | ハナスメーター">
+  <meta property="og:description" content="「40度を超えたら教えて」「電池残量をもっと大きく」。リーフで帰省する峠道を、PCやスマホで模擬走行できます。">
   <meta property="og:image" content="share.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="海沿いの道を走る、ドット絵の柴犬のメーター">
+  <meta property="og:image:alt" content="リーフの模擬メーター。電池残量72%、電池温度34℃、走行可能距離186km。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="車もM5Stackもいりません。スマホだけで自分のメーターを作って、6つのコースで試走。あなたのMuseにも頼めます。">
+  <meta name="description" content="日産リーフ ZE1の電池残量と温度を一緒に表示。PCやスマホで、帰省中の温度変化を模擬データで試せます。">
   <link rel="alternate" type="text/plain" href="muse.txt" title="Muse 向け / Instructions for making a dashboard in chat">
   <link rel="preload" as="fetch" href="drives.json" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -76,8 +76,18 @@
   </header>
   <main>
     <section class="intro">
+      <div id="leafIntro">
+        <h1><span data-en="Leaf battery">リーフの残量と温度を、</span><br><span class="blue" data-en="at a glance.">ひと目で。</span></h1>
+        <p data-en="Simulated drive · Nissan Leaf ZE1, 40 kWh">日産リーフ ZE1（40 kWh）の模擬走行です。</p>
+      </div>
+      <div id="otherIntro" hidden>
       <h1><span data-en="Make a dashboard.">メーターをつくって、</span><br><span class="blue" data-en="Take it for a spin.">走らせよう。</span></h1>
-      <p data-en="Try an EV or a gas car on your phone. No equipment needed.">EVもガソリン車も、スマホだけで。車や機材は不要です。</p>
+      <p data-en="Simulated EV and gas drives on your phone or computer.">EVもガソリン車も、PCやスマホで模擬走行できます。</p>
+      </div>
+      <div class="entry">
+        <button id="fit" aria-haspopup="dialog" data-en="Set up a Leaf display">リーフで使うには</button>
+        <a id="feedback" data-en="Give feedback ↗">試した感想・困った点 ↗</a>
+      </div>
     </section>
     <section class="studio">
       <div class="drivebar">
@@ -94,7 +104,7 @@
           <div class="marks" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
-      <p id="hint" data-en="Tap a reading on the dashboard to change it.">メーターの数字をタップして変更</p>
+      <p id="hint" data-en="Select a reading to change it.">数字を選ぶと、表示する項目を変えられます</p>
       <input id="time" type="range" max="1000" min="0" value="0" aria-label="試走の再生位置">
       <div class="transport">
         <button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M8 6v12M16 6v12"/></svg><span id="sample"></span></button>
@@ -144,10 +154,10 @@
       <div id="museTab" hidden>
       <p class="invite" data-en="Ask your Muse to send a test drive GIF or picture. If attachments aren’t supported, ask for a link.">あなたのMuseに、試走のGIFや画像を頼めます。画像を送れないときは、試走リンクで見られます。</p>
       <label for="wish" data-en="What would you like to change?">どんなメーターにしたい？</label>
-      <textarea id="wish" maxlength="300" rows="2" placeholder="例　私に似合うメーターで、夜の街を走って"></textarea>
+      <textarea id="wish" maxlength="300" rows="2" placeholder="例　電池残量をもっと大きく。温度も左下に出して"></textarea>
       <div class="ideas">
-        <button data-idea="orange" data-en="Orange digits">数字だけオレンジに</button>
-        <button data-idea="hot" data-en="Alert at 40°C">40℃で教えて</button>
+        <button data-idea="orange" data-en="Larger charge reading">電池残量をもっと大きく</button>
+        <button data-idea="hot" data-en="Above 40°C">40℃を超えたら教えて</button>
         <button data-idea="sport" data-en="Retro tachometer">レトロな回転計</button>
         <button data-idea="oil" data-en="Oil at top right">油温は右上に</button>
         <button data-idea="dog" data-en="A Shiba as co-pilot">助手席に柴犬</button>
@@ -188,6 +198,31 @@
     <a id="project" data-en="About the in-car display ↗">車で使うには ↗</a>
   </footer>
   </div>
+  <dialog id="install" aria-labelledby="fitTitle">
+    <div class="fitHead"><h2 id="fitTitle" data-en="See charge and temperature in your Leaf">リーフで残量と温度を見る</h2>
+      <button id="fitClose" data-en="Close">閉じる</button></div>
+    <p class="trial" data-en="0.6.0 preview · The download has not been tested on hardware or on the road. The 553 km drive used 0.5.0 in a 2018 Leaf ZE1, 40 kWh, Japan.">0.6.0 試用版は配布ファイルの実機書き込み・実車走行ともに未確認です。2018年式のリーフ ZE1（40 kWh・日本仕様）で553 km走ったのは 0.5.0 です。</p>
+    <details open><summary data-en="1. Check your equipment">1. 手持ちの機材を確認</summary>
+    <p data-en="The development setup used an M5Stack Core2 v1.1, a Bluetooth LE ELM327 OBD-II adapter and an iPhone with Muse. You also need a USB data cable, a mount and a computer for initial setup.">開発時に使ったのは M5Stack Core2 v1.1、Bluetooth LE 対応の ELM327 互換 OBD-II アダプタ、Muse を入れた iPhone です。ほかに通信用USBケーブル、固定具、初回書き込み用のPCが必要です。</p>
+    <a id="fitParts" data-en="Equipment and compatibility ↗">対応機種と必要なもの ↗</a>
+    <button class="primary" id="setupCopy" data-en="Copy setup request for Muse">Museに送る準備の文をコピー</button>
+    <p id="setupNote" role="status" data-en="Paste into your Muse chat for step-by-step help.">Museの会話に貼り付けると、ひとつずつ準備を進められます。</p>
+    </details>
+    <details><summary data-en="2. Install from a computer">2. PCから本体に書き込む</summary>
+    <p data-en="Back up the gadget first. Installation replaces its contents. Enter your Muse SDK token only in the installer, never in chat.">本体の中身を上書きします。元に戻せるよう、先にバックアップを取ってください。MuseのSDKトークンは書き込みページにだけ入力し、会話には貼らないでください。</p>
+    <div class="fitLinks"><a href="https://gadgets.muse.ai/settings/sdk-tokens" data-en="Get a token ↗">トークンを取得 ↗</a>
+      <a href="../" id="flasher" data-en="Open installer ↗">書き込みページへ ↗</a>
+      <button id="sendPC" data-en="Copy installer link">PC用リンクをコピー</button>
+    </div>
+    <p id="pcNote" role="status" data-en="Use Chrome or Edge on a computer.">PCのChromeかEdgeを使います。</p>
+    </details>
+    <details><summary data-en="3. Check the readings while parked">3. 停車中に表示を確認</summary>
+    <p data-en="Read the safety notes and your owner’s manual first. Pair the display in Muse, then connect the adapter while parked in P with the parking brake on. On first use the gadget restarts once. When charge and temperature appear, stay in P for about three more minutes for the initial checks. The 40°C example here does not change the device alert, which defaults to above 45°C.">安全上の注意と車の取扱説明書を確認し、Museで本体を登録します。安全な場所でPに入れ、パーキングブレーキをかけたままアダプタを接続します。初回は本体が一度再起動します。残量と温度が出たら、初回の読み取りのためPのままさらに3分ほど待ちます。40℃超は体験版の例です。実機の標準通知は45℃超です。</p>
+    <div class="fitLinks"><a id="fitSafety" data-en="Safety ↗">安全上の注意 ↗</a><a id="fitSteps" data-en="Full instructions ↗">詳しい手順 ↗</a></div>
+    </details>
+    <p data-en="What worked or got in the way? A short note while parked helps. GitHub reports are public.">表示できたか、どこで迷ったか。停車中にひと言いただけると助かります。GitHubへの投稿は公開されます。</p>
+    <a id="fitReport" data-en="Share feedback on GitHub ↗">試した結果を伝える ↗</a>
+  </dialog>
   <dialog id="shelf">
     <h2 data-en="My dashboards">お気に入り</h2>
     <p data-en="Saved on this browser only, up to 12 designs.">このブラウザだけに、12件まで保存できます。</p>

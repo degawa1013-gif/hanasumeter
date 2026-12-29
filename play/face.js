@@ -64,6 +64,26 @@ function drawMeter(ctx, design, readings, en, t=0) {
     }
     return;
   }
+  if (design.batteryPanel) {
+    // Keep both secondary readings visible during a temperature alert.
+    const hot=limit>0 && readings.temp>=limit;
+    text(label,160,20,17,soft,268);
+    text(n,137,91,124,bright,218,750);
+    text('%',258,119,32,ink,51,700);
+    for(let i=0;i<32;i++) {
+      ctx.fillStyle=i<Math.round(progress*32)?bright:'#24374e';
+      ctx.fillRect(16+9*i,150,7,8);
+    }
+    line(16,168,304,168,1,'#324358');
+    if(hot) { ctx.fillStyle='#603008'; ctx.fillRect(0,169,160,71); }
+    line(160,169,160,240,1,'#324358');
+    for (const [k,cx] of [['temp',80],['range',240]]) {
+      const warning=hot && k==='temp';
+      text(names[k][0],cx,185,15,warning?'#ffdb9c':soft,148);
+      text(value(k)+' '+names[k][1],cx,217,32,warning?'#ffca72':ink,144,700);
+    }
+    return;
+  }
   if (style === 'dial') {
     const a = -Math.PI * 1.113, sweep = Math.PI * 1.226;
     const x = (i, r) => 160 + Math.cos(a + sweep * i) * r;

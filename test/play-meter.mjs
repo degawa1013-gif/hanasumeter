@@ -122,3 +122,18 @@ test('Charging power keeps its sign, but the bar shows the magnitude',()=>{
   assert.notDeepEqual(colors(motor),colors(idle));
   assert.deepEqual(colors(charge),colors(motor));
 });
+
+test('Leaf shows charge, temperature and range together, including during an alert',()=>{
+  const d=Design.parse(Design.firstRun);
+  assert.equal(d.run,'climb');
+  assert.deepEqual([...Design.shown(d)],['charge','temp','range']);
+  const probe=`
+    const fill=ctx.fillRect.bind(ctx);
+    ctx.fillRect=function(x,y,w,h){ if(w===160 && h===71) console.log('temperature highlight'); fill(x,y,w,h); };
+  `;
+  for(const temp of [34,40,41,43]) {
+    const {text,log}=picture('leaf-'+temp,d,{dash:72,temp,range:186},'driving',false,probe);
+    assert.ok(text.includes('72') && text.includes(temp+' °C') && text.includes('186 km'),text.join(' '));
+    assert.equal(log.includes('temperature highlight'),temp>40);
+  }
+});

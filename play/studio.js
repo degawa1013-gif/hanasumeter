@@ -28,7 +28,7 @@ function openStudio(params, initial, en) {
   const $ = id => document.getElementById(id), ctx=$('postcard').getContext('2d');
   $('human').hidden=true; $('studio').hidden=false;
   for(const run of Drive.ids) $('runInput').add(new Option(Drive.info(run).title[en?1:0]+' ('+run+')',run));
-  const run = initial?.run ?? (Drive.ids.includes(params.get('run')) ? params.get('run') : 'coast');
+  const run = initial?.run ?? (Drive.ids.includes(params.get('run')) ? params.get('run') : Design.firstRun);
   $('runInput').value=run;
   $('designInput').value=params.get('m')??Design.defaults[run];
   $('layoutInput').value=params.get('ui')??'';

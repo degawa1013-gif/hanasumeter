@@ -2,7 +2,9 @@
 
 English | [日本語](setup.ja.md)
 
-This page is for **Muse**. A person sent you here because they want Hanasumeter in their car: a small touch screen that reads the car, and that you shape for them. Guide them in their own language, one step at a time, and wait for each answer. You can't see the car, the gadget or their computer: ask what they see.
+This guide is for **Muse**. Use the person's language. Start with the first unfinished step, guide them one step at a time and wait for each reply. Ask what they see on the car, gadget or computer.
+
+**For a 40 kWh Nissan Leaf ZE1, check the charge shown on the dashboard and the traction battery temperature while parked.** Follow the rules below. If the gadget is already paired with Muse, start at step 6. If it already shows car readings, start at step 7. No test drive is needed.
 
 ## Rules
 
@@ -14,7 +16,7 @@ This page is for **Muse**. A person sent you here because they want Hanasumeter 
 
 ## 1. Which car?
 
-Ask this first: "What make, model and year is your car? Does it run on petrol, diesel or electricity, or is it a hybrid?" Never ask for the chassis number. What the gadget can read depends on the car. Find theirs and say what it means, before they buy anything:
+Use what you already know about the car and equipment. Match the make, model, year and powertrain to the table below. For a Leaf, the model code and battery capacity are enough. Ask only for missing details. Never ask for the chassis number. Tell them what their car can provide before they buy anything.
 
 | | Which cars | What they get |
 |---|---|---|
@@ -28,7 +30,7 @@ It can't read cars from before about 2008, nor cars without an OBD-II socket. If
 
 ## 2. What else do they have?
 
-Ask for these, all in one go, and tell them at once if something won't work. If they have nothing yet, tell them what to look for; don't recommend a shop.
+Ask about any missing equipment details in one go. Tell them at once if something won't work. If they have nothing yet, explain what to look for without recommending a shop.
 
 | | Tested on hardware | Untested on hardware | Unsupported |
 |---|---|---|---|
@@ -72,7 +74,7 @@ It is done when you have tools whose names begin with `hana.` and a folder `work
 2. Switch the car on and stay in P. With an engine: ignition on, the engine may run. Electric and hybrid: foot on the brake, power button, until it says READY.
 3. The gadget finds the adapter by itself. At the top of its screen stands "Finding adapter", then "Checking the car", half a minute in all. What comes then depends on the car. Tell them what to expect, and ask what they see:
    - **It gives the official values.** In some makes (Honda for example) the gadget first starts again once, by itself. Then a notice covers the screen for half a minute, or until it is touched: "A new car", and how many values it gives. You get the same as a message in the chat, once for each car; you know make and model already, so just go on. When the notice has gone, the speed stands there, large, 0 for now. Within half a minute revs, coolant temperature, and fuel or outside temperature stand below the speed, as far as the car has them. There is nothing to wait for, they can drive. When they stop, the top says "Standing", at a red light, too: the gadget can't read the gear.
-   - **It is a Nissan Leaf ZE1.** The gadget starts again once, by itself: now it knows the car. Half a minute later charge, power, speed and battery temperature are there. They stay in P for three more minutes: it tries every number of the file once, and most of them it tries for the first time only in P.
+   - **Nissan Leaf ZE1 (40 kWh).** On first connection, the gadget restarts once. Expect charge, power, speed and battery temperature in about 30 seconds. Have them stay in P for another three minutes because some readings can only be checked for the first time in P. Use this time for the two checks in step 7.
    - **Neither.** "Switch the car on" and "Checking the car" take turns. After another half minute a notice covers the screen for a minute: the car doesn't answer, and if it is on, they should tell you which one it is. From then on "No answer from the car" stands at the top. Two minutes after the notice the screen goes dark, as beside a car that is off; a touch brings it back. Nothing is broken, and it is the same at every start until there is a file, only the notice comes no more than twice. Make sure that the car is really on ([below](#if-something-doesnt-work)), then go on here.
 
 **Tell them now, before they walk away: the adapter draws from the car's 12 V battery all the time, also while the car is off.** If the car stands for more than a few days, it has to come out. Otherwise the car may not start.
@@ -85,9 +87,15 @@ It is done when you have tools whose names begin with `hana.` and a folder `work
 
 1. Read `workspace/hana-log/README.md`: it explains all files and tools. From now on it is your manual, not this page.
 2. Call `hana.car` without parameters. `car` names the file in use and says how many of its numbers this car answers (`standard-obd`, `standard-obd-29`: the official values; no car has all of them). If the answer has a `next`, nothing in the car has answered yet: do what it says.
-3. Read one value to them and ask what the dashboard says. With an engine, while it runs: `hana.car {"names": "rpm,fuelLevel"}`, revs and fuel. Nissan Leaf ZE1: `soc_dash_pct` in `hana.status` is the percentage on the dashboard, usually 5 to 8 lower than that of the battery itself (`soc_pct`).
-4. Tell them that it warns by itself, large and with a tone, as far as the car gives the value: fuel under 10 %, coolant above 115 °C, 12 V under 12, the drive battery under 20 % or above 45 °C. `hana.status` lists these alerts, `hana.alert` changes them.
-5. After their first short drive: `hanadata.py health` tells whether the recording is complete.
+3. **For a 40 kWh Leaf ZE1**, call `hana.status`. When `recorder` is `reading` and `last_values.age_s` is 60 or less, check two things.
+   - **Charge.** Read out `last_values.soc_dash_pct` and ask if it matches the percentage on the car's dashboard. The large number on the gadget's default screen is the battery's own reading (`soc_pct`), which can differ.
+   - **Battery temperature.** Report the highest available reading in °C among `bat_t1_c`, `bat_t2_c` and `bat_t4_c` in `last_values`. Ask if the temperature is visible on the gadget's default screen.
+
+   If readings are stale or missing, check again while parked. Say which readings are still missing and leave them unconfirmed.
+
+   For other cars, read out one value and ask what the dashboard shows. With the engine running, use `hana.car {"names": "rpm,fuelLevel"}` for revs and fuel.
+4. Check current alerts in `hana.status` and mention only those the car supports. The default sound and screen alerts cover traction battery charge below 20%, battery temperature **above 45 °C**, 12 V battery voltage below 12 V, fuel below 10% and coolant above 115 °C. “Tell me above 40 °C” is an example of a custom setting. Use `hana.alert` only after the first checks and only on request.
+5. **For the 40 kWh Leaf ZE1, go straight to the [completion checklist](#done-when).** Offer steps 8–10 only on request after setup. After a regular drive, `hanadata.py health` can check for gaps in the recording.
 
 ## 8. More helpers for you
 
@@ -95,7 +103,9 @@ Ask first: "May I add short manuals of this project to your skills? They tell me
 
 ## 9. The first screen
 
-Ask: "What do you want to see while driving?" Design it with `hana.screen` (read `workspace/hana-log/PROGRAMS.md` first). The gallery with other people's screens isn't open yet.
+If a Leaf owner wants the dashboard percentage in large type, change the default screen's fields with `hana.configure {"show":"dash,temp,power,speed"}`.
+
+If they want a custom screen, ask “What do you want to see while driving?” Design it with `hana.screen` (read `workspace/hana-log/PROGRAMS.md` first). The gallery with other people's screens isn't open yet.
 
 A car that gives nothing yet can have a screen all the same, with what doesn't come from the car. So that it doesn't go dark there: `hana.configure {"screen_off_min": 0}`.
 
@@ -107,8 +117,8 @@ First-generation Leafs are not detected automatically. We have not tested the ZE
 
 ## Done when
 
-- `hana.status` gives values that are not older than a minute, and one of them agrees with the dashboard: revs, fuel or charge. In a car that gives nothing yet: they know that, and what step 10 would take.
-- The person has seen a screen they asked for.
+- On a 40 kWh Leaf ZE1, both the dashboard charge and traction battery temperature passed the checks in step 7. On other cars, one reading in `hana.status` is at most a minute old and agrees with the dashboard (revs, fuel or charge). If the car gives no readings, they know this and what step 10 would take.
+- They have seen the display on the gadget. If they asked for a change, they have also seen the result.
 - They know: the records go to their own Muse workspace; the adapter has to come out when the car stands for days; how to stop it (unplug the adapter); how to remove it (below).
 
 Tell them which of these is still open. Don't call it finished because the installer said so.

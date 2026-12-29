@@ -11,13 +11,13 @@
   if(!response.ok) throw new Error('Missing drive data');
   Drive.init(await response.json());
   const supplied=Design.from(params);
-  let design=supplied || Design.parse('coast');
+  let design=supplied || Design.parse(Design.firstRun);
   const link=()=>Design.url(design);
   document.documentElement.lang = tr('ja','en');
   if (en) {
-    document.title = 'Make a dashboard with your Muse | Hanasumeter';
+    document.title = 'Leaf battery charge and temperature | Hanasumeter';
     for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
-    $('wish').placeholder = 'Try a night drive with a dashboard that suits me';
+    $('wish').placeholder = 'Make the charge bigger and show temperature at bottom left';
   }
   const bad = tr('設定を読み取れませんでした。リンクをもう一度確認してください。','Could not read the design. Check the link and try again.');
   if (params.get('view')==='studio') {
@@ -48,6 +48,40 @@
     }
   }
   $('close').onclick=()=>$('manual').close();
+
+  // Keep hardware setup separate from the demo. A tap can only open a
+  // guide, follow a link or copy a request. No credentials enter this page.
+  const published=base.hostname.endsWith('.github.io') && slug;
+  const repo=published?'https://github.com/'+user+'/'+slug:new URL('../',base).href.slice(0,-1);
+  const setupFile=tr('setup.ja.md','setup.md');
+  const setupGuide=published?'https://raw.githubusercontent.com/'+user+'/'+slug+'/main/'+setupFile:repo+'/'+setupFile;
+  $('fitParts').href=$('project').href+tr('#要るもの','#what-you-need');
+  $('fitSafety').href=$('project').href+tr('#安全','#safety');
+  $('fitSteps').href=published?repo+'/blob/main/'+setupFile:setupGuide;
+  $('fitReport').href=repo+'/issues/new?template=leaf.yml';
+  $('fit').onclick=()=>{
+    if(soundRequested) hush();
+    $('install').showModal();
+    $('install').scrollTop=0;
+  };
+  for(const link of document.querySelectorAll('#install a, #feedback')) {
+    link.target='_blank'; link.rel='noopener noreferrer';
+  }
+  $('fitClose').onclick=()=>$('install').close();
+  $('setupCopy').onclick=async()=>{
+    const ask=tr(setupGuide+' を読んで、日産リーフの残量と電池温度を停車中に確認できるところまで、手元の機材で一つずつ案内して。最初に年式と電池容量を確認して。',
+      'Read '+setupGuide+' and help me see charge and battery temperature in my parked Nissan Leaf using the equipment I have. Check the model year and battery size first. Guide me one step at a time.');
+    const hint=tr('コピーしました。スマホのMuseに貼り付けてください。','Copied. Paste into Muse on your phone.');
+    if(await copy(ask,hint)) $('setupNote').textContent=hint;
+  };
+  $('sendPC').onclick=async()=>{
+    const hint=tr('コピーしました。PCのChromeかEdgeで開いてください。','Copied. Open in Chrome or Edge on your computer.');
+    if(await copy($('flasher').href,hint)) $('pcNote').textContent=hint;
+  };
+  if(!navigator.serial) {
+    $('flasher').hidden=true;
+    $('pcNote').textContent=tr('このブラウザでは書き込めません。リンクをPCのChromeかEdgeで開いてください。','This browser cannot install the firmware. Open the copied link in Chrome or Edge on your computer.');
+  }
   async function share(url,text='') {
     if (navigator.share) {
       try { await navigator.share({title:tr('私のメーター','My dashboard'),url,text}); return; }
@@ -58,7 +92,7 @@
   $('share').onclick=()=>share(link());
   $('wish').oninput=clearSent;
   $('copy').onclick=async()=>{
-    const ask = $('wish').value.trim() || tr('私に似合うメーターを作って、試走を見せて。','Make a dashboard that suits me and take it for a spin.');
+    const ask = $('wish').value.trim() || tr('このメーターを見やすくして、試走を見せて。','Make this display easier to read and show me the drive.');
     const guide = new URL('muse.txt',base).href;
     const request = tr(
       guide+' を読んで、ハナスメーターで遊ぼう。今のメーターは '+link()+' です。'+ask+' この会話に試走GIFか完成画像を送って。車や実機の操作はしないで。',
@@ -96,7 +130,7 @@
     if(field==='noise') return values.noise?tr('カラカラ！','Rattle!'):tr('異音を待とう','Wait for the rattle');
     return name(field)+'  '+values[field]+' / '+goal+' '+unit(field);
   }
-  const live={coast:['speed','charge','power','temp'],climb:['speed','charge','temp','outside'],
+  const live={coast:['speed','charge','power','temp'],climb:['charge','temp','range','speed'],
     charge:['charge','range','power','temp'],sprint:['speed','rpm','gear','oil'],
     summer:['outside','oil','water','speed'],noise:['speed','rpm','gear','noise']};
   function paint() {
@@ -108,7 +142,9 @@
     const cue=tab==='game'?gameCue(values):Drive.phase(design.run,phase)[lang];
     if($('cue').textContent!==cue) $('cue').textContent=cue;
     const watch=current.limit && !current.tiles.length && values[current.watch]>=current.limit;
-    const warn=watch ? name(current.watch)+tr('が設定値に達しました（見本）',' reached the set value (sample)') : '';
+    const warn=!watch?'':current.watch==='temp' && current.limit===41?
+      tr('電池温度が40℃を超えました（模擬走行）','Battery above 40°C (simulation)'):
+      name(current.watch)+tr('が設定値に達しました（見本）',' reached the set value (sample)');
     if ($('alertText').textContent!==warn) $('alertText').textContent=warn;
     live[design.run].forEach((key,i)=>{
       const v=values[key], txt=key==='noise'?(v?tr('あり','Yes'):tr('なし','No')):key==='gear'&&!v?'N':v+' '+unit(key);
@@ -226,7 +262,7 @@
     const ui=key==='scene'?design.ui:'';
     set(Design.parse(design.run,Design.encode({...design,[key]:value}),ui));
   }
-  select('kind',(b,kind)=>b.onclick=()=>{ if(here().kind!==kind) set(Design.parse(kind==='gas'?'sprint':'coast'),true); });
+  select('kind',(b,kind)=>b.onclick=()=>{ if(here().kind!==kind) set(Design.parse(kind==='gas'?'sprint':Design.firstRun),true); });
   $('run').onchange=()=>set(Design.reroute(design,$('run').value),true);
   for(const [tone,[,ja]] of Object.entries(Design.colors)) {
     const b=document.createElement('button'), i=document.createElement('i');
@@ -246,8 +282,8 @@
     set(Design.parse(run,Design.encode({...d,main,left,right,style,tone})),true);
   };
   const ideas = {
-    orange: [tr('残量を大きく、数字だけオレンジにして。','Large charge reading with orange digits.'),'coast','big.charge.temp.range.orange.0.coast'],
-    hot: [tr('峠道で電池が40℃になったら教えて。','Battery alert at 40°C on the pass.'),'climb'],
+    orange: [tr('残量を大きく、数字だけオレンジにして。','Large charge reading with orange digits.'),'climb','big.charge.temp.range.orange.41.pass'],
+    hot: [tr('電池温度が40℃を超えたら教えて。','Tell me when the battery goes above 40°C.'),'climb'],
     dog: [tr('助手席に柴犬を乗せて。異音に気づいたらどんな顔をする？','A Shiba as my co-pilot. How does it react to the rattle?'),'noise','dog.speed.rpm.noise.white.0.night'],
     sport: [tr('夜の街を走る、レトロな回転計にして。','A retro tachometer at night.'),'sprint'],
     oil: [tr('右上に油温を出して、110℃で色を変えて。','Oil temperature at top right. Change color at 110°C.'),'summer',null,Design.suggestion.gas],
@@ -261,7 +297,13 @@
   });
   function sync() {
     $('undo').disabled=!history.length;
-    const custom=!!design.ui;
+    const custom=!!design.ui, leaf=design.run==='climb';
+    $('leafIntro').hidden=!leaf; $('otherIntro').hidden=leaf;
+    $('fit').hidden=!leaf;
+    $('feedback').href=leaf?$('fitReport').href:repo+'/issues/new?template=idea.yml';
+    $('peak').textContent=leaf?tr('温度のピークへ','Peak temperature'):tr('見どころへ','Highlight');
+    document.title=leaf?tr('日産リーフの電池残量と温度をひと目で','Leaf battery charge and temperature')+' | '+tr('ハナスメーター','Hanasumeter'):
+      here().title[lang]+' | '+tr('ハナスメーター','Hanasumeter');
     pressed('face',custom?'':design.style); pressed('tone',custom?'':design.tone);
     pressed('scene',design.scene); pressed('kind',here().kind);
     $('layout').setAttribute('aria-pressed',String(custom));
@@ -427,7 +469,7 @@
       });
     } else {
       [tr('中央','Main'),tr('左下','Left'),tr('右下','Right')].forEach((v,i)=>$('pos').add(new Option(v,String(i))));
-      if(y>=188) idx=design.left==='off'?2:design.right==='off'?1:x<160?1:2;
+      if(y>=(design.batteryPanel?169:188)) idx=design.left==='off'?2:design.right==='off'?1:x<160?1:2;
     }
     $('pos').value=String(idx); choosePlace(); $('picker').showModal();
   };
@@ -440,6 +482,7 @@
   soundButton(); sync(); show(params.get('game')==='1'?'game':'build');
   $('loading')?.remove();
   $('human').hidden=false;
+  if(params.get('setup')==='1' && design.run===Design.firstRun) $('fit').click();
 })().catch(err=>{
   console.error(err);
   document.getElementById('loading')?.remove();

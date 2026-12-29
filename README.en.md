@@ -6,42 +6,36 @@
 
 [日本語](README.md) · **English** · [Get started](#getting-started) · [Hardware](#what-you-need) · [Test results](#what-has-been-tested) · [Safety](#safety) · [Feedback](#feedback-and-contributions)
 
-**[Build a dashboard on your phone](https://degawa1013-gif.github.io/hanasumeter/play/?lang=en)** · [Night drive with a Shiba](https://degawa1013-gif.github.io/hanasumeter/play/?run=noise&lang=en) · [Stop at 110°C](https://degawa1013-gif.github.io/hanasumeter/play/?run=summer&game=1&lang=en)
+On long drives home in my Nissan Leaf, I kept wondering how hot the battery was getting. Constantly checking it wore me out, so I built this.
 
-No car or M5Stack needed. Tap a reading to change what goes there, try your design on six simulated EV and gas drives, then save it as a GIF.
+**See battery charge and temperature side by side on a small display in your 40 kWh Nissan Leaf ZE1.**
 
-**To play in your own Muse chat, send this message.**
+“Let me know if the battery goes above 40°C.” “Make the percentage bigger.” While parked, ask [Muse](https://muse.ai) on your phone to change the alert or layout. No coding required.
 
-```text
-Read https://degawa1013-gif.github.io/hanasumeter/play/muse.txt and make a dashboard with a Shiba on a night drive. Have its ears perk up when the car rattles. Send the test drive GIF here.
-```
+**[Try the Leaf display on a computer or phone](https://degawa1013-gif.github.io/hanasumeter/play/?run=climb&lang=en)** · [Set up the in-car display](https://degawa1013-gif.github.io/hanasumeter/play/?setup=1&lang=en)
 
-Then try “Put the oil temperature at bottom right.” If your chat can’t receive images, ask for the interactive link.
-
-**“Can you make the battery percentage bigger?”**
-
-Hanasumeter is a dashboard display you customize by talking. Tell [Muse](https://muse.ai) on your phone what you want to see. Muse writes the program and your M5Stack Core2 tries it in 12 scenarios before displaying it. A Bluetooth LE OBD-II adapter lets the device read and record values such as speed and battery charge.
+No car, hardware or account needed for the browser demo. Select **Peak temperature** to see what changes above 40°C during a simulated climb.
 
 > **0.6.0 preview · No road test yet.**
 > The 553 km drive was recorded with **0.5.0** in a 2018 Nissan Leaf ZE1 (40 kWh, Japan). We tested a development build of 0.6.0 on a Core2 v1.1. The distributed firmware has not been installed on hardware or tested on the road. [Test results and limitations](#what-has-been-tested)
 
-## Why I built this
-
-It’s a long drive to see my family. Once the battery in my Leaf started heating up, I’d spend the rest of the trip wondering, *How hot is it now? Did it go up again?* That got old pretty fast.
-
-I wanted to say, “Let me know if the battery gets above 40°C,” and get back to enjoying the drive. So I built this.
-
-It’s a side project with a few rough edges. If it sounds fun, give it a spin.
-
 ## Getting started
 
-Check the [hardware](#what-you-need) and [safety notes](#safety) first. While parked, send this message to Muse on your phone.
+**For a 40 kWh Leaf ZE1, start by checking charge and temperature while parked.** No test drive is needed.
+
+1. **Check what you have.** The development setup used an M5Stack Core2 v1.1, a Bluetooth LE ELM327-compatible OBD-II adapter and an iPhone running Muse. Check [equipment and compatibility](#what-you-need) before buying anything.
+2. **Install from a computer.** Use a USB data cable and Chrome or Edge. The installer replaces the contents of the gadget. Back up anything you want to keep first. See the [installer](https://degawa1013-gif.github.io/hanasumeter/) for backup instructions. Get [your Muse SDK token](https://gadgets.muse.ai/settings/sdk-tokens) for installation. Keep it out of chat.
+3. **Check the display while parked.** Read the [safety notes](#safety) and the owner's manual. Pair the gadget in Muse. With the car safely parked in P and the parking brake set, connect the adapter. On first use the gadget restarts once. Once you see both readings, stay in P for about three more minutes to let the initial checks finish.
+
+**For step-by-step help, send this message to Muse on your phone.**
 
 ```text
-Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md and help me set up the car gadget.
+Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md and help me set up the dashboard with the equipment I have. Guide me one step at a time until I see the readings while parked.
 ```
 
-It asks what you have, says honestly what is known to work with it, and goes through everything with you, one step at a time ([setup.md](setup.md)). What only you do: type in your SDK token, touch the gadget to pair it, plug the adapter into the car. No gadget yet? [What you need](#what-you-need) is further down.
+See the [setup and troubleshooting guide](setup.md). The gadget’s default charge reading can differ from the percentage on the Leaf’s dashboard. The device alert defaults to **above 45°C**. The 40°C alert is a customization example.
+
+If you try it, please [tell us which step you reached](https://github.com/degawa1013-gif/hanasumeter/issues/new?template=leaf.yml). Feedback on just the browser demo is welcome too. Reports are public. Please omit VINs, locations and tokens.
 
 ## The gallery
 
@@ -50,6 +44,14 @@ What makes a display easy to read in your car? The gallery is a place to share y
 Each screen runs real code with simulated vehicle data, so you can try it without a device. You can like a screen, install it on your own dashboard or choose **Remix** and send the suggested prompt to Muse to adapt it. You can also share car files.
 
 ## What you can say
+
+**To try it without a car, send this message to your own Muse.**
+
+```text
+Read https://degawa1013-gif.github.io/hanasumeter/play/muse.txt and show the Leaf’s charge in large digits, battery temperature at bottom left and range at bottom right. Turn the temperature orange above 40°C. Send me a simulated drive GIF or a link here.
+```
+
+Try a [coastal drive](https://degawa1013-gif.github.io/hanasumeter/play/?run=coast&lang=en), a [gas car tachometer](https://degawa1013-gif.github.io/hanasumeter/play/?run=sprint&lang=en) or the [oil temperature challenge](https://degawa1013-gif.github.io/hanasumeter/play/?run=summer&game=1&lang=en).
 
 ![Eight dashboard examples showing speed, battery level and other readings](docs/gallery-prompts.png)
 
@@ -211,7 +213,9 @@ car ─ OBD adapter ─BLE─ gadget ─BLE─ phone (Muse app) ─ Muse
 
 ## Try it without a car, a gadget or Muse
 
-On Ubuntu or Debian: `sudo apt install git gcc zlib1g-dev xxd python3-numpy python3-pil`. Each of the three tests takes a minute or two.
+[Try the browser demo](https://degawa1013-gif.github.io/hanasumeter/play/?run=climb&lang=en) with no install. Developers can also test the drawing engine and car reader locally.
+
+On Ubuntu or Debian, run `sudo apt install git gcc zlib1g-dev xxd python3-numpy python3-pil`. Each of the three tests takes a minute or two.
 
 ```sh
 git clone https://github.com/degawa1013-gif/hanasumeter hanasumeter && cd hanasumeter

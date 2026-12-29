@@ -48,8 +48,8 @@
     },
     "climb": {
       "kind": "ev",
-      "title": ["帰省の峠道", "Over the pass"],
-      "description": ["帰省の途中、電池が34℃から43℃に。40℃になったら表示を変えてみよう。", "On the way home, the battery warms from 34°C to 43°C. Try a different display at 40°C."],
+      "title": ["リーフで帰省", "Leaf road trip"],
+      "description": ["峠を上る間に電池温度は34℃から43℃へ。通知の温度は「表示項目やお知らせを調整」で変えられます。", "On this climb, the battery warms from 34°C to 43°C. Change the threshold under “Adjust readings and alerts”."],
       "peakAt": 1350,
       "phases": [
         [0, "山のふもと", "Foothills"],

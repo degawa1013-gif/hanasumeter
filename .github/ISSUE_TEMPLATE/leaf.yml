@@ -1,0 +1,39 @@
+name: リーフで試した結果 / Leaf first try
+description: 残量と温度は見えましたか？ 途中で止まった場合も歓迎です。 / Could you see charge and battery temperature?
+title: "リーフの残量と電池温度 / Leaf battery display"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        お試しくださり、ありがとうございます。停車中に、どこまで進めたかだけでも教えていただけると助かります。走行やログの提出は不要です。
+        Thank you for trying it. Just the step you reached while parked is helpful. No drive or log needed.
+
+        **公開されます。** 車台番号、位置情報、端末の固有番号、トークンや鍵は載せないでください。安全に関わる内容は[非公開窓口](https://github.com/degawa1013-gif/hanasumeter/security/advisories/new)へお願いします。
+        **This is public.** Please omit VINs, locations, device IDs, tokens and keys. Use the private link above for safety concerns.
+  - type: dropdown
+    id: result
+    attributes:
+      label: どこまで進みましたか？ / How far did you get?
+      options:
+        - ブラウザで試した / Tried the browser demo
+        - 機材選びで迷った / Unsure which equipment to use
+        - 書き込みで止まった / Stuck installing
+        - スマホとの接続で止まった / Stuck pairing with the phone
+        - 車につないだが数値が出なかった / Connected but no readings
+        - 残量だけ出た / Only charge appeared
+        - 電池温度だけ出た / Only battery temperature appeared
+        - 残量と電池温度の両方が出た / Both readings appeared
+        - その他 / Other
+    validations:
+      required: true
+  - type: input
+    id: kit
+    attributes:
+      label: お使いの機材（任意） / Setup (optional)
+      placeholder: "2018 ZE1 40 kWh, Core2 v1.1, 0.6.0, BLE ELM327, iPhone"
+  - type: textarea
+    id: detail
+    attributes:
+      label: 便利だったこと・迷ったこと（任意） / What helped or got in the way? (optional)
+      description: 一言でも、次の改善に役立ちます。 / A sentence is enough.
+      placeholder: "残量はすぐ読めた。温度の数字ももう少し大きいとうれしい。"
