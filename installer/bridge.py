@@ -50,6 +50,9 @@ const redraw = () => {''')
     patch('    redraw();', '''    redraw();
     document.dispatchEvent(new Event("hana-language"));''')
     patch('  $("token-warning").hidden = Boolean(saved);', '''  $("token-warning").hidden = Boolean(saved);
+  $("consent").checked = false;
+  $("skip-token").closest("label").hidden = Boolean(saved);
+  if (saved) $("skip-token").checked = false;
   renderControls();''')
     patch('    select.focus();', '    $("consent").focus(); $("consent").scrollIntoView({block: "center"});')
     patch('  if (versionReading) $("install-activate").disabled = $("send-token").disabled = true;', '''  if (versionReading) $("install-activate").disabled = $("send-token").disabled = true;
@@ -58,13 +61,19 @@ const redraw = () => {''')
   const validBoard = ["core2", "cores3"].includes(selected) && $("write").dataset.selected === selected;
   if (!validBoard) $("install-activate").disabled = $("send-token").disabled = $("check-version").disabled = true;
   if (!$("consent").checked || noToken) $("install-activate").disabled = true;
+  if ($("token-saved").hidden) $("send-token").disabled = true;
+  tokenInput.disabled = $("change-token").hidden = $("clear-token").hidden = select.disabled;
   for (const id of ["consent","skip-token"]) $(id).disabled = select.disabled;''')
     patch('    storedIt();\n  } catch (e) {', '''    storedIt();
     document.dispatchEvent(new Event("hana-delivered"));
   } catch (e) {''')
     script += '''
 $("consent").checked = $("skip-token").checked = false;
-for (const id of ["consent", "skip-token"]) $(id).addEventListener("change", renderSettings);
+$("consent").addEventListener("change", renderSettings);
+$("skip-token").addEventListener("change", () => {
+  $("consent").checked = false;
+  renderSettings();
+});
 tokenInput.addEventListener("input", renderSettings);
 renderSettings();
 document.documentElement.dataset.sdkReady = "yes";
@@ -104,7 +113,7 @@ document.dispatchEvent(new Event("hana-ready"));
     native = change(native, '<div class="remember">', '''<details class="options"><summary data-en="Token options and updates">保存設定・更新時のオプション</summary>
         <div class="remember">''', 'SDK options')
     native = change(native, '    </section>\n\n    <section class="card step" id="step-install">', '''      <label class="checkbox"><input type="checkbox" id="skip-token" autocomplete="off">
-          <span data-en="Update or maintenance only · Install without entering a new token. A token is required for pairing.">更新・保守用にトークンを入力せずに書き込む（新規登録にはトークンが必要）</span>
+          <span data-en="Update or maintenance only · Install without entering a new token. A token is required for pairing.">更新・保守用にトークンを送らずに書き込む（新規登録にはトークンが必要）</span>
         </label></details>
     </section>
 

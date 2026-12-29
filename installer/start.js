@@ -96,7 +96,7 @@
     if(target==='write'&&!next) target='choose';
     if(target==='choose') model='';
     if(model!==board || target!=='write') resetApproval();
-    if(model!==board) $('delivered').hidden=true;
+    if(model!==board || target==='write') $('delivered').hidden=true;
     board=choice(model);
     stage=target;
     for(const el of all('.pane')) el.hidden=el.id!==stage;
