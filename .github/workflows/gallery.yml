@@ -27,7 +27,10 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: python3 tools/get_fonts.py
-      - run: npm install --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps webkit firefox
+      - run: npm install --no-save --no-package-lock playwright@1.66.1
+      # help.mjs uses the Chrome already installed on the runner.
+      - if: matrix.browser != 'chrome'
+        run: npx playwright install --with-deps "${{ matrix.browser }}"
       - name: the player beside the gadget's own engine
         run: sudo apt-get install -y zlib1g-dev && ../components/canvas/sim/build.sh "$RUNNER_TEMP/sim" && PLAYWRIGHT="$PWD/node_modules/playwright/index.mjs" HANASIM="$RUNNER_TEMP/sim/hanasim" node test/player.mjs ${{ matrix.browser }}
       - name: the whole way through the site
