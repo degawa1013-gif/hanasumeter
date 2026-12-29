@@ -75,13 +75,15 @@ class Export(unittest.TestCase):
         self.assertIn("[日本語](README.md)", en[:200])
         for text, setup, demo, scope in ((ja, "setup.ja.md", "demo.ja", "試用版"), (en, "setup.md", "demo.en", "preview")):
             self.assertIn(f"/main/{setup}", text)
-            lead = "\n".join(text.splitlines()[:3])
+            lead = text.split("![", 1)[0]
             for word in ("Muse", "自分好み" if demo == "demo.ja" else "dashboard"):
                 self.assertIn(word, lead)
             chart = "docs/fast-charge." + demo.split(".")[-1] + ".svg"
             intro = text.split("## ")[0]
             self.assertIn("ZE1", intro)
             self.assertIn("M5Stack", intro)
+            self.assertIn("OBD-II", intro)
+            self.assertIn("スマホ" if demo == "demo.ja" else "phone", intro)
             self.assertEqual(re.search(r"!\[.*?\]\((.*?)\)", intro)[1], f"docs/{demo}.gif")
             self.assertNotIn(chart, intro)
             for kw in (47.1, 46.8, 31.6):

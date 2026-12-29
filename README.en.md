@@ -1,14 +1,19 @@
 # Hanasumeter
 
-**Tell Muse how you want your dashboard to look. No coding required.**　[日本語](README.md)
+Ever bought a gauge with all the right readings and wished you could rearrange them?　[日本語](README.md)
 
-“Make the battery percentage bigger.” “Put the battery temperature underneath.” “Now make just the percentage orange.”
+“Put the charge up top in big digits and the battery temperature just below.”<br>
+“Make just the percentage orange.”
+
+**With Hanasumeter, just tell Muse how you want your dashboard to look.**
 
 ![Muse changes the M5Stack display one request at a time, enlarging the charge reading, adding battery temperature below it and turning only the percentage digits orange](docs/demo.en.gif)
 
 *Example conversation while parked, using sample data. Screen edits are sped up.* [Still image](docs/demo.en.png)
 
-Hanasumeter is an add-on display for the 40 kWh Nissan Leaf ZE1. Ask Muse to change which readings appear on your M5Stack, where they go, how big they are and what color they use.
+Build an extra display for your 40 kWh Nissan Leaf ZE1 with an M5Stack, a Bluetooth LE OBD-II adapter and Muse on your phone.
+
+Show just the charge on your commute. For a road trip, add battery temperature and remaining range. **No coding required.**
 
 **[Install on Core2 →](https://degawa1013-gif.github.io/hanasumeter/?board=core2&lang=en)** · [Other models or resume](https://degawa1013-gif.github.io/hanasumeter/?lang=en)<br>[Shopping list](#what-you-need) · [Steps](#getting-started)
 
