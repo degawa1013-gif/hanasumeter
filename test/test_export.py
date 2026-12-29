@@ -94,8 +94,10 @@ class Export(unittest.TestCase):
             self.assertIn(b"NETSCAPE2.0", gif)
             self.assertLess(len(gif), 4_000_000)
             self.assertIn(f"docs/{demo}.png", text)
+            self.assertTrue(intro.rstrip().endswith("(#始め方)" if demo == "demo.ja" else "(#getting-started)"))
+            tested = next(section for section in text.split("## ") if chart in section)
             for word in ("0.6.0", scope, "0.5.0"):
-                self.assertIn(word, text.split("## ")[0])
+                self.assertIn(word, tested)
             prices = re.findall(r"^\| \[.*?\]\(https://.*?\).*?\| ¥([0-9,]+) \|$", text, re.M)
             self.assertEqual(len(prices), 4)
             total = sum(int(p.replace(",", "")) for p in prices)

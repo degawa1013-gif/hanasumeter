@@ -13,10 +13,6 @@
 
 **[Core2 に書き込む →](https://degawa1013-gif.github.io/hanasumeter/?board=core2&lang=ja)**　[機種選択・再開](https://degawa1013-gif.github.io/hanasumeter/?lang=ja)<br>[買い物リスト](#要るもの)　[手順](#始め方)
 
-Core2 の書き込みは約8分、車で初回表示まで約30秒、その後は停車したまま約3分。準備・取り付け・スマホ登録を含む総時間は未計測です。
-
-> **0.6.0 試用版**の配布ファイルは実機への書き込み・実車走行ともに未確認です。走行記録は **0.5.0** のものです。[車種・機材別の確認状況](#本当に試したところ)
-
 ## 要るもの
 
 **買う前に**、お使いのスマホで [Muse](https://muse.ai/) にログインでき、[自分の SDK トークン](https://gadgets.muse.ai/settings/sdk-tokens)を作れるか確認してください。書き込みには PC の Chrome か Edge、車内では USB 電源が必要です。iPhone で確認しました。Android は未確認です。車載ルーターや専用 SIM は不要です。

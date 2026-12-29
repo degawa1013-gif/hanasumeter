@@ -12,10 +12,6 @@ Hanasumeter is an add-on display for the 40 kWh Nissan Leaf ZE1. Ask Muse to cha
 
 **[Install on Core2 →](https://degawa1013-gif.github.io/hanasumeter/?board=core2&lang=en)** · [Other models or resume](https://degawa1013-gif.github.io/hanasumeter/?lang=en)<br>[Shopping list](#what-you-need) · [Steps](#getting-started)
 
-Allow about 8 minutes to flash a Core2, about 30 seconds for the first readings and another 3 minutes parked. Total time including preparation, mounting and pairing hasn’t been measured.
-
-> **0.6.0 preview.** The distributed firmware has not yet been flashed on hardware or tested on the road. The drive used **0.5.0**. [Test coverage by vehicle and hardware](#what-has-been-tested)
-
 ## What you need
 
 **Before buying anything**, make sure you can sign in to [Muse](https://muse.ai/) on your phone and [create your own SDK token](https://gadgets.muse.ai/settings/sdk-tokens). You’ll need desktop Chrome or Edge for installation and USB power in the car. We tested one iPhone. Android is untested. No in-car router or dedicated SIM is needed.
