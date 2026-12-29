@@ -76,14 +76,18 @@ class Export(unittest.TestCase):
         for text, setup, demo, scope in ((ja, "setup.ja.md", "demo.ja", "試用版"), (en, "setup.md", "demo.en", "preview")):
             self.assertIn(f"/main/{setup}", text)
             lead = "\n".join(text.splitlines()[:3])
-            for word in ("ZE1", "47.1", "31.6"):
+            for word in ("Muse", "自分好み" if demo == "demo.ja" else "dashboard"):
                 self.assertIn(word, lead)
             chart = "docs/fast-charge." + demo.split(".")[-1] + ".svg"
-            self.assertEqual(re.search(r"!\[.*?\]\((.*?)\)", text)[1], chart)
+            intro = text.split("## ")[0]
+            self.assertIn("ZE1", intro)
+            self.assertIn("M5Stack", intro)
+            self.assertEqual(re.search(r"!\[.*?\]\((.*?)\)", intro)[1], f"docs/{demo}.gif")
+            self.assertNotIn(chart, intro)
             for kw in (47.1, 46.8, 31.6):
                 self.assertIn(f">{kw}</text>", (ROOT / chart).read_text())
-            self.assertIn(f"docs/{demo}.gif", text)
-            self.assertLess(text.index(chart), text.index(f"docs/{demo}.gif"))
+            self.assertIn(chart, text)
+            self.assertEqual(text.count(f"docs/{demo}.gif"), 1)
             self.assertEqual(text.count("```js\n"), 1)
             gif = (ROOT / f"docs/{demo}.gif").read_bytes()
             self.assertTrue(gif.startswith(b"GIF89a"))

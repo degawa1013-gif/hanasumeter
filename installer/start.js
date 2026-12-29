@@ -16,6 +16,21 @@
   let lang = ['ja','en'].includes(query.get('lang')) ? query.get('lang') : (navigator.language.startsWith('ja') ? 'ja' : 'en');
   const tr = (ja,en) => lang === 'ja' ? ja : en;
   let board = '', stage = '', finishing = false, sdk = false;
+  const exampleVersion = new URL(import.meta.url).search;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let animateExample = !reducedMotion.matches;
+  function showExample() {
+    if (stage !== 'choose') return;
+    const image = $('exampleScreen');
+    image.alt = tr('Museへのリクエストで、残量を大きくし、その下に電池温度を加え、数字だけオレンジにした画面例。',
+      'Muse enlarges the charge percentage, adds battery temperature below and turns just the digits orange.');
+    const url = new URL('demo.' + lang + (animateExample ? '.gif' : '.png'), root);
+    url.search = exampleVersion;
+    if (image.src !== url.href) image.src = url.href;
+    $('toggleExample').textContent = animateExample ? tr('静止画にする', 'Show still image') : tr('会話を再生', 'Play example');
+  }
+  $('toggleExample').onclick = () => { animateExample = !animateExample; showExample(); };
+  reducedMotion.addEventListener('change', e => { animateExample = !e.matches; showExample(); });
   const choice = value => Object.hasOwn(names,value) ? value : '';
   const busy = () => sdk && $('board').disabled;
   const pcLink = () => {
@@ -50,6 +65,7 @@
   }
   function translate() {
     lang = document.documentElement.lang;
+    showExample();
     $('manual').hidden=true;
     $('asked').textContent='';
     for(const [el,ja,en] of texts) el.textContent=tr(ja,en);
@@ -99,6 +115,7 @@
     if(model!==board || target==='write') $('delivered').hidden=true;
     board=choice(model);
     stage=target;
+    showExample();
     for(const el of all('.pane')) el.hidden=el.id!==stage;
     for(const b of all('.steps button')) {
       if(b.dataset.go===stage) b.setAttribute('aria-current','step');

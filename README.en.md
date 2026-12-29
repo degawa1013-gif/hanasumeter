@@ -1,12 +1,14 @@
 # Hanasumeter
 
-**On one long drive in a 40 kWh Nissan Leaf ZE1, our first fast charge peaked at 47.1 kW. The third peaked at 31.6 kW.**　[日本語](README.md)
+**Tell Muse how you want your dashboard to look. No coding required.**　[日本語](README.md)
 
-If you worry about battery heat and wear on long trips, this M5Stack display shows charge and battery temperature side by side. After you park, you can review charging power and the battery’s reported state of health (SOH).
+“Make the battery percentage bigger.” “Put the battery temperature underneath.” “Now make just the percentage orange.”
 
-![Peak power for the first three fast charges was 47.1, 46.8 and 31.6 kW](docs/fast-charge.en.svg)
+![Muse changes the M5Stack display one request at a time, enlarging the charge reading, adding battery temperature below it and turning only the percentage digits orange](docs/demo.en.gif)
 
-*One Leaf running 0.5.0. These are the first three of five sessions at four sites. Charger limits and starting charge can also affect power. This trip alone cannot isolate the effect of heat.*
+*Example conversation while parked, using sample data. Screen edits are sped up.* [Still image](docs/demo.en.png)
+
+Hanasumeter is an add-on display for the 40 kWh Nissan Leaf ZE1. Ask Muse to change which readings appear on your M5Stack, where they go, how big they are and what color they use.
 
 **[Install on Core2 →](https://degawa1013-gif.github.io/hanasumeter/?board=core2&lang=en)** · [Other models or resume](https://degawa1013-gif.github.io/hanasumeter/?lang=en)<br>[Shopping list](#what-you-need) · [Steps](#getting-started)
 
@@ -64,7 +66,22 @@ Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md 
 - **No display or readings?** Check USB power and the cable. If the car isn’t responding, confirm P and READY. Accessory mode alone is insufficient.
 - **Where should I mount it?** Secure both the device and cable clear of your sight line, airbags, steering and pedals. If the mount won’t hold, don’t use it while driving.
 
+## Ask Muse to change your screen
+
+While parked, talk to Muse on your phone or tap **Talk** on the standard M5Stack screen. On the [example screen](docs/examples/charge.js) shown above, double-tap to start a conversation.
+
+> “Show the same percentage as the car’s dash, big and centered.”<br>
+> “Put battery temperature underneath. Above 40°C, turn just the temperature digits red.”
+
+Look at the result and keep going. “Move it a little to the right.” “Make the background black.” For a spoken alert, ask “Tell me when the battery goes above 40°C.” The default alert is **above 45°C**. The standard screen’s charge reading can differ from the car’s dashboard.
+
 ## What has been tested
+
+On long drives home in my Leaf, I kept worrying about battery heat. I built a screen that shows charge and temperature together. After parking, I can review charging power and the battery’s reported state of health (SOH).
+
+![Peak power for the first three fast charges was 47.1, 46.8 and 31.6 kW](docs/fast-charge.en.svg)
+
+*One Leaf running 0.5.0. These are the first three of five sessions at four sites. Charger limits and starting charge can also affect power. This trip alone cannot isolate the effect of heat.*
 
 | What | How far |
 |---|---|
@@ -79,14 +96,6 @@ Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md 
 | Outside Japan | We tested English, miles, Fahrenheit and time zones on a PC and in the emulator. No field tests outside Japan |
 
 The published 0.5.0 test notes report 553 km. The odometer difference was about 563 km. The reason for the discrepancy is unknown.
-
-## Customize the display
-
-While parked, ask Muse to “Make the battery percentage bigger” or “Tell me when the battery goes above 40°C.” The default alert is **above 45°C**. The standard screen’s charge reading can differ from the dashboard.
-
-![Muse enlarges the 72% reading and adds battery temperature](docs/demo.en.gif)
-
-*Demo while parked, with sample data. Edits sped up.* [Still](docs/demo.en.png)
 
 ## Write your own screen
 

@@ -26,6 +26,10 @@ def add_guide(out, stamp, change, say):
         raise ValueError("Invalid installer asset version")
     for name in ("start.js", "start.css", "pair.png"):
         (out / name).write_bytes((HERE / name).read_bytes())
+    for language in ("ja", "en"):
+        for suffix in ("gif", "png"):
+            example = HERE.parent / "docs" / f"demo.{language}.{suffix}"
+            (out / example.name).write_bytes(example.read_bytes())
     index, sdk, words = (out / name for name in ("index.html", "page.js", "i18n.js"))
     html = index.read_text()
     if 'id="choose"' in html:  # A later release artifact already has a guide.
@@ -128,7 +132,7 @@ document.dispatchEvent(new Event("hana-ready"));
     header = re.sub(r'<title>[^<]*</title>', '<title>ハナスメーター｜リーフに取り付ける · M5Stack setup</title>', header)
     header = change(header, '<!-- Changed for ', '<!-- Guided setup added. Changed for ', 'SDK attribution')
     header = change(header, '</head>', f'''  <meta name="referrer" content="no-referrer">
-  <meta name="description" content="ハナスメーターをM5Stackに書き込んで、日産リーフ ZE1の電池残量と温度を確認。PCとスマホで手順に沿って取り付けられます。">
+  <meta name="description" content="Museに話しかけて、リーフ ZE1の追加メーターを自分好みに。M5Stackに表示する項目や配置、色をコードを書かずに変えられます。">
   <link rel="stylesheet" href="start.css?v={stamp}">
   <script type="module" src="start.js?v={stamp}"></script>
 </head>''', 'guide head')

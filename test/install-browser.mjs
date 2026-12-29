@@ -64,7 +64,22 @@ const browser=await chromium.launch({channel:'chrome'});
 try{
   const p=await open(browser,1280,'ja-JP','computer');
   await p.goto(site);await p.waitForSelector('#choose [data-board=core2]');
+  const example = p.locator('#exampleScreen');
+  const loaded = async file => {
+    await p.waitForFunction(f => {
+      const img = document.querySelector('#exampleScreen');
+      return img.src.includes(f) && img.complete && img.naturalWidth > 0;
+    }, file);
+  };
+  await loaded('demo.ja.gif');
   await capture(p,'pc-first');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await loaded('demo.ja.png');
+  await p.click('[data-lang=en]');
+  await loaded('demo.en.png');
+  assert.match(await example.getAttribute('alt'), /temperature/);
+  await p.click('#toggleExample'); await loaded('demo.en.gif');
+  await p.click('[data-lang=ja]'); await loaded('demo.ja.gif');
   assert.deepEqual(await p.evaluate(()=>window.picks),[]);
   await p.click('[data-board=core2]');
   await p.waitForSelector('#token');
@@ -137,6 +152,7 @@ try{
   console.log('Desktop: both firmware manifests, no automatic access, USB cancel, rejection, resend and pairing OK');
   const fail=await open(browser,1060,'ja-JP','missing');
   await fail.goto(site+'?board=cores3'); await fail.waitForSelector('#install-status.error');
+  assert.equal(await fail.getAttribute('#exampleScreen','src'),null,'A direct installation link skips the demo download');
   await fail.fill('#token',token);await fail.check('#consent');
   assert.ok(await fail.isDisabled('#install-activate'));
   await fail.click('#write [data-go=choose]');await fail.click('[data-board=core2]');
@@ -151,6 +167,9 @@ for (const engine of [chromium,webkit]) {
       const p=await open(b,width,lang,'phone');
       await p.goto(site+'?board=bogus&lang='+lang);
       await p.waitForSelector('#choose [data-board=core2]');
+      assert.match(await p.innerText('#choose h1'),lang==='ja'?/Muse.*自分好み/:/Customize.*Muse/);
+      await p.locator('#exampleScreen').evaluate(img=>img.decode());
+      assert.ok(await p.locator('#exampleScreen').evaluate(img=>img.src.includes('demo.'+document.documentElement.lang+'.gif')));
       const name=engine.name()+'-'+width;
       await capture(p,name+'-first');
       await p.click('[data-board=cores3]');await capture(p,name+'-share');

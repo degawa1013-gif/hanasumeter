@@ -34,7 +34,15 @@ main a:hover, .link:hover, .more summary:hover { color:#b5eeff }
 .steps b { border-radius:50%; border:1px solid #425a73; display:grid; place-items:center; width:27px; height:27px; font:650 14px/1 system-ui }
 .steps [aria-current], .steps button:hover { color:#8ce9de }
 .steps [aria-current] b { border-color:var(--ok); color:#082534; background:var(--ok) }
-#choose { display:grid; grid-template-columns:1.07fr .93fr; gap:32px 7%; align-items:start }
+#choose { display:grid; grid-template-columns:.94fr 1.06fr; gap:22px 5%; align-items:start }
+.intro .lead { margin-bottom:0 }
+.picker > p:first-child { margin:0 0 12px }
+.picker .more { margin-bottom:0 }
+.conversation { grid-area:1 / 2 / 3 / 3; width:100%; min-width:0; margin:0; align-self:center }
+.conversation img { display:block; width:100%; height:auto; border-radius:14px }
+.conversation figcaption { display:flex; gap:8px; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted) }
+#toggleExample { color:var(--accent); min-height:38px; font-weight:600 }
+#toggleExample:hover { text-decoration:underline }
 .kick { gap:12px; font-size:14px; font-weight:700; letter-spacing:.09em; color:#85dfed; margin:0 0 9px }
 .kick span { letter-spacing:.02em; color:#aec6e3; font-weight:600 }
 h1 { font-size:clamp(28px,3.35vw,37px); font-weight:780; line-height:1.32; letter-spacing:-.045em; margin:0; text-wrap:balance }
@@ -55,8 +63,8 @@ h2 { margin:0; line-height:1.45; font-size:18px }
 .more, .options, .instructions { color:#bed0e6; font-size:14px; margin:12px 0 }
 summary { color:var(--accent); cursor:pointer; padding:8px 0; font-weight:600 }
 details p { margin:4px 0 11px }
-.gear { padding:0 4px 4px }
-.hardware { width:100%; max-height:215px; display:block; margin:-10px auto 10px }
+.gear { padding:8px 0 0; grid-column:1/-1; display:grid; grid-template-columns:.94fr 1.06fr; column-gap:5%; align-items:center }
+.hardware { grid-row:1/4; width:100%; max-height:194px; display:block; margin:0 auto }
 .gear h2 { font-size:17px }
 .gear ul { padding:0; margin:9px 0 6px; list-style:none; font-size:14px; color:#ccdaed }
 .gear li { position:relative; padding-left:18px; margin:4px 0 }
@@ -151,7 +159,10 @@ footer [data-i18n^="footer.boot"], footer strong { display:none }
   .steps button, .steps button:last-child { display:flex; flex-direction:column; gap:5px; font-size:12px; flex:1; position:relative }
   .steps button:after { position:absolute; left:calc(50% + 17px); top:13px; width:calc(100% - 34px) }
   #choose { display:flex; flex-direction:column; gap:21px }
-  .intro, .gear, .resume { width:100% }
+  .intro, .picker, .gear, .resume { width:100% }
+  .conversation figcaption { font-size:12px }
+  .conversation { margin-bottom:-12px }
+  .picker > p:first-child { font-size:14px }
   .kick { font-size:12px; margin-bottom:6px }
   :lang(ja) .intro h1 { font-size:clamp(21px,6.4vw,29px) }
   .narrow h1 { font-size:clamp(22px,6vw,27px) }
@@ -163,7 +174,7 @@ footer [data-i18n^="footer.boot"], footer strong { display:none }
   .more { margin-bottom:0 }
   .resume { order:1; font-size:14px; gap:4px 17px; padding-top:14px }
   .resume strong { width:100% }
-  .gear { order:2; padding:0; border-top:1px solid var(--line) }
+  .gear { display:block; order:2; padding:0; border-top:1px solid var(--line) }
   .gear ul { font-size:14px }
   .hardware { height:155px; margin:14px 0 12px }
   .card, .box { padding:16px; margin:14px 0 }
