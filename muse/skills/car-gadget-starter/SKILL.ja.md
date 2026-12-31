@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.ja.md �
 
 ## 更新
 
-`hana.status` の `firmware` が、いまの版。https://api.github.com/repos/degawa1013-gif/hanasumeter/releases/latest の正式版と比べる。404 の場合は https://api.github.com/repos/degawa1013-gif/hanasumeter/releases を確認する。試用版しかない場合は正式版がまだ無いと伝え、本人が希望した場合だけ試用版を案内する。新しいものがあれば、何が変わるかを（公開ページの文から）2 文で伝え、入れるかを聞く。入れるのは本人で、最初と同じ書き込みページから。「Erase device」のチェックは、入れないでもらう。その前に `hana.sync` を呼び、送っていない記録をなくしておく。終わったら `hana.status` をもう一度見て、画面とプログラムが残っているか（`hana.screen` と `hana.program` を、何も付けずに呼ぶ）を確かめる。元のファイルは `workspace/hana-log/screens/` と `programs/` にあるので、消えたものは送り直す。
+`hana.status` の `firmware` が、いまの版。https://api.github.com/repos/degawa1013-gif/hanasumeter/releases/latest の正式版と比べる。404 の場合は https://api.github.com/repos/degawa1013-gif/hanasumeter/releases を確認する。試用版しかない場合は正式版がまだ無いと伝え、本人が希望した場合だけ試用版を案内する。新しいものがあれば、何が変わるかを（公開ページの文から）2 文で伝え、入れるかを聞く。入れるのは本人で、最初と同じ書き込みページから。通常の書き込みで更新し、保守メニューでの全消去はしない。その前に `hana.sync` を呼び、送っていない記録をなくしておく。終わったら `hana.status` をもう一度見て、画面とプログラムが残っているか（`hana.screen` と `hana.program` を、何も付けずに呼ぶ）を確かめる。元のファイルは `workspace/hana-log/screens/` と `programs/` にあるので、消えたものは送り直す。
 
 このスキルの更新: 置き場の `main` から、同じ版で全部のファイルを取り、1 つずつ手元と比べる（`sha256sum`）。新しいものがあれば、何が変わるかを 1 文で伝え、聞いてから置き換える。本人かあなたが変えたファイルは、先に違いを見せる。
 

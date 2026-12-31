@@ -15,6 +15,8 @@
   const texts = all('[data-en]').map(el => [el,el.textContent,el.dataset.en]);
   let lang = ['ja','en'].includes(query.get('lang')) ? query.get('lang') : (navigator.language.startsWith('ja') ? 'ja' : 'en');
   const tr = (ja,en) => lang === 'ja' ? ja : en;
+  const windows = /Win/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
+  let portIssue = '';
   let board = '', stage = '', finishing = false, sdk = false;
   const exampleVersion = new URL(import.meta.url).search;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,22 +47,60 @@
     $('why').textContent = !have && !canSkip ?
       tr('上の欄に有効なSDKトークンを入力してください。','Enter a valid SDK token above.') :
       !$('consent').checked ? tr('機種と上書きの確認にチェックを入れてください。','Confirm the model and overwrite above.') :
-      tr('本体のUSBポートを選び、Install Hanasumeter → Next → Install。Erase device はオフのままにします。',
-         'Pick the USB port, then Install Hanasumeter → Next → Install. Leave Erase device unchecked.');
+      $('maintenance').checked && canSkip ?
+      tr('保守用の英語メニューが開きます。全消去は、本体のデータをすべて消す場合だけ選んでください。',
+         'The English maintenance menu will open. Only select Erase device to remove all device data.') :
+      windows ? tr('本体をつないだときに増えた行（例：COM3）を選び、「接続」を押します。番号はPCによって変わります。',
+                   'Select the new COM port, such as COM3, then select Connect. Your number may differ.') :
+      tr('本体をつないだときに増えたUSBポートを選び、「接続」を押します。迷ったらキャンセルすると手順が開きます。',
+         'Select the USB port that appeared when you plugged in your device, then select Connect. Cancel to see help.');
   }
+  function usbHelp() {
+    const core2 = board === 'core2';
+    $('winDriver').hidden = !(windows && core2);
+    $('otherDriver').hidden = !core2 || windows;
+    $('portCompare').textContent = windows ?
+      tr('書き込み前にUSBを一度抜き、つなぎ直してポート一覧を開きます。新しく出た「COM3」などの行が本体です。番号はPCによって変わります。',
+         'Before writing, reconnect the cable and reopen the list. Look for the new port, such as COM3. Your number may differ.') :
+      tr('書き込み前に本体を抜いた状態と、つないだ状態で一覧を比べます。つないだときに増えた行を選んでください。',
+         'Before writing, compare the list with the device unplugged and plugged in. Select the new entry.');
+    $('portReset').textContent = core2 ?
+      tr('Core2底面のリセットボタン（RST）を一度押し、「USBポートを選ぶ」を押します。',
+         'Press RST on the bottom of the Core2 once, then choose “Choose USB port”.') :
+      tr('CoreS3は底面のリセットボタンを緑のランプが点くまで押して離し、もう一度接続します。',
+         'On CoreS3, hold the bottom reset button until the green light comes on, release it and reconnect.');
+    const messages = {
+      cancel:tr('接続をキャンセルしました。まだ書き込んでいません。','USB selection canceled. Nothing was written.'),
+      busy:tr('ポートを開けませんでした。本体を使っているアプリやタブを閉じて、もう一度お試しください。',
+              'Could not open the port. Close other tabs or apps using your device, then try again.'),
+      blocked:tr('ブラウザがUSB接続をブロックしています。ChromeまたはEdgeでシリアルポートへのアクセスを許可してください。',
+                 'Serial access is blocked. Allow serial ports for this site in Chrome or Edge.')
+    };
+    $('usbResult').textContent = messages[portIssue] || '';
+    $('usbResult').hidden = !portIssue;
+  }
+  document.addEventListener('hana-usb',e=>{
+    portIssue=e.detail;
+    usbHelp();
+    $('usbHelp').open=!!portIssue;
+    if(portIssue) $('usbResult').focus();
+  });
   function describe() {
     if (!board) return;
     const label = names[board], minutes = board === 'core2' ? 8 : 2;
     $('modelName').textContent = 'M5Stack '+label;
     $('pcURL').value = pcLink();
-    $('plug').textContent = tr('通信用USBケーブルで本体をつないでください。書き込みの目安は約'+minutes+'分です。',
-      'Connect your device with a USB data cable. Allow about '+minutes+' minutes for installation.');
+    $('plug').textContent = tr('通信用USBケーブルで'+label+'とPCをつなぎます。書き込みは約'+minutes+'分です。',
+      'Connect your '+label+' with a USB data cable. Allow about '+minutes+' minutes to install.');
+    if (windows && !canWrite) $('handoffText').textContent = tr(
+      'このリンクをコピーし、WindowsのMicrosoft EdgeまたはChromeのアドレス欄に貼り付けてください。',
+      'Copy this link and paste it into the address bar of Microsoft Edge or Chrome on Windows.');
+    usbHelp();
     $('tested').textContent = board==='core2' ?
       tr('Core2 v1.1で実機確認したのは開発版です。ほかの型はエミュレーターのみで確認しています。',
          'A development build ran on Core2 v1.1. Other variants were tested in an emulator only.') :
       tr('CoreS3シリーズはエミュレーターのみで確認しています。','The CoreS3 family has been tested in an emulator only.');
-    const group = board==='core2' ? 'Core2 / Tough' : 'CoreS3 / SE / Lite / StackChan';
-    $('accept').textContent = tr(group+' 用で本体を上書きします。','I checked that my device uses the '+group+' build and agree to overwrite it.');
+    $('accept').textContent = tr(label+' 用のアプリで本体を上書きします。','I agree to overwrite my device with the '+label+' app.');
     hint();
   }
   function translate() {
@@ -94,7 +134,10 @@
     $('sdk').hidden=false;
   }
   function resetApproval() {
-    for(const id of ['consent','skip-token','all-ports']) $(id).checked=false;
+    for(const id of ['consent','skip-token','all-ports','maintenance']) $(id).checked=false;
+    portIssue='';
+    $('usbHelp').open=false;
+    $('pasteHelp').hidden=true;
     $('consent').dispatchEvent(new Event('change'));
     $('pcHint').textContent=tr('このブラウザではUSB書き込みができません。トークンはPCで入力します。','This browser cannot write to the device. You won’t need a token here.');
   }
@@ -172,6 +215,7 @@
   observe.observe($('token-saved'),{attributes:true,attributeFilter:['hidden']});
   $('consent').addEventListener('change',hint);
   $('skip-token').addEventListener('change',hint);
+  $('maintenance').addEventListener('change',hint);
   document.addEventListener('hana-language',()=>{ translate(); address(true); });
   window.addEventListener('pageshow',e=>{ if(e.persisted && !busy()) { resetApproval(); route(true); } });
   $('copyPC').onclick=async()=>{

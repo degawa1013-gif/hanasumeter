@@ -203,3 +203,31 @@ footer [data-i18n^="footer.boot"], footer strong { display:none }
   .models small { font-size:12px }
   .models i { font-size:22px }
 }
+
+/* Only the current action gets a filled button. */
+#token-entry #getToken { display:inline-flex; justify-content:center; align-items:center; padding:9px 20px;
+  border-radius:12px; margin:2px 0 6px; text-decoration:none; font-size:15px; color:#06212a; background:#8df0dc }
+#token-entry #getToken:hover { background:#bafff1 }
+#token-entry p.tokenLabel { color:#bed0e6; margin:10px 0 8px; font-size:13px }
+#token-hint { display:none }
+.pasteRow { display:flex; gap:9px; align-items:stretch }
+.pasteRow input { flex:1; min-width:0 }
+#pasteToken { padding:0 16px; border:1px solid #487590; color:var(--accent); border-radius:10px;
+  font-size:14px; font-weight:650; background:#132e46; white-space:nowrap }
+#pasteToken:hover { background:#1b405b }
+#pasteHelp, #usbResult { color:#ffdfaf }
+#usbResult { margin:10px 0; padding:10px 14px; border-left:3px solid #ffce8a; background:#342b21; font-size:14px }
+#usbHelp { margin:14px 0 4px; color:#c2d6ea; font-size:14px }
+#usbHelp ol { padding:0 0 0 1.6em; margin:8px 0 }
+#usbHelp li { margin:5px 0 }
+#winDriver { border-top:1px solid #33506b; margin:13px 0 6px; padding-top:12px }
+#winDriver a { display:inline-block; margin:0 14px 8px 0 }
+#winDriver strong { color:var(--text) }
+#usbHelp .allDevices { margin-top:10px; font-size:13px }
+#usbHelp .allDevices summary { padding-bottom:8px }
+#maintenanceRow { margin-top:10px }
+#step-install .consent { margin-top:8px }
+#step-token.done .step-head { align-items:center }
+#step-token.done .badge { background:var(--ok); color:#072321 }
+#step-token.done .options:not([open]) summary { padding-top:0 }
+#step-token.done:not(:has(.options[open])) { padding-top:15px; padding-bottom:15px }

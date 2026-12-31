@@ -1,0 +1,16 @@
+<details id="usbHelp" class="ports">
+  <summary data-en="Can’t find your device or connect?">接続先がわからない・つながらないとき</summary>
+  <ol>
+    <li data-en="Close other tabs and apps using the device. Use a USB data cable and try another USB port.">本体を使っている別のタブやアプリを閉じます。充電専用ではないUSBケーブルで、別のUSB端子も試してください。</li>
+    <li id="portCompare"></li>
+    <li id="portReset"></li>
+  </ol>
+  <div id="winDriver" hidden>
+    <strong data-en="If Windows still shows no port">Windowsでポートが出ないとき</strong>
+    <p data-en="Open Device Manager → Ports (COM &amp; LPT). Core2 v1.1 uses CH9102. For other Core2 models, match the chip shown on your PC.">スタートを右クリックして「デバイス マネージャー」→「ポート（COM と LPT）」を確認します。Core2 v1.1 は CH9102 です。ほかのCore2は表示されたチップ名に合わせます。</p>
+    <a href="https://docs.m5stack.com/en/core/Core2_v1.1#usb-driver" data-en="CH9102 driver for Windows ↗">CH9102 用の公式ドライバー ↗</a>
+    <a href="https://docs.m5stack.com/en/core/Core2#usb-driver" data-en="CP210x driver for Windows ↗">CP210x 用の公式ドライバー ↗</a>
+    <p data-en="Download the Windows version from M5Stack. Extract the ZIP, run the installer, reconnect the device, then try again.">M5Stack公式ページで「Windows」と付くものを選びます。ZIPを展開してインストールし、USBをつなぎ直してください。</p>
+  </div>
+  <a id="otherDriver" href="https://docs.m5stack.com/en/download#usb%20driver" data-en="Official M5Stack USB drivers ↗">M5StackのUSBドライバー ↗</a>
+  <details class="allDevices"><summary data-en="Advanced USB options">USBの詳細設定</summary>

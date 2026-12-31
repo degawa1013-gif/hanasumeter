@@ -53,7 +53,7 @@
       <li data-en="M5Stack, mount and a USB data cable">M5Stack本体、固定具、通信用USBケーブル</li>
       <li data-en="ELM327-compatible Bluetooth LE OBD-II adapter">Bluetooth LE対応のELM327互換OBD-IIアダプタ</li>
       <li data-en="A phone running Muse (tested on iPhone)">Museを入れたスマホ（iPhoneで確認）</li>
-      <li data-en="Computer with Chrome or Edge for installation">書き込み用のPC（ChromeまたはEdge）</li>
+      <li data-en="A computer with Chrome or Edge (Windows, macOS or Linux)">ChromeまたはEdgeが使えるPC（Windows・Mac・Linux）</li>
     </ul>
     <a data-doc="parts" data-en="Check compatibility before buying ↗">購入前に対応機材を確認する ↗</a>
   </aside>
@@ -62,7 +62,7 @@
   <p class="kick"><span id="modelName"></span><button class="link" data-go="choose" data-en="Change model">機種を変更</button></p>
   <h1 tabindex="-1" id="installTitle" data-en="Install from your computer">PCから本体に書き込む</h1>
   <div id="handoff" hidden>
-    <p class="lead" data-en="Open this link in Chrome or Edge on a computer. Your model is already selected.">このリンクをPCのChromeかEdgeで開くと、選んだ機種の書き込みから始められます。</p>
+    <p class="lead" id="handoffText" data-en="Open this link in Chrome or Edge on a computer. Your model is already selected.">このリンクをPCのChromeかEdgeで開くと、選んだ機種の書き込みから始められます。</p>
     <div class="box">
       <label for="pcURL" data-en="Installer link for your computer">PCで開くリンク</label>
       <input type="text" id="pcURL" readonly>
@@ -74,22 +74,19 @@
   </div>
   <div id="desktop" hidden>
     <p class="lead" id="plug"></p>
-    <p class="trial" id="tested"></p>
     <div class="more">
       <strong data-en="Installation will overwrite your device. Back up anything you want to keep.">本体の中身を上書きします。残したいものは先に保存してください。</strong>
       <details><summary data-en="Backup and recovery instructions">バックアップと復元の手順</summary>
         <p data-en="Replace PORT with the device port. Keep the backup private. It may contain your keys and driving data.">PORTは本体のポート名に置き換えます。保存したファイルには鍵や走行記録が含まれる場合があります。人に渡さないでください。</p>
         <!--BACKUP-->
+        <p data-en="The normal installer never requests a full erase. Before giving away a device, clear your token on this page. Under Token options and updates, select the no-token option, then the maintenance menu to access Erase device.">通常の書き込みでは全消去の画面は出ません。人に譲るときは入力済みのトークンをクリアし、「保存設定・更新時のオプション」でトークンを送らない設定と保守用メニューを選ぶと「Erase device」が使えます。</p>
       </details>
     </div>
     <div id="sdkLoading" role="status" data-en="Preparing the USB installer…">書き込みの準備中…</div>
     <div id="sdk" hidden>
       <!--SDK-->
     </div>
-    <details class="more"><summary data-en="Can’t find the USB port?">USBポートが表示されないとき</summary>
-      <p data-en="Close other programs using the port. Try a different USB data cable or port. For CoreS3, hold reset for about 3 seconds until the green light comes on.">ポートを使っている別のアプリを閉じ、通信用ケーブルやUSB端子を替えてください。CoreS3はリセットボタンを緑のランプが点くまで約3秒長押しします。</p>
-      <a href="https://docs.m5stack.com/en/download" data-en="M5Stack USB drivers ↗">M5StackのUSBドライバー ↗</a>
-    </details>
+    <p class="trial" id="tested"></p>
     <button class="link next" data-go="pair" data-en="Already installed and have a token on the device? Pair →">本体に書き込み・トークン設定済みの方は登録へ →</button>
   </div>
 </section>

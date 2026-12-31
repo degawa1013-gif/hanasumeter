@@ -24,7 +24,7 @@ def add_guide(out, stamp, change, say):
     check_builds(out)
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}|local", stamp):
         raise ValueError("Invalid installer asset version")
-    for name in ("start.js", "start.css", "pair.png", "core2-usb.js"):
+    for name in ("start.js", "start.css", "pair.png", "core2-usb.js", "usb-guide.js"):
         (out / name).write_bytes((HERE / name).read_bytes())
     for language in ("ja", "en"):
         for suffix in ("gif", "png"):
@@ -48,18 +48,19 @@ def add_guide(out, stamp, change, say):
         nonlocal script
         script = change(script, old, new, 'page.js')
     patch('"SerialPort" in window ? installPacedSerial', '"SerialPort" in window && navigator.serial?.requestPort ? installPacedSerial')
-    patch('const log = createSessionLog();', f'''import {{ core2State, skipErrorReopen }} from "./core2-usb.js?v={stamp}";
+    patch('const log = createSessionLog();', f'''import {{ installState, skipErrorReopen }} from "./core2-usb.js?v={stamp}";
+import {{ installUsbGuide, maintenance }} from "./usb-guide.js?v={stamp}";
 const log = createSessionLog();''')
+    patch('erase: board?.erase ?? true', 'erase: maintenance() && !token() && board?.erase !== false')
     patch('      onState: (state) => {', '''      onState: (state) => {
-        if (installRun?.board.board === "core2") {
-          core2State(installRun, state, window.esploader, language(), text => log.add("install", text));
-        }''')
+        if (installRun) installState(installRun, state, window.esploader, language(), text => log.add("install", text));''')
+    patch('        if (!s) return !closingDialogs.has(dialog);', '''        if (!s || !$("consent").checked || s.board !== board || s.port !== dialog.port) return false;''')
     patch('        const hold = awaitingOpen.get(port);', '''        const hold = awaitingOpen.get(port);
         if (skipErrorReopen(port, hold)) return;''')
     patch('        const pending = lastClose.get(port)?.pending;', '''        const pending = lastClose.get(port)?.pending;
         // Both the loader and the closed dialog call close(). Leave the first
         // close to the loader while it holds the reader, and do not close twice.
-        if (installRun?.initFailed && installRun.port === port &&
+        if (installRun?.failed && installRun.port === port &&
             (pending || (!port.readable && !port.writable) || port.readable?.locked || port.writable?.locked)) {
           return Promise.resolve();
         }''')
@@ -70,6 +71,7 @@ const redraw = () => {''')
     document.dispatchEvent(new Event("hana-language"));''')
     patch('  $("token-warning").hidden = Boolean(saved);', '''  $("token-warning").hidden = Boolean(saved);
   $("consent").checked = false;
+  $("maintenance").checked = false;
   $("skip-token").closest("label").hidden = Boolean(saved);
   if (saved) $("skip-token").checked = false;
   renderControls();''')
@@ -82,14 +84,35 @@ const redraw = () => {''')
   if (!$("consent").checked || noToken) $("install-activate").disabled = true;
   if ($("token-saved").hidden) $("send-token").disabled = true;
   tokenInput.disabled = $("change-token").hidden = $("clear-token").hidden = select.disabled;
-  for (const id of ["consent","skip-token"]) $(id).disabled = select.disabled;''')
+  for (const id of ["consent","skip-token","maintenance","pasteToken","all-ports"]) $(id).disabled = select.disabled;
+  $("maintenanceRow").hidden = !$("skip-token").checked || Boolean(token());''')
     patch('    storedIt();\n  } catch (e) {', '''    storedIt();
     document.dispatchEvent(new Event("hana-delivered"));
   } catch (e) {''')
     script += '''
-$("consent").checked = $("skip-token").checked = false;
+$("consent").checked = $("skip-token").checked = $("maintenance").checked = false;
+if (pacing) installUsbGuide(language, text => log.add("install", text));
+$("pasteToken").addEventListener("click", async () => {
+  const current = tokenInput.value;
+  let value;
+  try { value = (await navigator.clipboard.readText()).trim(); } catch {}
+  if (tokenInput.disabled || $("token-entry").hidden || $("write").hidden || current !== tokenInput.value) return;
+  if (value && isSdkToken(value)) {
+    tokenInput.value = value;
+    tokenInput.dispatchEvent(new Event("input", {bubbles:true}));
+    return;
+  }
+  tokenInput.focus();
+  $("pasteHelp").hidden = false;
+});
+tokenInput.addEventListener("input", () => $("pasteHelp").hidden = true);
 $("consent").addEventListener("change", renderSettings);
+$("maintenance").addEventListener("change", () => {
+  $("consent").checked = false;
+  renderSettings();
+});
 $("skip-token").addEventListener("change", () => {
+  $("maintenance").checked = false;
   $("consent").checked = false;
   renderSettings();
 });
@@ -123,8 +146,18 @@ document.dispatchEvent(new Event("hana-ready"));
     native = change(native, marker, '', 'SDK board note')
     native = change(native, '<label class="field" for="board"', '<label hidden class="field" for="board"', 'board label')
     native = change(native, '<select id="board">', '<select hidden id="board" autocomplete="off">', 'board choice')
-    native = change(native, '<label class="checkbox" id="all-ports-row">', '<details class="ports"><summary data-en="My USB port is missing">本体のUSBポートが一覧にない場合</summary><label class="checkbox" id="all-ports-row">', 'port filter')
-    native = change(native, '<p id="token-warning"', '</details><p id="token-warning"', 'port filter')
+    # Move the all-ports override into troubleshooting, away from the normal path.
+    ports = native[native.index('<label class="checkbox" id="all-ports-row">'):native.index('<p id="token-warning"')]
+    native = change(native, ports, '', 'port filter')
+    help_html = (HERE / 'usb-help.html').read_text() + ports + '</details></details>'
+    native = change(native, '<div class="log-row">', help_html + '<div class="log-row">', 'port help')
+    native = change(native, 'data-i18n="install.button" disabled>Connect &amp; install', 'data-en="Choose USB port" disabled>USBポートを選ぶ', 'connect')
+    token_intro = native[native.index('<p><span data-i18n="token.intro.before">'):native.index('<label class="field" for="token"')]
+    native = change(native, token_intro, (HERE / 'token.html').read_text(), 'token intro')
+    native = change(native, '<input id="token"', '<div class="pasteRow"><input id="token"', 'token field')
+    native = change(native, '<p id="token-check"', '''<button type="button" id="pasteToken" data-en="Paste">貼り付け</button></div>
+        <p id="pasteHelp" class="note" role="status" hidden data-en="Copy the whole SDK token starting with mgst_ and paste it into the field with Ctrl+V (⌘V on Mac).">mgst_ で始まるSDKトークンをすべてコピーし、入力欄で Ctrl+V（Macは⌘V）を押してください。</p>
+        <p id="token-check"''', 'paste token')
     native = change(native, '<div class="log-row">', '<details class="logs"><summary data-en="Troubleshooting log">エラー時のログを保存</summary><div class="log-row">', 'log')
     end_log = '      </div>\n    </section>\n\n    <details class="card" id="already">'
     native = change(native, end_log, '      </details>\n' + end_log, 'log layout')
@@ -133,11 +166,13 @@ document.dispatchEvent(new Event("hana-ready"));
         <div class="remember">''', 'SDK options')
     native = change(native, '    </section>\n\n    <section class="card step" id="step-install">', '''      <label class="checkbox"><input type="checkbox" id="skip-token" autocomplete="off">
           <span data-en="Update or maintenance only · Install without entering a new token. A token is required for pairing.">更新・保守用にトークンを送らずに書き込む（新規登録にはトークンが必要）</span>
+        </label>
+        <label id="maintenanceRow" hidden class="checkbox"><input type="checkbox" id="maintenance" autocomplete="off">
+          <span data-en="Maintenance only · Open the original English menu for full erase or serial logs.">保守用に全消去・シリアルログのメニューを開く（英語）</span>
         </label></details>
     </section>
 
     <section class="card step" id="step-install">''', 'SDK token options')
-    native = change(native, '>gadgets.muse.ai</a>', ' data-en="Create a token at Muse ↗">Museのトークン発行ページ ↗</a>', 'SDK token link')
     guide = (HERE / 'guide.html').read_text()
     for token, content in [('LANG', language), ('SDK', native), ('BACKUP', marker), ('HARDWARE', (HERE / 'hardware.html').read_text())]:
         guide = change(guide, f'<!--{token}-->', content, 'guide.html')

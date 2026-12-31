@@ -50,13 +50,13 @@ They sign in at [gadgets.muse.ai/settings/sdk-tokens](https://gadgets.muse.ai/se
 
 ## 4. Put the program on the gadget
 
-Everything that is on the gadget now is replaced. If they want to go back one day, they save it first; the installer page shows how.
+This replaces the app on the device. To keep a copy, follow **Backup and recovery instructions** on the installer page before proceeding.
 
 1. Connect the gadget to a computer with a USB data cable and turn it on. Open **https://degawa1013-gif.github.io/hanasumeter/?lang=en** in desktop Chrome or Edge.
 2. Pick **Core2** or **CoreS3** to match the label on the back. If they started on their phone, copy or share the link and open it on the computer. Check the selected model and use **Change model** if needed.
-3. Have them paste their own SDK token in the installer. It goes to the gadget over USB. Never ask them to paste it into chat.
-4. After backing up and checking the model, have them confirm the overwrite, press **Connect & install** and pick the gadget’s port. If missing, try another data cable, another port or the [M5Stack USB driver](https://docs.m5stack.com/en/download).
-5. Press **Install Hanasumeter**, leave **Erase device** unchecked even the first time, then **Next** → **Install**. Allow about 8 minutes for Core2 or 2 minutes for CoreS3. Keep the tab in front and the cable connected.
+3. Select **Create a token in Muse**. Use the same account as on the phone. Copy the SDK token and click **Paste** in the installer. If the browser blocks Paste, use Ctrl+V (⌘V on Mac). Never ask the user to share the token in chat.
+4. Confirm the overwrite and click **Choose USB port**. Select the port that appeared when the device was connected (for example, COM3 on Windows), then click **Connect**. Cancel to see troubleshooting steps for the selected model.
+5. Check that the model matches and click **Start installation**. The maintenance menu is optional and is not needed for setup or updates. Allow about 8 minutes for Core2 or 2 minutes for CoreS3. Keep this tab in front and the cable connected.
 6. Once verification and token delivery succeed, the pairing guide opens. The QR code takes them to the same instructions on their phone. If only token delivery failed, use **Already installed?** for that model to resend it without reinstalling.
 
 Building it from the sources is described in the [README](README.en.md). Offer that only to people who want it.
@@ -147,5 +147,5 @@ More: `hanadata.py health`, and `hana.hardware {"action": "test"}` checks the ga
   1. Remove the device in the Muse app.
   2. On the gadget, touch the screen until the page with the lines "Adapter ..." and "Version ..." appears, and hold the middle of the strip below the screen for 5 seconds (models without a strip: the very bottom of the screen). That erases at once: pairing, screens, programs, alerts, settings, recordings not yet sent.
   3. If they want the records gone, too, delete `workspace/hana-log`. Delete the skills whose names begin with `car-gadget-`, and end every scheduled report that uses the gadget.
-  4. The SDK token is still on the gadget. Either install once more from the installer page, tick "Erase device", and enter no token; or `esptool ... erase-flash` ([README](README.en.md), "Install"). Or they revoke the token at [gadgets.muse.ai](https://gadgets.muse.ai/settings/sdk-tokens): then it is worthless, wherever it is.
+  4. The SDK token is still on the gadget. Either clear the token in the installer, expand **Token options and updates**, select both the no-token and maintenance options, connect over USB and select **Install Hanasumeter** → **Erase device** → **Next** → **Install** to erase and reinstall; or `esptool ... erase-flash` ([README](README.en.md), "Install"). Or they revoke the token at [gadgets.muse.ai](https://gadgets.muse.ai/settings/sdk-tokens): then it is worthless, wherever it is.
 - **Before giving the gadget to somebody else:** steps 1, 2 and 4, always.

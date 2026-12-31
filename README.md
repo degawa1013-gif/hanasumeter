@@ -19,7 +19,7 @@ M5Stack、Bluetooth LE 対応の OBD-II アダプター、スマホの Muse で�
 
 ## 要るもの
 
-**買う前に**、お使いのスマホで [Muse](https://muse.ai/) にログインでき、[自分の SDK トークン](https://gadgets.muse.ai/settings/sdk-tokens)を作れるか確認してください。書き込みには PC の Chrome か Edge、車内では USB 電源が必要です。iPhone で確認しました。Android は未確認です。車載ルーターや専用 SIM は不要です。
+**買う前に**、お使いのスマホで [Muse](https://muse.ai/) にログインでき、[自分の SDK トークン](https://gadgets.muse.ai/settings/sdk-tokens)を作れるか確認してください。書き込みには Windows・Mac・Linux の Chrome か Edge、車内では USB 電源が必要です。iPhone で確認しました。Android は未確認です。車載ルーターや専用 SIM は不要です。
 
 実車で使ったのは **Core2 v1.1** と、Bluetooth 名が `OBDII` の無名の `ELM327 v1.5` 互換品です。同じ製品の購入先は特定できていません。下の **Veepeak は購入候補で、このメーターとの接続は未確認**です。
 
@@ -45,7 +45,7 @@ M5Stack、Bluetooth LE 対応の OBD-II アダプター、スマホの Muse で�
 
 最初に一度、PC で本体を準備します。プログラムを書く必要はありません。すでに書き込み済みなら **2** から、登録済みなら **3** から始められます。
 
-1. **PC で書き込む。** 通信用 USB で本体を接続し、[導入ページ](https://degawa1013-gif.github.io/hanasumeter/?lang=ja)で裏面の機種を選びます。本体を上書きするので、残すものは[先に保存](docs/DEVELOPMENT.ja.md#入れ方)してください。自分の SDK トークンを入力欄だけに貼り、上書きを確認して USB ポートを選択。`Install Hanasumeter` → `Next` → `Install` と進み、`Erase device` はオフのままにします。トークンは会話には貼りません。
+1. **PC で書き込む。** 通信用 USB で本体を接続し、[導入ページ](https://degawa1013-gif.github.io/hanasumeter/?lang=ja)で裏面の機種を選びます。本体を上書きするので、残すものは[先に保存](docs/DEVELOPMENT.ja.md#入れ方)してください。「Museでトークンを作る」からコピーし、導入ページの「貼り付け」を押します。上書きに同意したら「USBポートを選ぶ」→ 本体を選んで「接続」→「書き込みを開始」。トークンは会話には貼りません。
 2. **スマホに登録する。** 書き込みとトークン送信が終わったら、PC の QR コードで[登録手順](https://degawa1013-gif.github.io/hanasumeter/#pair)を開きます。Bluetooth をオンにし、Muse の「設定 → デバイス → 開発者モード」でコミュニティのデバイスを許可。「デバイス」の「＋」から `MuseGadget-XXXXXX` を選び、本体で承認します。
 3. **停車中に挿す。** [安全上の注意](#安全)と車の取扱説明書を確認し、P に入れてパーキングブレーキをかけます。本体を固定して車の USB から給電し、運転席の足元にある16ピンの OBD-II 端子にアダプタを挿します。
 4. **電源を入れて表示を確認する。** ブレーキを踏んで車の電源を入れ、P のまま READY を確認します。初回は本体が一度再起動します。**電池残量（%）と電池温度（℃）** が両方出たら、さらに約3分そのままお待ちください。試しに走る必要はありません。

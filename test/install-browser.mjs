@@ -16,12 +16,19 @@ async function open(b,width,lang,mode) {
     if(!u.startsWith(site)||r.request().method()!=='GET'){errors.push('unexpected request'); return r.abort()}
     requests.push(u);
     const path=new URL(u).pathname.slice(new URL(site).pathname.length)||'index.html';
+    if(path.endsWith('.bin')){
+      if(mode==='windows')return r.fulfill({body:Buffer.from([1,2,3])});
+      errors.push('unexpected firmware download');return r.abort();
+    }
     if(mode==='missing'&&path.endsWith('cores3/manifest.json'))return r.fulfill({status:404,body:'{}'});
     if(process.env.INSTALL_LIVE)return r.continue();
     return r.fulfill({path:join(process.env.SITE_DIR,path)});
   });
   // Never use a real port, even for the installer button or on a live check.
   await p.addInitScript(({mode})=>{
+    if(mode==='windows'){
+      Object.defineProperty(navigator,'userAgentData',{value:{platform:'Windows',mobile:false},configurable:true});
+    }
     window.picks=[]; window.transfers=0;
     window.signals=[]; window.commands=[]; window.opens=0; window.closes=0;
     const serial=new EventTarget();
@@ -29,12 +36,14 @@ async function open(b,width,lang,mode) {
     serial.requestPort=async (opts)=>{
       window.picks.push(opts.filters);
       if(!window.answer)throw new DOMException('Cancelled','NotFoundError');
+      if(window.answer==='blocked')throw new DOMException('Blocked','SecurityError');
       if(mode==='init' && window.usb)return window.usb;
       let input;
       return window.usb={
         getInfo(){return mode==='init'?{usbVendorId:0x1a86,usbProductId:0x55d4}:{usbVendorId:0x303a,usbProductId:0x1001}},
         setSignals:async flags=>{window.signals.push([flags.dataTerminalReady??null,flags.requestToSend??null])},
         async open(){
+          if(window.answer==='busy')throw new DOMException('Busy','NetworkError');
           if(this.readable)throw new Error('double open');
           window.opens++;
           this.readable=new ReadableStream({start(ctrl){input=ctrl}});
@@ -66,7 +75,12 @@ async function open(b,width,lang,mode) {
         }
       };
     };
-    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{
+    window.reads=0;
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>{
+      window.reads++;
+      if(window.denied)throw new Error('blocked');
+      return window.copied;
+    },writeText:async t=>{
       if(window.denied)throw new Error('blocked');
       window.copied=t;
     }}});
@@ -81,6 +95,99 @@ const capture=async(p,name)=>{
   if(process.env.SHOTS) await p.screenshot({path:join(process.env.SHOTS,name+'.png'),fullPage:true});
 };
 const token='mgst_'+'A'.repeat(43);
+// Replace the physical loader *before* the SDK wraps it. This keeps its
+// actual size checks, installation states, read-back and token handling.
+async function mockFirmware(p){
+  await p.evaluate(()=>{
+    const d=Object.getOwnPropertyDescriptor(window,'esploader');
+    window.writes=0;window.erases=0;
+    Object.defineProperty(window,'esploader',{...d,set(loader){
+      loader.main=async()=>{
+        await loader.transport.connect();
+        loader.chip={CHIP_NAME:window.chip||'ESP32-S3'};
+      };
+      loader.flashId=async()=>{};
+      loader.readFlashId=async()=>window.small?0x160000:0x180000;
+      loader.eraseFlash=async()=>{window.erases++};
+      loader.writeFlash=async opts=>{
+        if(opts.eraseAll || opts.fileArray.length!==6)throw new Error('unexpected setup');
+        window.writes++;
+        opts.reportProgress(0,1,2);
+        await new Promise(resolve=>setTimeout(resolve,450));
+      };
+      d.set.call(window,loader);
+    }});
+  });
+}
+async function checkWindows(b){
+  const p=await open(b,1120,'ja-JP','windows');
+  p.setDefaultTimeout(15000);
+  await p.goto(site+'?board=core2&lang=ja');
+  await p.waitForSelector('#pasteToken');
+  assert.equal(await p.evaluate(()=>window.reads),0);
+  await p.evaluate(()=>window.denied=true);await p.click('#pasteToken');
+  await p.waitForSelector('#pasteHelp');
+  await p.evaluate(()=>{window.denied=false;window.copied='other clipboard contents'});
+  await p.click('#pasteToken');assert.equal(await p.inputValue('#token'),'');
+  await p.evaluate(value=>window.copied=value,token);
+  await p.click('#pasteToken');await p.waitForSelector('#consent');
+  assert.ok(!await p.isVisible('#token-hint'));
+  await p.check('#consent');
+  assert.match(await p.innerText('#why'),/COM/);
+  for(const [answer,match] of [['',/キャンセル/],['busy',/開けません/],['blocked',/ブロック/]]){
+    await p.evaluate(value=>window.answer=value,answer);
+    await p.click('#install-activate');await p.waitForSelector('#usbResult');
+    assert.match(await p.innerText('#usbResult'),match);
+    assert.ok(await p.isVisible('#winDriver'));assert.ok(!await p.isVisible('#otherDriver'));
+    if(!answer)await capture(p,'win-no-port');
+    assert.ok(await p.isEnabled('#install-activate'));
+  }
+  await p.click('#write [data-go=choose]');await p.click('[data-board=cores3]');
+  assert.ok(!await p.isVisible('#usbResult'));assert.ok(!await p.isChecked('#consent'));
+  await p.click('[data-lang=en]');await p.check('#consent');
+  await p.locator('#usbHelp > summary').click();
+  assert.ok(!await p.isVisible('#winDriver'));assert.match(await p.innerText('#portReset'),/green/);
+  await p.evaluate(()=>window.answer='ok');
+  await mockFirmware(p);
+  const start=p.getByText('Start installation',{exact:true});
+  await p.click('#install-activate');await start.waitFor();
+  await p.getByText('Cancel',{exact:true}).click();
+  await p.waitForSelector('#install-activate:enabled');
+  assert.deepEqual(await p.evaluate(()=>[window.writes,window.erases,window.transfers]),[0,0,0]);
+  for(const [chip,small,text] of [['ESP32',false,'Device mismatch'],['ESP32-S3',true,'Installation did not finish']]){
+    await p.evaluate(([chip,small])=>{window.chip=chip;window.small=small},[chip,small]);
+    await p.click('#install-activate');await start.click();
+    await p.getByText(text,{exact:true}).waitFor();
+    await p.getByText('Return to setup',{exact:true}).click();
+    await p.waitForSelector('#install-activate:enabled');
+    assert.deepEqual(await p.evaluate(()=>[window.writes,window.erases,window.transfers]),[0,0,0]);
+  }
+  await p.evaluate(()=>window.small=false);
+  await p.click('#install-activate');await start.click();
+  await p.getByText('Installing on CoreS3',{exact:true}).waitFor();
+  await p.waitForSelector('#delivered');
+  assert.deepEqual(await p.evaluate(()=>[window.writes,window.erases,window.transfers]),[1,0,1]);
+  assert.equal(new URL(p.url()).hash,'#pair');
+  await p.close();
+  console.log('Windows hints, cancel, busy, blocked, clipboard refusal, chip/size guards, mock write, read-back and pairing OK');
+}
+async function checkMaintenance(b){
+  const p=await open(b,1000,'ja-JP','init');
+  await p.goto(site+'?board=core2&lang=ja');
+  await p.click('.options summary');
+  assert.ok(!await p.isVisible('#maintenance'));
+  await p.check('#skip-token');await p.check('#consent');
+  await p.check('#maintenance');
+  assert.ok(!await p.isChecked('#consent'));
+  await p.evaluate(()=>window.answer='ok');
+  await p.check('#consent');await p.click('#install-activate');
+  await p.getByText('Install Hanasumeter',{exact:true}).click();
+  await p.locator('ew-checkbox').waitFor();
+  assert.equal(await p.locator('ew-checkbox').evaluate(el=>el.checked),false);
+  assert.deepEqual(await p.evaluate(()=>[window.transfers,window.signals]),[0,[]]);
+  await p.close();
+  console.log('Full erase requires a separate no-token maintenance choice and defaults to off');
+}
 const browser=await chromium.launch({channel:'chrome'});
 try{
   const p=await open(browser,1280,'ja-JP','computer');
@@ -188,7 +295,15 @@ try{
   for(const attempt of [1,2]){
     await init.evaluate(()=>{window.signals=[]; window.commands=[]});
     await init.click('#install-activate');
-    for(const label of ['Install Hanasumeter','Next','Install'])await init.getByText(label,{exact:true}).click();
+    await init.getByText('Core2 に書き込みますか？',{exact:true}).waitFor();
+    assert.ok(!await init.getByText('Erase device',{exact:true}).isVisible());
+    assert.deepEqual(await init.evaluate(()=>window.signals),[]);
+    if(attempt===1){
+      await init.waitForFunction(()=>document.querySelector('ewt-install-dialog').shadowRoot.querySelector('ew-text-button')?.getBoundingClientRect().height>0);
+      await init.waitForTimeout(350);
+      await capture(init,'core2-confirm');
+    }
+    await init.getByText('書き込みを開始',{exact:true}).click();
     await init.getByText('Core2と通信できませんでした',{exact:true}).waitFor();
     await init.waitForFunction(()=>!window.usb.readable);
     const [signals,commands,opens,closes,transfers]=await init.evaluate(()=>[window.signals,window.commands,window.opens,window.closes,window.transfers]);
@@ -212,6 +327,8 @@ try{
   }
   await init.close();
   console.log('Core2: paired reset, fallback, masked error log, retry and ROM sync OK');
+  await checkWindows(browser);
+  await checkMaintenance(browser);
 } finally {await browser.close()}
 for (const engine of [chromium,webkit]) {
   const b=await engine.launch(engine===webkit?{executablePath:process.env.WK}:{channel:'chrome'});

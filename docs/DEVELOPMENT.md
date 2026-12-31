@@ -8,7 +8,7 @@ The browser installer needs no local build. Back up your device before installin
 
 **From your browser**, use Chrome or Edge on a computer. The [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en) sends the firmware and your own SDK token to the M5Stack over USB.
 
-**Upgrading from 0.5.0?** Back up first and leave “Erase device” unchecked. After the update, ask Muse to copy only missing files from `workspace/leaf-log` to `workspace/hana-log`, keeping the originals. [Changes](../CHANGELOG.md)
+**Upgrading from 0.5.0?** Back up first, then use the normal installer without enabling maintenance mode. After the update, ask Muse to copy only missing files from `workspace/leaf-log` to `workspace/hana-log`, keeping the originals. [Changes](../CHANGELOG.md)
 
 **esptool** saves, restores and erases the gadget from any computer:
 
@@ -86,7 +86,7 @@ This thing is connected to a car. Please read this part.
 - Recorded, with the second: what the car tells while it is awake; with a car file that is also when a door, a belt, a light or a switch changes. Whoever shares the car should know.
 - The gadget has no GPS of its own; plug one in, and every position is recorded, too. Without one the shape of the road can still be worked out from the recording, and someone who knows where a drive began could lay it on a map. Treat the recordings accordingly.
 - When you talk to the gadget, your voice goes to Muse. The microphone opens when you touch the screen for it, or when a program you had made calls for it (at most once a minute); the screen shows that it is listening. The self-test that Muse can start listens for about a second, too, and reports only how loud it was.
-- To delete: tell Muse to delete `workspace/hana-log`. If you go on using the gadget, it puts its manuals there again after its next start. On the gadget: hold the middle of the strip below the status page for 5 seconds. **That erases everything on it at once:** pairing, screens, programs, alerts, settings and every recording that hasn't been sent. Your SDK token stays: before you give the gadget away for good, erase that, too, with `esptool` ([Install](#install)), or install once more from the installer page, tick "Erase device", and enter no token.
+- To delete: tell Muse to delete `workspace/hana-log`. If you go on using the gadget, it puts its manuals there again after its next start. On the gadget: hold the middle of the strip below the status page for 5 seconds. **That erases everything on it at once:** pairing, screens, programs, alerts, settings and every recording that hasn't been sent. Your SDK token stays: before you give the gadget away for good, erase that, too, with `esptool` ([Install](#install)), or clear the token in the installer, expand **Token options and updates**, select both the no-token and maintenance options, connect over USB and select **Install Hanasumeter** → **Erase device** → **Next** → **Install** to erase and reinstall.
 - **If you give one to somebody else, tell them this first.** The SDK terms ask for it, too. They also say that at most 50 gadgets with your token may go to others, and that none may be sold.
 
 ## How it works

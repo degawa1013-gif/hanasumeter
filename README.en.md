@@ -19,7 +19,7 @@ Show just the charge on your commute. For a road trip, add battery temperature a
 
 ## What you need
 
-**Before buying anything**, make sure you can sign in to [Muse](https://muse.ai/) on your phone and [create your own SDK token](https://gadgets.muse.ai/settings/sdk-tokens). You’ll need desktop Chrome or Edge for installation and USB power in the car. We tested one iPhone. Android is untested. No in-car router or dedicated SIM is needed.
+**Before buying anything**, make sure you can sign in to [Muse](https://muse.ai/) on your phone and [create your own SDK token](https://gadgets.muse.ai/settings/sdk-tokens). You’ll need Chrome or Edge on Windows, macOS or Linux for installation and USB power in the car. We tested one iPhone. Android is untested. No in-car router or dedicated SIM is needed.
 
 **The road test used a Core2 v1.1 and an unbranded adapter** that identified itself as `ELM327 v1.5` and advertised as `OBDII`. Its exact model and supplier are unknown. **The Veepeak below is an untested candidate** for this project.
 
@@ -45,7 +45,7 @@ Prices checked on December 29, 2026. This list assumes you already have a comput
 
 Prepare the device once on a computer. No coding is required. Already installed? Start at **2**. Already paired? Start at **3**.
 
-1. **Install over USB.** Connect the M5Stack using a USB data cable. Select the model printed on its back in the [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en). This overwrites the device, so [back up anything you need](docs/DEVELOPMENT.md#install). Paste your SDK token only into the installer, never into chat. Confirm the overwrite, select the USB port and choose `Install Hanasumeter` → `Next` → `Install`. Leave `Erase device` unchecked.
+1. **Install over USB.** Connect the M5Stack using a USB data cable. Select the model printed on its back in the [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en). This overwrites the device, so [back up anything you need](docs/DEVELOPMENT.md#install). Choose **Create a token in Muse**, copy your token, then press **Paste** in the installer. Keep the token out of chat. Confirm the overwrite, click **Choose USB port**, select the device and click **Connect** → **Start installation**.
 2. **Pair your phone.** After installation and token delivery, scan the QR code on your computer for [pairing instructions](https://degawa1013-gif.github.io/hanasumeter/?lang=en#pair). Turn on Bluetooth. In Muse, open Settings → Devices → Developer mode and allow community devices. Tap **+** under Devices, choose `MuseGadget-XXXXXX` and approve on the M5Stack.
 3. **Connect while parked.** Read the [safety notes](#safety) and your owner’s manual. Select P and set the parking brake. Mount the display securely, power it from the car’s USB port and plug the adapter into the 16-pin OBD-II socket below the dashboard on the driver’s side.
 4. **Power on and check the display.** Press the brake and switch the car on. Stay in P and check for READY. The device restarts once on first use. When you see **charge (%) and battery temperature (°C)**, stay parked for another 3 minutes. No test drive is needed.
