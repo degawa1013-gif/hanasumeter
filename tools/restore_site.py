@@ -16,8 +16,9 @@ from urllib.request import urlopen
 
 
 def restore(page, commit, dest):
-    pin = json.loads(Path(__file__).with_name("installer-0.6.0.json").read_text())
-    if commit != pin["commit"] or not page.startswith("https://"):
+    pins = (json.loads(path.read_text()) for path in Path(__file__).parent.glob("installer-*.json"))
+    pin = next((entry for entry in pins if entry["commit"] == commit), None)
+    if pin is None or not page.startswith("https://"):
         raise ValueError("No verified installer snapshot for this release")
     templates = {"index.html": "sdk-template.txt", "page.js": "sdk-source.txt"}
 
