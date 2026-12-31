@@ -24,7 +24,7 @@ def add_guide(out, stamp, change, say):
     check_builds(out)
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}|local", stamp):
         raise ValueError("Invalid installer asset version")
-    for name in ("start.js", "start.css", "pair.png"):
+    for name in ("start.js", "start.css", "pair.png", "core2-usb.js"):
         (out / name).write_bytes((HERE / name).read_bytes())
     for language in ("ja", "en"):
         for suffix in ("gif", "png"):
@@ -48,6 +48,21 @@ def add_guide(out, stamp, change, say):
         nonlocal script
         script = change(script, old, new, 'page.js')
     patch('"SerialPort" in window ? installPacedSerial', '"SerialPort" in window && navigator.serial?.requestPort ? installPacedSerial')
+    patch('const log = createSessionLog();', f'''import {{ core2State, skipErrorReopen }} from "./core2-usb.js?v={stamp}";
+const log = createSessionLog();''')
+    patch('      onState: (state) => {', '''      onState: (state) => {
+        if (installRun?.board.board === "core2") {
+          core2State(installRun, state, window.esploader, language(), text => log.add("install", text));
+        }''')
+    patch('        const hold = awaitingOpen.get(port);', '''        const hold = awaitingOpen.get(port);
+        if (skipErrorReopen(port, hold)) return;''')
+    patch('        const pending = lastClose.get(port)?.pending;', '''        const pending = lastClose.get(port)?.pending;
+        // Both the loader and the closed dialog call close(). Leave the first
+        // close to the loader while it holds the reader, and do not close twice.
+        if (installRun?.initFailed && installRun.port === port &&
+            (pending || (!port.readable && !port.writable) || port.readable?.locked || port.writable?.locked)) {
+          return Promise.resolve();
+        }''')
     patch('const redraw = () => {', '''const requested = new URLSearchParams(location.search).get("lang");
 if (requested === "ja" || requested === "en") setLanguage(requested);
 const redraw = () => {''')

@@ -2,6 +2,7 @@
 // Run with PLAYWRIGHT=/path/to/playwright/index.mjs SITE_DIR=/built/site node test/install-browser.mjs.
 // Set INSTALL_LIVE to a Pages root to check production instead. All USB I/O is virtual.
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 const {chromium,webkit}=await import(process.env.PLAYWRIGHT||'playwright');
 const site=process.env.INSTALL_LIVE || 'https://example.github.io/hanasumeter/';
@@ -22,18 +23,34 @@ async function open(b,width,lang,mode) {
   // Never use a real port, even for the installer button or on a live check.
   await p.addInitScript(({mode})=>{
     window.picks=[]; window.transfers=0;
+    window.signals=[]; window.commands=[]; window.opens=0; window.closes=0;
     const serial=new EventTarget();
     Object.defineProperty(navigator,'serial',{value:mode==='phone'?undefined:serial,configurable:true});
     serial.requestPort=async (opts)=>{
       window.picks.push(opts.filters);
       if(!window.answer)throw new DOMException('Cancelled','NotFoundError');
+      if(mode==='init' && window.usb)return window.usb;
       let input;
-      return {
-        getInfo(){return {usbVendorId:0x303a,usbProductId:0x1001}},
-        setSignals:async()=>{},
+      return window.usb={
+        getInfo(){return mode==='init'?{usbVendorId:0x1a86,usbProductId:0x55d4}:{usbVendorId:0x303a,usbProductId:0x1001}},
+        setSignals:async flags=>{window.signals.push([flags.dataTerminalReady??null,flags.requestToSend??null])},
         async open(){
+          if(this.readable)throw new Error('double open');
+          window.opens++;
           this.readable=new ReadableStream({start(ctrl){input=ctrl}});
           this.writable=new WritableStream({write(chunk){
+            if(mode==='init' && chunk[0]===0xc0){
+              const op=chunk[2];
+              window.commands.push(op);
+              // First pick is silent. On retry, emulate a ROM that accepts sync
+              // only after the paired transition. Stop at an unknown chip ID.
+              if(window.picks.length===2 && window.signals[2]?.join()==='false,true' &&
+                  window.signals[3]?.join()==='true,false' && [8,10].includes(op)){
+                const reply=[0xc0,1,op,4,0,1,2,3,4,0,0,0,0,0xc0];
+                input.enqueue(new Uint8Array(Array(op===8?8:1).fill(reply).flat()));
+              }
+              return;
+            }
             const line=new TextDecoder().decode(chunk);
             if(line.includes('>sdk_token=')){
               window.transfers++;
@@ -42,7 +59,11 @@ async function open(b,width,lang,mode) {
             if(line.includes('>version'))input.enqueue(new TextEncoder().encode('@version 0.6.0\n'));
           }});
         },
-        async close(){this.readable=null;this.writable=null}
+        async close(){
+          if(!this.readable || this.readable.locked || this.writable.locked)throw new Error('invalid close');
+          window.closes++;
+          this.readable=null;this.writable=null;
+        }
       };
     };
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{
@@ -159,6 +180,38 @@ try{
   await fail.waitForSelector('#install[manifest="firmware/core2/manifest.json"]',{state:'attached'});
   assert.ok(!await fail.isChecked('#consent'));await fail.close();
   console.log('Missing firmware cannot start installation; changing model resets approval');
+  const init=await open(browser,1060,'ja-JP','init');
+  init.setDefaultTimeout(15000);
+  await init.goto(site+'?board=core2&lang=ja');
+  await init.evaluate(()=>window.answer='ok');
+  await init.fill('#token',token);await init.check('#consent');
+  for(const attempt of [1,2]){
+    await init.evaluate(()=>{window.signals=[]; window.commands=[]});
+    await init.click('#install-activate');
+    for(const label of ['Install Hanasumeter','Next','Install'])await init.getByText(label,{exact:true}).click();
+    await init.getByText('Core2と通信できませんでした',{exact:true}).waitFor();
+    await init.waitForFunction(()=>!window.usb.readable);
+    const [signals,commands,opens,closes,transfers]=await init.evaluate(()=>[window.signals,window.commands,window.opens,window.closes,window.transfers]);
+    assert.deepEqual(signals.slice(0,5),[[false,false],[true,true],[false,true],[true,false],[false,false]]);
+    assert.equal(opens,attempt*2);assert.equal(closes,opens);assert.equal(transfers,0);
+    if(attempt===1){
+      assert.ok(signals.some(([d,r])=>d===null&&r===true));
+      assert.ok(commands.length>1&&commands.every(c=>c===8));
+      await capture(init,'core2-init-failure');
+      const [saved]=await Promise.all([
+        init.waitForEvent('download'),
+        init.locator('ewt-install-dialog').getByText('ログを保存',{exact:true}).click()
+      ]);
+      const contents=await readFile(await saved.path(),'utf8');
+      assert.match(contents,/failed_initialize/);assert.match(contents,/paired reset/);
+      assert.ok(!contents.includes(token));
+    }else assert.deepEqual(commands,[8,10]);
+    await init.getByText('設定に戻る',{exact:true}).click();
+    await init.waitForSelector('#install-activate:enabled');
+    assert.ok(!await init.isVisible('#pair'));
+  }
+  await init.close();
+  console.log('Core2: paired reset, fallback, masked error log, retry and ROM sync OK');
 } finally {await browser.close()}
 for (const engine of [chromium,webkit]) {
   const b=await engine.launch(engine===webkit?{executablePath:process.env.WK}:{channel:'chrome'});
