@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The SDK owns the token and serial port. Only the choice of hardware,
-// language and instructions travel between devices.
+// language and a public display example travel between devices.
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -103,12 +103,64 @@
   reducedMotion.addEventListener('change', e => { animateExample = !e.matches; showExample(); });
   const choice = value => Object.hasOwn(names,value) ? value : '';
   const busy = () => sdk && $('board').disabled;
+  // Pass a known example ID only. Never forward arbitrary query strings,
+  // clipboard contents, vehicle data or SDK credentials to another device.
+  const examples = new Map(all('.meter[data-screen]').map(el=>[el.dataset.screen,el]));
+  let example = '', qrVersion = 0;
   const pcLink = () => {
     const url = new URL(root);
     url.searchParams.set('board',board);
     url.searchParams.set('lang',lang);
+    if (example) url.searchParams.set('screen',example);
     return url.href;
   };
+  function displayChoice() {
+    if (!stage) return;
+    const item = examples.get(example);
+    const card = $('chosenScreen');
+    const slot = $(stage).querySelector('.designSlot');
+    if (card.parentElement !== slot) slot.append(card);
+    card.hidden = !item;
+    card.dataset.screen = example;
+    $('plainTalk').hidden = !!item;
+    $('chosenTalk').hidden = !item;
+    $('pickAtCar').hidden = !!item;
+    $('chosenRequest').hidden = stage !== 'car';
+    $('chosenStatus').textContent = '';
+    $('waitForHistory').hidden = example !== 'lab';
+    if (item) {
+      const [name, words] = item.querySelectorAll('span');
+      $('chosenName').textContent = name.textContent;
+      $('chosenWords').textContent = tr(
+        'ハナスメーターでリーフのデータを確認して、新しい画面を作って。'+words.textContent+'読めない値は「--」にして。',
+        'Check my Leaf’s data and create a new Hanasumeter screen. '+words.textContent+' Use “--” for missing readings.');
+    }
+    if (stage === 'write') $('pcURL').value = pcLink();
+    if (stage === 'pair' && canWrite && root.href === $('scan').dataset.base) {
+      const file = item ? 'pair-'+example+'.'+lang+'.png' : 'pair.png';
+      const qr = $('guideQR');
+      const src = asset(file);
+      if (qr.src !== src || (qr.complete && !qr.naturalWidth)) {
+        // Never leave the previous selection scannable during a slow load.
+        const version = ++qrVersion;
+        $('scan').hidden = false;
+        qr.style.visibility = 'hidden';
+        qr.src = src;
+        qr.decode().then(()=>{
+          if (version === qrVersion) qr.style.visibility = '';
+        }).catch(()=>{
+          if (version === qrVersion) $('scan').hidden = true;
+        });
+      }
+    }
+  }
+  document.addEventListener('hana-screen',e=>{
+    if (busy()) return;
+    example = examples.has(e.detail) ? e.detail : '';
+    displayChoice();
+    address(true);
+    resetLinkHint();
+  });
   function hint() {
     const have = !$('token-saved').hidden;
     const canSkip = $('skip-token').checked && !$('token').value && !$('token-hint').textContent;
@@ -157,7 +209,6 @@
     if (!board) return;
     const label = names[board], minutes = board === 'core2' ? 8 : 2;
     $('modelName').textContent = 'M5Stack '+label;
-    $('pcURL').value = pcLink();
     $('plug').textContent = tr('通信用USBケーブルで'+label+'とPCをつなぎます。書き込みは約'+minutes+'分です。',
       'Connect your '+label+' with a USB data cable. Allow about '+minutes+' minutes to install.');
     if (windows && !canWrite) $('handoffText').textContent = tr(
@@ -177,7 +228,7 @@
     $('manual').hidden=true;
     $('asked').textContent='';
     for(const [el,ja,en] of texts) el.textContent=tr(ja,en);
-    prepareFilm(); updateStep();
+    prepareFilm(); updateStep(); displayChoice();
     const readme = repo + tr('','/blob/main/README.en.md');
     const links = {
       repo:readme, safety:readme+tr('#安全','#safety'), privacy:readme+tr('#プライバシー','#privacy'),
@@ -208,12 +259,16 @@
     $('usbHelp').open=false;
     $('pasteHelp').hidden=true;
     $('consent').dispatchEvent(new Event('change'));
+    resetLinkHint();
+  }
+  function resetLinkHint() {
     $('pcHint').textContent=tr('このブラウザではUSB書き込みができません。トークンはPCで入力します。','This browser cannot write to the device. You won’t need a token here.');
   }
   function address(replace) {
     const next = new URL(root);
     if (board) next.searchParams.set('board',board);
     if(query.has('lang') || lang!==(navigator.language.startsWith('ja')?'ja':'en')) next.searchParams.set('lang',lang);
+    if (example) next.searchParams.set('screen',example);
     if(stage!=='choose' && stage!=='write') next.hash=stage;
     if(next.href!==location.href) history[replace?'replaceState':'pushState'](null,'',next);
   }
@@ -239,6 +294,7 @@
     $('desktop').hidden=!canWrite;
     $('handoff').hidden=canWrite;
     $('scan').hidden=!canWrite || root.href!==$('scan').dataset.base;
+    displayChoice();
     if(stage==='write') { syncBoard(); describe(); }
     if(!fromHistory) address(false);
     if (!initial) {
@@ -247,7 +303,10 @@
     }
   }
   function route(initial=false) {
-    const name=choice(new URL(location.href).searchParams.get('board'));
+    const params = new URLSearchParams(location.search);
+    const name=choice(params.get('board'));
+    const requested=params.get('screen');
+    if (!busy()) example=examples.has(requested) ? requested : '';
     const part=location.hash.slice(1);
     show(['car','pair'].includes(part)?part:name?'write':'choose',name,true,initial);
   }
@@ -272,7 +331,7 @@
   }
   // Never infer a successful write from a click, a version check, or a dialog closing.
   function state() {
-    for(const el of all('button[data-go],button[data-board]')) el.disabled=busy();
+    for(const el of all('button[data-go],button[data-board],#changeScreen')) el.disabled=busy();
     if(finishing && !busy()) {
       finishing=false;
       $('delivered').hidden=false;

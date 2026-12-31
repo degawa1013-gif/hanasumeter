@@ -30,6 +30,9 @@ def add_guide(out, stamp, change, say):
         for ext in ("jpg", "mp4", "vtt"):
             name = f"setup.{language}.{ext}"
             (out / name).write_bytes((HERE / name).read_bytes())
+        for screen in ("lab", "dial", "dusk"):
+            name = f"pair-{screen}.{language}.png"
+            (out / name).write_bytes((HERE / name).read_bytes())
         for state in ("search", "connect", "check", "ready"):
             name = f"{state}.{language}.png"
             (out / name).write_bytes((HERE / name).read_bytes())

@@ -8,6 +8,7 @@ const draw = [drawLab, drawDial, drawDusk];
 const detail = byId('meterDetail');
 const movie = byId('tourDialog');
 const prompt = byId('meterPrompt');
+const chosen = byId('chosenScreen');
 const pause = byId('motion');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const local = (ja,en) => document.documentElement.lang === 'ja' ? ja : en;
@@ -60,15 +61,30 @@ function selectMeter(index) {
   byId('meterCopied').textContent = '';
   refresh();
 }
-meters.forEach((meter,i) => {
-  meter.onclick = () => {
-    byId('film').pause();
-    selectMeter(i);
-    detail.showModal();
-    detail.scrollTop = 0;
-    refresh();
-  };
-});
+function chosenIndex() {
+  return meters.findIndex(m=>m.dataset.screen === chosen.dataset.screen);
+}
+function paintChoice() {
+  const i = chosenIndex();
+  if (i >= 0) paint(byId('chosenPreview'),i);
+}
+new MutationObserver(paintChoice).observe(chosen,{attributes:true,attributeFilter:['data-screen']});
+paintChoice();
+
+function openMeter(index) {
+  byId('film').pause();
+  selectMeter(index);
+  byId('clearScreen').hidden = chosenIndex() < 0;
+  byId('useScreen').textContent = byId('choose').hidden ?
+    local('この画面を選ぶ','Use this example') :
+    local('この画面でセットアップ →','Use this design →');
+  detail.showModal();
+  detail.scrollTop = 0;
+  refresh();
+}
+meters.forEach((meter,i) => { meter.onclick = () => openMeter(i); });
+byId('changeScreen').onclick = () => openMeter(chosenIndex());
+byId('pickAtCar').onclick = () => openMeter(0);
 byId('meterPrev').onclick = () => selectMeter(selected-1);
 byId('meterNext').onclick = () => selectMeter(selected+1);
 byId('meterClose').onclick = () => detail.close();
@@ -77,27 +93,39 @@ detail.addEventListener('keydown',e => {
   if (e.key === 'ArrowRight') selectMeter(selected+1);
   if (e.key === 'ArrowLeft') selectMeter(selected-1);
 });
-byId('meterCopy').onclick = async () => {
-  const message = prompt.textContent;
-  try {
-    await navigator.clipboard.writeText(message);
-    if (detail.open && message === prompt.textContent) {
-      byId('meterCopied').textContent = local('コピーしました。Museに貼り付けてください。','Copied. Paste it into Muse.');
+function copyRequest(button, text, status) {
+  byId(button).onclick = async () => {
+    const message = text.textContent;
+    const unchanged = () => text.getClientRects().length && message === text.textContent;
+    try {
+      await navigator.clipboard.writeText(message);
+      if (unchanged()) status.textContent = local('コピーしました。Museに貼り付けてください。','Copied. Paste it into Muse.');
+    } catch {
+      if (!unchanged()) return;
+      window.getSelection()?.selectAllChildren(text);
+      status.textContent = local('上の文を選択してコピーしてください。','Select and copy the text above.');
     }
-  } catch {
-    if (!detail.open || message !== prompt.textContent) return;
-    window.getSelection()?.selectAllChildren(prompt);
-    byId('meterCopied').textContent = local('上の文を選択してコピーしてください。','Select and copy the text above.');
-  }
-};
-for (const button of document.querySelectorAll('.shelfStart')) {
-  button.onclick = () => {
-    if (detail.open) detail.close();
-    const setup = byId('setupModels');
-    setup.focus({preventScroll:true});
-    setup.scrollIntoView({block:'start',behavior:reduced.matches ? 'instant' : 'smooth'});
   };
 }
+copyRequest('meterCopy',prompt,byId('meterCopied'));
+copyRequest('copyChosen',byId('chosenWords'),byId('chosenStatus'));
+
+function goToModels() {
+  const setup = byId('setupModels');
+  setup.focus({preventScroll:true});
+  setup.scrollIntoView({block:'start',behavior:reduced.matches ? 'instant' : 'smooth'});
+}
+document.querySelector('.shelfHero .shelfStart').onclick = goToModels;
+function applyChoice(id) {
+  detail.close();
+  document.dispatchEvent(new CustomEvent('hana-screen',{detail:id}));
+  if (!byId('choose').hidden) goToModels();
+  else if (!chosen.hidden) byId('changeScreen').focus({preventScroll:true});
+  else if (!byId('car').hidden) byId('pickAtCar').focus({preventScroll:true});
+  else document.querySelector('.pane:not([hidden]) h1').focus({preventScroll:true});
+}
+byId('useScreen').onclick = () => applyChoice(meters[selected].dataset.screen);
+byId('clearScreen').onclick = () => applyChoice('');
 document.addEventListener('hana-language',() => selectMeter(selected));
 refresh();
 
@@ -127,7 +155,8 @@ function drawLab(c,t) {
     c.strokeStyle=mint; c.lineWidth=1.3; c.strokeRect(12.5,10.5,20,10);
     rect(34,13,2,5,mint);
     for(let i=0;i<3;i++)rect(15+i*5.3,13,4,5,mint);
-    label("PACK TEMP",45,16.5,15,"#e0f7ed","left",700,'Arial, Helvetica, sans-serif');
+    label("72%",43,16.5,16,mint,"left",700);
+    label("PACK TEMP",94,16.5,15,"#e0f7ed","left",700,'Arial, Helvetica, sans-serif');
     label("ΔT",238,16.6,13,"#98bdac","right");
     label("1.9",275,16.3,17,"#e1f7e9","right",700);
     label("°C",304,16.4,14,"#cfeade","right");
@@ -191,7 +220,7 @@ function drawLab(c,t) {
         const x=17+101*i;
         if(i)line(x-8,181,x-8,230,"#21443c");
         line(x+1,185,x+14,185,col,1.5); dot(x+8,185,2.6,col);
-        label("T"+(i+1),x+21,186,14,col);
+        label(["T1","T2","T4"][i],x+21,186,14,col);
         label("°C",x+81,186,12,"#a3c0b7","right",500);
         c.save(); c.translate(x+5,198); c.transform(1,0,-.05,1,0,0);
         digit(+value[0],0,0,col); digit(+value[1],25,0,col);

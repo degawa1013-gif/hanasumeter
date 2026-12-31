@@ -188,6 +188,79 @@ async function checkMaintenance(b){
   await p.close();
   console.log('Full erase requires a separate no-token maintenance choice and defaults to off');
 }
+// A preview is tentative. Only an explicit selection may change the installer link.
+// Test the phone landing URL in a separate browser context.
+async function screenHandoff(b, engine) {
+  const p=await open(b,390,'ja','phone');
+  await p.goto(site+'?lang=ja&unrelated=discard');
+  await p.locator('.meter[data-screen=dusk]').click();
+  await p.click('#meterPrev');
+  await p.click('#meterClose');
+  assert.equal(new URL(p.url()).searchParams.has('screen'),false);
+  await p.locator('.meter[data-screen=dusk]').click();
+  await p.click('#useScreen');
+  await p.waitForFunction(()=>Math.abs(document.querySelector('#setupModels').getBoundingClientRect().top)<40);
+  assert.equal(new URL(p.url()).searchParams.get('screen'),'dusk');
+  await p.click('[data-board=core2]');
+  await p.click('#copyPC');
+  const link=await p.evaluate(()=>window.copied);
+  assert.equal(link,site+'?board=core2&lang=ja&screen=dusk');
+  await p.reload();
+  await p.waitForSelector('#write #chosenScreen');
+  assert.equal(await p.inputValue('#pcURL'),link);
+  await p.click('#changeScreen');
+  await p.click('#meterPrev');
+  await p.click('#meterClose');
+  assert.equal(await p.inputValue('#pcURL'),link);
+  await p.click('#changeScreen');
+  await p.click('#clearScreen');
+  assert.ok(!await p.isVisible('#chosenScreen'));
+  assert.equal(await p.inputValue('#pcURL'),site+'?board=core2&lang=ja');
+  await p.goto(site+'?screen=unlisted&lang=en#car');
+  await p.waitForSelector('#plainTalk');
+  assert.ok(!await p.isVisible('#chosenScreen'));
+  await p.click('#pickAtCar');
+  await p.click('#useScreen');
+  assert.equal(await p.getAttribute('#chosenScreen','data-screen'),'lab');
+  assert.ok(await p.isVisible('#waitForHistory'));
+  await p.click('#copyChosen');
+  assert.match(await p.evaluate(()=>window.copied),/T1, T2 and T4/);
+  await p.click('[data-lang=ja]');
+  assert.match(await p.innerText('#chosenWords'),/T1・T2・T4/);
+  await p.click('#changeScreen');
+  await p.click('#meterNext');
+  await p.click('#useScreen');
+  assert.match(await p.innerText('#chosenWords'),/外部充電/);
+  assert.ok(!await p.isVisible('#waitForHistory'));
+  await p.evaluate(()=>window.denied=true);
+  await p.click('#copyChosen');
+  await p.waitForFunction(()=>document.querySelector('#chosenStatus').textContent.includes('選択'));
+  await capture(p,engine+'-choice');
+  assert.deepEqual(await p.evaluate(()=>window.picks),[]);
+  await p.close();
+
+  // WebKit cannot use Web Serial. A fresh phone session can start from the QR.
+  const phone=await open(b,320,'en','phone');
+  await phone.goto(site+'?lang=ja&screen=dusk#pair');
+  await phone.waitForSelector('#pair #chosenScreen');
+  assert.ok(!await phone.isVisible('#scan'));
+  await phone.click('.forward');
+  await phone.waitForSelector('#car #chosenRequest');
+  assert.equal(await phone.isVisible('#plainTalk'),false);
+  await phone.click('#copyChosen');
+  const text=await phone.evaluate(()=>window.copied);
+  assert.match(text,/リーフ.*夕日.*ドット絵/);
+  assert.doesNotMatch(text,/mgst_|72%|32°C|https?:/);
+  await phone.reload();await phone.waitForSelector('#car #chosenRequest');
+  assert.equal(await phone.innerText('#chosenWords'),text);
+  await phone.click('#changeScreen');await phone.click('#clearScreen');
+  assert.ok(await phone.isVisible('#plainTalk'));
+  assert.equal(new URL(phone.url()).searchParams.has('screen'),false);
+  assert.deepEqual(await phone.evaluate(()=>window.picks),[]);
+  await phone.close();
+  console.log(engine,'Display choice, safe PC link, QR landing, change, clear, language and clipboard fallback OK');
+}
+
 const browser=await chromium.launch({channel:'chrome'});
 try{
   const p=await open(browser,1280,'ja-JP','computer');
@@ -223,8 +296,12 @@ try{
   await p.click('#toggleExample'); await loaded('demo.en.gif');
   await p.click('[data-lang=ja]'); await loaded('demo.ja.gif');
   assert.deepEqual(await p.evaluate(()=>window.picks),[]);
+  await p.locator('.meter[data-screen=dial]').click();
+  await p.click('#useScreen');
+  await p.waitForFunction(()=>Math.abs(document.querySelector('#setupModels').getBoundingClientRect().top)<40);
   await p.click('[data-board=core2]');
   await p.waitForSelector('#token');
+  assert.equal(await p.getAttribute('#chosenScreen','data-screen'),'dial');
   await capture(p,'pc-install');
   assert.equal(await p.getAttribute('#install','manifest'),'firmware/core2/manifest.json');
   assert.equal(await p.isVisible('#step-install'),false);
@@ -281,7 +358,14 @@ try{
   assert.ok(!p.url().includes('mgst_'));
   if(site==='https://degawa1013-gif.github.io/hanasumeter/') {
     assert.ok(await p.isVisible('#scan'));
+    await p.locator('#scan img').evaluate(img=>img.decode());
     assert.ok(await p.locator('#scan img').evaluate(img=>img.naturalWidth>100));
+  }
+  assert.equal(new URL(p.url()).searchParams.get('screen'),'dial');
+  assert.equal(await p.getAttribute('#chosenScreen','data-screen'),'dial');
+  if(site==='https://degawa1013-gif.github.io/hanasumeter/') {
+    await p.waitForSelector('#guideQR:visible');
+    assert.match(await p.getAttribute('#guideQR','src'),/pair-dial\.en\.png/);
   }
   await capture(p,'pc-pair');
   await p.click('.forward');
@@ -356,6 +440,7 @@ try{
 for (const engine of [chromium,webkit]) {
   const b=await engine.launch(engine===webkit?{executablePath:process.env.WK}:{channel:'chrome'});
   try{
+    await screenHandoff(b,engine.name());
     for(const [width,lang] of [[320,'ja'],[390,'ja'],[412,'en'],[1024,'en']]){
       const p=await open(b,width,lang,'phone');
       await p.goto(site+'?board=bogus&lang='+lang);

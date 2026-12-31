@@ -20,20 +20,20 @@
     <h1 tabindex="-1" data-en="Which one will you make?">どれから、つくる？</h1>
     <div class="shelfScene">
       <img src="shelf.webp" alt="" width="1536" height="1024" fetchpriority="high">
-      <button class="meter" type="button" aria-haspopup="dialog">
+      <button class="meter" data-screen="lab" type="button" aria-haspopup="dialog">
         <canvas width="640" height="480" aria-hidden="true"></canvas>
         <span data-en="Battery temperature lab">電池温度ラボ</span>
-        <span data-en="Plot the last 30 minutes of my Leaf’s three battery temperature sensors in different colors. Put the current readings below the graph and the difference between the highest and lowest at the top.">リーフの電池温度をセンサーごとに3色の折れ線で見せて。直近30分のグラフの下に今の温度を並べて、右上に最高と最低の差を出して。</span>
+        <span data-en="Plot the last 30 minutes of Leaf battery temperatures from T1, T2 and T4 in three colors. Leave gaps for missing history. Show current readings below, with the spread and dashboard charge above.">リーフの電池温度をT1・T2・T4の3色の折れ線で。直近30分の記録がある部分だけ描いて。下に今の温度、上に最高と最低の差と純正メーターの残量を出して。</span>
       </button>
-      <button class="meter" type="button" aria-haspopup="dialog">
+      <button class="meter" data-screen="dial" type="button" aria-haspopup="dialog">
         <canvas width="640" height="480" aria-hidden="true"></canvas>
         <span data-en="Power and regen">回生と出力のアナログ計</span>
-        <span data-en="Give me a red needle for power and regen, with speed in big digits at the center. Put small dials for charge and battery temperature in the bottom corners.">回生と出力を赤い針で見せて。真ん中に車速を大きく、左下に電池残量、右下に電池温度の小さなメーターをつけて。</span>
+        <span data-en="Give me a red needle for regen and power. Center the speed, with dashboard charge on the left and the highest current battery temperature on the right. Distinguish plug-in charging from regen.">赤い針で回生と出力を見せて。真ん中に車速、左下に純正メーターの残量、右下に電池の最高温度を。外部充電中は回生と区別して。</span>
       </button>
-      <button class="meter" type="button" aria-haspopup="dialog">
+      <button class="meter" data-screen="dusk" type="button" aria-haspopup="dialog">
         <canvas width="640" height="480" aria-hidden="true"></canvas>
         <span data-en="Pixel sunset">夕焼けのドット絵</span>
-        <span data-en="Draw a pixel art sunset over the sea. Make the reflection shimmer and show just the charge and battery temperature in big white digits across the sky.">海に沈む夕日をドット絵で描いて。水面をきらきらさせて、空のところに電池残量と電池温度だけ、白い数字で大きく並べて。</span>
+        <span data-en="Draw a pixel art sunset over the sea. Make the reflection shimmer. Show just the dashboard charge and the highest battery temperature in big white digits across the sky.">海に沈む夕日をドット絵で描いて。水面をきらきらさせて、空には純正メーターの残量と電池の最高温度だけ、大きな白い数字で。</span>
       </button>
     </div>
     <div class="shelfActions">
@@ -49,6 +49,7 @@
   <div class="intro" id="setupModels" tabindex="-1">
     <h2><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 24v12M17 15v30M30 4v52M43 15v30M56 24v12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"/></svg><span data-en="Customize your dashboard by talking to Muse">Museに話しかけて、メーターを自分好みに</span></h2>
     <p class="lead" data-en="Choose what you see on your Nissan Leaf ZE1’s extra display. Change the readings, layout and colors with your voice. No code needed.">日産リーフ ZE1の追加メーターに、見たい情報を、見たい場所に。項目も配置も色も、コードを書かずに変えられます。</p>
+    <div class="designSlot"></div>
   </div>
   <div id="filmHome">
     <figure id="tour">
@@ -109,6 +110,22 @@
   </div>
   </div>
 </section>
+<div id="chosenScreen" hidden>
+  <div class="chosenRow">
+    <canvas id="chosenPreview" aria-hidden="true" width="320" height="240"></canvas>
+    <div>
+      <span class="chosenCaption" data-en="Your example">選んだ画面例</span>
+      <strong id="chosenName"></strong>
+    </div>
+    <button id="changeScreen" type="button" aria-haspopup="dialog" data-en="Change">変更</button>
+  </div>
+  <div id="chosenRequest" hidden>
+    <p id="chosenWords"></p>
+    <button type="button" class="button" id="copyChosen" data-en="Copy for Muse">Museへの頼み方をコピー</button>
+    <div id="chosenStatus" role="status"></div>
+    <p id="waitForHistory" hidden data-en="The graph fills in as readings arrive. You can check charge and temperature right away.">グラフは記録がたまるにつれて伸びます。まずは今の残量と温度を確認してください。</p>
+  </div>
+</div>
 <dialog id="meterDetail" aria-labelledby="meterTitle">
   <div class="meterHead">
     <h2 id="meterTitle" aria-live="polite"></h2>
@@ -126,10 +143,13 @@
     <div class="meterWords">
       <strong data-en="Ask Muse">Museへの頼み方</strong>
       <p id="meterPrompt"></p>
-      <button type="button" id="meterCopy" data-en="Copy prompt">頼み方をコピー</button>
+      <button class="shelfStart" type="button" id="useScreen"></button>
+      <div class="meterOptions">
+        <button type="button" id="meterCopy" data-en="Copy prompt">頼み方をコピー</button>
+        <button type="button" id="clearScreen" hidden data-en="Clear selection">選択を外す</button>
+      </div>
       <div role="status" id="meterCopied"></div>
-      <small data-en="Illustration with sample readings. Your screen will vary with your car’s data and what Muse creates.">数値はサンプルです。実際の画面は、車から取得できるデータやMuseの作り方によって変わります。</small>
-      <button class="shelfStart" type="button" data-en="Go to setup →">セットアップへ →</button>
+      <small data-en="Sample readings. The guide keeps your choice until you can ask Muse while parked. The screen Muse makes may vary.">数値は見本です。選んだ例は、停車中にMuseに頼むときにもう一度表示されます。実際の仕上がりは異なります。</small>
     </div>
   </div>
 </dialog>
@@ -139,6 +159,7 @@
 <section class="pane narrow" id="write" hidden>
   <p class="kick"><span id="modelName"></span><button class="link" data-go="choose" data-en="Change model">機種を変更</button></p>
   <h1 tabindex="-1" id="installTitle" data-en="Install from your computer">PCから本体に書き込む</h1>
+  <div class="designSlot"></div>
   <button class="link jump" data-jump="5" data-en="▶ Watch the PC steps · 0:05">▶ 書き込みを動画で見る　0:05</button>
   <div id="handoff" hidden>
     <p class="lead" id="handoffText" data-en="Open this link in Chrome or Edge on a computer. Your model is already selected.">このリンクをPCのChromeかEdgeで開くと、選んだ機種の書き込みから始められます。</p>
@@ -173,11 +194,12 @@
   <button class="link jump" data-jump="29" data-en="▶ Watch the phone steps · 0:29">▶ スマホの操作を動画で見る　0:29</button>
   <p id="delivered" class="success" role="status" hidden></p>
   <h1 tabindex="-1" data-en="Add your M5Stack to Muse">スマホのMuseに登録する</h1>
+  <div class="designSlot"></div>
   <p class="lead" data-en="Keep the M5Stack powered on. On your phone, enable Bluetooth and switch to the Muse app.">本体の電源を入れたまま、スマホのBluetoothをオンにして、Museアプリを開きます。</p>
   <div class="box qr" id="scan" hidden>
-    <img src="pair.png" width="126" height="126" alt="QR">
+    <img id="guideQR" src="pair.png" width="164" height="164" alt="QR">
     <div><h2 data-en="Continue on your phone">ここからはスマホで</h2>
-    <p data-en="Scan to open these instructions. The QR contains only the public guide link.">カメラで読み取ると、同じ手順をスマホで開けます。QRに含まれるのは案内ページのURLだけです。</p></div>
+    <p data-en="Scan to open these instructions on your phone. If you picked a display, its Muse prompt comes with you.">カメラで読み取ると、スマホで登録手順が開きます。画面例を選んだ場合は、その頼み方も引き継ぎます。</p></div>
   </div>
   <ol class="directions">
     <li><h2 data-en="Allow community devices">コミュニティのデバイスを許可</h2><p data-en="In Muse, go to Settings → Devices → Developer mode and enable “Allow community devices”.">Museの「設定 → デバイス → 開発者モード」で「コミュニティのデバイスを許可」をオンにします。</p></li>
@@ -215,7 +237,10 @@
       </div>
     </li>
     <li><h2 data-en="Make your first screen with Muse">「話す」を押して、最初の画面を作る</h2>
-      <p data-en="Stay parked. When you see “Talk”, tap it once. Ask for a large charge percentage with battery temperature underneath. If you prefer, select the standard meter or ask Muse on your phone.">停車中に「話す」を1回押して、「電池残量を大きく、その下に電池温度を出して」と頼みます。スマホのMuseに頼むことも、「標準で始める」を選ぶこともできます。</p>
+      <p id="plainTalk" data-en="Stay parked. When you see “Talk”, tap it once. Ask for a large charge percentage with battery temperature underneath. If you prefer, select the standard meter or ask Muse on your phone.">停車中に「話す」を1回押して、「電池残量を大きく、その下に電池温度を出して」と頼みます。スマホのMuseに頼むことも、「標準で始める」を選ぶこともできます。</p>
+      <p id="chosenTalk" hidden data-en="Stay parked. Tap Talk once and describe the display below, or copy the request and paste it into Muse on your phone.">停車中に本体の「話す」を1回押し、下の例のように頼みます。スマホのMuseにコピーして貼り付けても作れます。</p>
+      <div class="designSlot"></div>
+      <button type="button" class="link" id="pickAtCar" aria-haspopup="dialog" data-en="Choose from three displays →">3つの画面例から選ぶ →</button>
       <button class="link jump" data-jump="89" data-en="▶ Watch the voice example · 1:29">▶ 声で作る例を動画で見る　1:29</button>
       <p data-en="Check charge (%) and battery temperature (°C). On first use, stay parked for about three more minutes. You don’t need to drive.">残量（%）と電池温度（℃）を確認します。初回はそのままPでさらに約3分お待ちください。走行は不要です。</p>
     </li>

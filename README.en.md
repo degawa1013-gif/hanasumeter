@@ -45,10 +45,12 @@ Prices checked on December 29, 2026. This list assumes you already have a comput
 
 Prepare the device once on a computer. No coding is required. Already installed? Start at **2**. Already paired? Start at **3**.
 
+[Pick a temperature graph, a power dial or a pixel sunset](https://degawa1013-gif.github.io/hanasumeter/?lang=en). The installer link and pairing QR code carry your choice to your phone. Once parked and connected, copy the prompt into Muse to create your screen.
+
 1. **Install over USB.** Connect the M5Stack using a USB data cable. Select the model printed on its back in the [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en). This overwrites the device, so [back up anything you need](docs/DEVELOPMENT.md#install). Choose **Create a token in Muse**, copy your token, then press **Paste** in the installer. Keep the token out of chat. Confirm the overwrite, click **Choose USB port**, select the device and click **Connect** → **Start installation**.
 2. **Pair your phone.** After installation and token delivery, scan the QR code on your computer for [pairing instructions](https://degawa1013-gif.github.io/hanasumeter/?lang=en#pair). Turn on Bluetooth. In Muse, open Settings → Devices → Developer mode and allow community devices. Tap **+** under Devices, choose `MuseGadget-XXXXXX` and approve on the M5Stack.
 3. **Connect while parked.** Read the [safety notes](#safety) and your owner’s manual. Select P and set the parking brake. Mount the display securely, power it from the car’s USB port and plug the adapter into the 16-pin OBD-II socket below the dashboard on the driver’s side.
-4. **Connect while parked.** Press the brake, power on the Leaf and stay in P with READY on. The screen shows the OBD search, the adapter name and a check of the car. The device can restart once on first use.
+4. **Ask Muse to make your screen.** Press the brake, power on the Leaf and stay in P with READY on. The screen shows the OBD search, the adapter name and a check of the car. The device can restart once on first use.
 5. **Make your own meter.** When the car connects, tap **Talk** once and ask Muse to show the charge in large digits with battery temperature underneath. You can also use the standard meter. On first use, stay in P for about three more minutes. No test drive is needed.
 
 [Open the in-car guide on your phone](https://degawa1013-gif.github.io/hanasumeter/?lang=en#car) · [Data and privacy](#privacy) · [Updating from 0.5.0](docs/DEVELOPMENT.md#install) · [Feedback](#feedback-and-contributions)
