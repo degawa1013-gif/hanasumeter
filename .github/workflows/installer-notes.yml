@@ -21,9 +21,15 @@ jobs:
           live=$(curl --fail --silent --show-error "${page%/}/build.json" | jq -er .commit)
           run=$(gh api "$repo/actions/workflows/release.yml/runs?event=push&status=success&per_page=1" --jq '.workflow_runs[0]')
           test "$(jq -er .head_sha <<<"$run")" = "$live"
-          gh run download "$(jq -er .id <<<"$run")" --name github-pages --dir "$RUNNER_TEMP/release"
+          id=$(jq -er .id <<<"$run")
+          available=$(gh api "$repo/actions/runs/$id/artifacts" --jq 'any(.artifacts[]; .name == "github-pages" and (.expired | not))')
           mkdir "$RUNNER_TEMP/site"
-          tar -xf "$RUNNER_TEMP/release/artifact.tar" -C "$RUNNER_TEMP/site"
+          if [ "$available" = true ]; then
+            gh run download "$id" --name github-pages --dir "$RUNNER_TEMP/release"
+            tar -xf "$RUNNER_TEMP/release/artifact.tar" -C "$RUNNER_TEMP/site"
+          else
+            python3 tools/restore_site.py "$page" "$live" "$RUNNER_TEMP/site"
+          fi
           test "$(jq -er .commit "$RUNNER_TEMP/site/build.json")" = "$live"
           python3 -c 'from tools.site import update_notes; update_notes()'
       - uses: actions/upload-pages-artifact@v5
