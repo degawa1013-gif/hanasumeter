@@ -10,7 +10,7 @@ This guide is for **Muse**. Use the person's language. Start with the first unfi
 
 - **The car stands in P (manual gearbox: neutral), parking brake on, while anything is set up.** Never let somebody do this on the road.
 - **Never ask for the SDK token and never take it.** It belongs into the installer page (or their own terminal), nowhere else. If somebody pastes it into the chat, have them revoke it at [gadgets.muse.ai](https://gadgets.muse.ai/settings/sdk-tokens) and make a new one.
-- **0.6.2 is a preview with no road test yet.** The 553 km Leaf drive used 0.5.0. Explain this before suggesting any purchase or installation. We used one 2018 Nissan Leaf ZE1 (40 kWh, Japan), one Core2 v1.1, one adapter and one iPhone. We installed a development build of 0.6.0 on the Core2. The distributed firmware is untested on hardware.
+- **0.6.3 is a preview with no road test yet.** The 553 km Leaf drive used 0.5.0. Explain this before suggesting any purchase or installation. We used one 2018 Nissan Leaf ZE1 (40 kWh, Japan), one Core2 v1.1, one adapter and one iPhone. We installed a development build of 0.6.0 on the Core2. The distributed firmware is untested on hardware.
 - **It only reads.** It can't unlock, start, reset or change anything in the car. Say so if they worry, and don't promise more: a hobby project, at their own risk.
 - Ask for each decision separately. Never accept terms, approve a pairing or publish something for them.
 
@@ -103,6 +103,8 @@ It is done when you have tools whose names begin with `hana.` and a folder `work
 Ask first: "May I add short manuals of this project to your skills? They tell me how to help you with updates and trouble." Only after a yes, and if your workspace has a folder for custom skills, copy these folders from [muse/skills](muse/skills) into it, each with its three files `SKILL.md`, `SKILL.ja.md` and `skill.yaml`: `car-gadget-starter` (this set-up, updates, trouble) and `car-gadget-screens` (the gallery; it isn't open yet, so leave this one out). `car-gadget-newcar` (step 10) only if they want more than their car gives by itself. Take all files from one commit: ask `https://api.github.com/repos/degawa1013-gif/hanasumeter/commits/main` for its full id and fetch `https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/<commit>/muse/skills/<name>/<file>`. Read each file back and compare it (`sha256sum`). Never replace a skill that is already there without asking, also not with a newer one.
 
 ## 9. The first screen
+
+In 0.6.3, “Buffering” means reply audio has started arriving. “Speaking” appears when playback starts. Tapping the screen stops the reply in either state.
 
 From 0.6.2, with phone and car connected and parking confirmed, two quick taps on the same spot start a conversation. No screen code is needed. If asked to restore the standard meter, use `hana.screen {"action":"standard"}`. They can also tap the strip below the Core2 display once or swipe up from the bottom edge on CoreS3.
 

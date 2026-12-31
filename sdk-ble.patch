@@ -11,11 +11,104 @@ index 35478a2..daeb955 100644
          default n
          help
              Runs the board as a musegadgets BLE gadget and nothing else:
+diff --git a/esp32/components/muse_gadget_ble/include/mg_voice.h b/esp32/components/muse_gadget_ble/include/mg_voice.h
+index 100d864..7723e60 100644
+--- a/esp32/components/muse_gadget_ble/include/mg_voice.h
++++ b/esp32/components/muse_gadget_ble/include/mg_voice.h
+@@ -145,6 +145,8 @@ bool mg_voice_playing(void);
+  * last 300 ms; not an open stream's silence between replies. The speaking
+  * face, the panel hold and "playback over" follow this. */
+ bool mg_voice_audible(void);
++/* Same reply ownership, plus whether its first frame is still waiting. */
++bool mg_voice_reply(bool *buffering);
+ 
+ /* The connected client has sent assistant_state; older clients never do. */
+ bool mg_voice_client_reports_state(void);
+diff --git a/esp32/components/muse_gadget_ble/mg_ble.c b/esp32/components/muse_gadget_ble/mg_ble.c
+index fbe239a..b75312e 100644
+--- a/esp32/components/muse_gadget_ble/mg_ble.c
++++ b/esp32/components/muse_gadget_ble/mg_ble.c
+@@ -5500,6 +5500,8 @@ static void player(void *arg)
+         uint32_t kept_us = s_play.buffered_us + s_play.pending_us;
+         if (!fresh && !held && (state == MG_PLAY_PREBUFFER || state == MG_PLAY_PLAYING || state == MG_PLAY_DRAINING)) {
+             n = mg_play_pop(&s_play, frames, sizeof(frames), MG_PLAY_CHUNK_US);
++            /* Finish the last partial FIFO chunk before any idle silence. */
++            if (!n && state == MG_PLAY_DRAINING && s_play.state == MG_PLAY_DONE) state = MG_PLAY_DONE;
+         }
+         bool conceal = !fresh && !held && !n && mg_play_concealing(&s_play);
+         if (!fresh && state != MG_PLAY_IDLE) {
+@@ -5642,12 +5644,17 @@ static void player(void *arg)
+         if (state == MG_PLAY_DONE) {
+             /* Played out (keep), or the device gave up on a starved stream (drop). What the touch-down took
+              * back from the speaker goes first, unless a flush took the reply. */
+-            if (nrewind && flush_seq == flush_seen) {
++            if (flush_seq != flush_seen) {
++                /* A flush followed immediately by an empty keep bypassed
++                 * the normal flush branch below. Never revive its tail. */
++                nfifo = nrewind = 0;
++                spoke = false;
++                mg_chain_discard(&chain);
++            }
++            if (nrewind) {
+                 mg_play_ramp_in(rewind, nrewind, MG_REWIND_RAMP);
+                 speaker(rewind, nrewind);   /* post-chain already: as it is */
+                 spoke = true;
+-            } else if (nrewind) {
+-                mg_chain_discard(&chain);   /* a flush in the pause took the reply: the chain's part of it too */
+             }
+             nrewind = 0;
+             if (nfifo) {
+@@ -5659,12 +5666,20 @@ static void player(void *arg)
+                 spoke = true;
+                 nfifo = 0;
+             }
+-            for (int i = 0; (spoke || !claimed) && i < MG_PLAY_TAIL_CHUNKS; i++) {
+-                speaker(mg_chain_silence(&chain, silence, chain_scratch, MG_PLAY_CHUNK), MG_PLAY_CHUNK);   /* its last 2 ms play */
++            mg_lock();
++            bool keep = s_play.stream == stream && s_play.state == MG_PLAY_DONE && s_play.done_keep;
++            unsigned tail = keep && spoke ? mg_play_drain_chunks(s_play.out_us) : MG_PLAY_TAIL_CHUNKS;
++            mg_unlock();
++            for (unsigned i = 0; (spoke || !claimed) && i < tail; i++) {
++                /* Do not delay an explicit stop or the start of a replacement. */
++                mg_lock();
++                bool same = s_play.stream == stream && s_play.state == MG_PLAY_DONE;
++                mg_unlock();
++                if (!same) break;
++                speaker(mg_chain_silence(&chain, silence, chain_scratch, MG_PLAY_CHUNK), MG_PLAY_CHUNK);
+             }
+             mg_lock();
+-            bool keep = s_play.done_keep;
+-            mg_proto_stream_finished(&s_proto);
++            if (s_play.stream == stream && s_play.state == MG_PLAY_DONE) mg_proto_stream_finished(&s_proto);
+             mg_unlock();
+             play_tick(true, &st, 0, 0, &trim, &tick_underruns, &tick_t);
+             log_stream(keep ? "keep" : "starved", &pp, &st, dec, &spk);
 diff --git a/esp32/components/muse_gadget_ble/mg_play.c b/esp32/components/muse_gadget_ble/mg_play.c
-index 1acbff9..af865ba 100644
+index 1acbff9..e0f84a4 100644
 --- a/esp32/components/muse_gadget_ble/mg_play.c
 +++ b/esp32/components/muse_gadget_ble/mg_play.c
-@@ -399,6 +399,10 @@ bool mg_play_write(mg_play_t *p, const uint8_t *data, size_t len)
+@@ -262,6 +262,7 @@ bool mg_play_start(mg_play_t *p, const mg_play_params_t *params)
+     p->starve_us = 0;
+     p->flushed = false;
+     p->audio_clock_us = 0;
++    p->reply_window = 4096;   /* first packets establish the encoded byte rate */
+     p->write_clock_us = 0;
+     p->wr_total = p->rd_total = 0;
+     p->anchor_on = p->anchor_holding = false;
+@@ -347,7 +348,11 @@ uint32_t mg_play_credit(const mg_play_t *p, uint32_t flight_us)
+ {
+     uint32_t room = mg_play_available(p);
+     if (!p->live_us || !room) {
+-        return room;
++        if (p->keep_open || !room) return room;
++        /* A large ring also fits many seconds of compressed speech. Bound
++         * the lead, so the phone cannot run far ahead of the speaker. */
++        uint32_t left = p->len < p->reply_window ? p->reply_window - p->len : 0;
++        return left < room ? left : room;
+     }
+     uint64_t queued = (uint64_t)p->buffered_us + p->pending_us + (p->out_us == MG_PLAY_DEPTH_UNKNOWN ? 0 : p->out_us);
+     /* What's in flight doesn't count against the depth: the link's measured share, plus the allowance.
+@@ -399,6 +404,10 @@ bool mg_play_write(mg_play_t *p, const uint8_t *data, size_t len)
          p->st.writes_dropped++;
          return false;
      }
@@ -26,7 +119,19 @@ index 1acbff9..af865ba 100644
      uint32_t tail = (p->head + p->len) % p->size;
      size_t first = p->size - tail < len ? p->size - tail : len;
      memcpy(p->buf + tail, data, first);
-@@ -566,6 +570,21 @@ static uint32_t silence(mg_play_t *p, uint32_t chunk_us)
+@@ -407,6 +416,11 @@ bool mg_play_write(mg_play_t *p, const uint8_t *data, size_t len)
+     p->buffered_us += (uint32_t)us;
+     p->in_bytes += len;
+     p->in_us += (uint32_t)us;
++    if (!p->keep_open && !p->live_us && p->in_us && p->reply_window < p->size) {
++        /* Never revoke space already granted to packets in flight. */
++        uint64_t window = p->in_bytes * 2800000ULL / p->in_us;
++        if (window > p->reply_window) p->reply_window = window < p->size ? (uint32_t)window : p->size;
++    }
+     p->st.frames_in += frames;
+     p->write_clock_us = p->st.clock_us;
+     p->wr_total += (uint32_t)len;
+@@ -566,6 +580,22 @@ static uint32_t silence(mg_play_t *p, uint32_t chunk_us)
      return 0;
  }
  
@@ -38,17 +143,18 @@ index 1acbff9..af865ba 100644
 +{
 +    if (!p->len) return true;
 +    uint32_t age = at - p->reply_at_us;
-+    /* A slow sender needs more reserve. Leave room for another BLE write.
-+     * Idle and wall-clock limits also cover a missing end marker. */
-+    uint32_t target = age > p->buffered_us + 250000 ? 4800000 : 2600000;
-+    return p->buffered_us < target && p->len < p->size - p->size / 8 &&
-+           at - p->write_clock_us < 2400000 && age < 6500000;
++    /* Budget by audio in this reply, never by the previous link history.
++     * Keep just over two seconds against a sudden gap. A late packet no
++     * longer doubles the target. Stop early if the sender has no room. */
++    uint32_t target = age > p->buffered_us + 250000 ? 2400000 : 2240000;
++    return p->buffered_us < target && mg_play_credit(p, 0) >= 512 &&
++           p->len < p->size - p->size / 8 && at - p->write_clock_us < 2400000 && age < 3500000;
 +}
 +
  size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
  {
      /* The stream's clock: this chunk starts at `at`, whatever it holds. */
-@@ -575,9 +594,9 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
+@@ -575,9 +605,9 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
      }
      switch (p->state) {
      case MG_PLAY_PREBUFFER:
@@ -61,7 +167,7 @@ index 1acbff9..af865ba 100644
              bool slow = p->slow_link && !p->keep_open && !p->live_us;   /* a live stream paces live */
              /* Adaptive start: a reply outside a call starts at start_us; a call's at 30 ms. */
              uint32_t need = slow ? MG_PLAY_SLOW_START_US : p->keep_open ? MG_PLAY_PREBUFFER_US
-@@ -603,6 +622,12 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
+@@ -603,6 +633,12 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
          p->play_at_us = at;   /* the reply's first audio: its first second counts from here */
          break;
      case MG_PLAY_PLAYING:
@@ -75,7 +181,7 @@ index 1acbff9..af865ba 100644
          break;
      default:
 diff --git a/esp32/components/muse_gadget_ble/mg_play.h b/esp32/components/muse_gadget_ble/mg_play.h
-index d24ae25..393c158 100644
+index d24ae25..b5a668b 100644
 --- a/esp32/components/muse_gadget_ble/mg_play.h
 +++ b/esp32/components/muse_gadget_ble/mg_play.h
 @@ -51,7 +51,7 @@
@@ -104,15 +210,16 @@ index d24ae25..393c158 100644
  #define MG_PLAY_CHUNK_US 10000             /* what the playback task pops, decodes and writes at a time */
  #define MG_PLAY_CONCEAL_MAX_US 60000       /* a gap concealed this long, then silence until data */
  #define MG_PLAY_DEPTH_UNKNOWN UINT32_MAX   /* mg_play_t.out_us: the output path's depth isn't known */
-@@ -221,6 +222,7 @@ typedef struct {
+@@ -221,6 +222,8 @@ typedef struct {
      uint32_t starve_us;
      bool keep_open;             /* a Live call's stream: never ended for want of data (MG_PLAY_IDLE_US) */
      bool slow_link;             /* set by the owner: the link isn't active, a stream starts at MG_PLAY_SLOW_START_US */
++    uint32_t reply_window;      /* nondecreasing receive window for ordinary speech */
 +    uint32_t reply_at_us;       /* first bytes at start or after starvation, ordinary replies only */
      uint32_t write_clock_us;    /* clock_us at the stream's latest write (the slow start's end of data) */
      /* mg_stream_audio_flush: the playback task discards its FIFO and resets
       * its decoder when flush_seq moves; flushed until the next audio (no
-@@ -498,7 +500,7 @@ int mg_play_format_trimmed(char *out, size_t cap, uint32_t dropped, uint32_t rep
+@@ -498,7 +501,7 @@ int mg_play_format_trimmed(char *out, size_t cap, uint32_t dropped, uint32_t rep
  #define MG_PLAY_TRIM_EVERY_MIN 250        /* up to one in 250 (0.4 %) */
  #define MG_PLAY_TRIM_SPAN 32              /* samples one trim is spread over */
  #define MG_PLAY_REPAY_EVERY 240           /* repaying a gap: one sample in 240 (~0.4 %) ... */
@@ -121,6 +228,58 @@ index d24ae25..393c158 100644
  
  typedef enum {
      MG_TRIM_NONE,
+@@ -631,6 +634,14 @@ size_t mg_dec_conceal(mg_dec_t *d, int16_t *out, size_t cap, uint32_t us);
+  */
+ #define MG_PLAY_CHUNK (MG_PLAY_OUT_RATE * (MG_PLAY_CHUNK_US / 1000) / 1000)   /* 10 ms at 16 kHz */
+ #define MG_PLAY_TAIL_CHUNKS 5
++/* Kept speech must clear the output path before the phone or mic can
++ * reuse it. One extra chunk covers the chain's look-ahead. */
++static inline unsigned mg_play_drain_chunks(uint32_t depth_us)
++{
++    if (depth_us == MG_PLAY_DEPTH_UNKNOWN || depth_us > 1000000) return MG_PLAY_TAIL_CHUNKS;
++    unsigned chunks = (depth_us + MG_PLAY_CHUNK_US - 1) / MG_PLAY_CHUNK_US + 1;
++    return chunks > MG_PLAY_TAIL_CHUNKS ? chunks : MG_PLAY_TAIL_CHUNKS;
++}
+ #define MG_PLAY_FLUSH_FADE (MG_PLAY_OUT_RATE / 200)   /* 5 ms */
+ /* A flush (barge-in): what the FIFO holds is the flushed reply's. Its first
+  * MG_PLAY_FLUSH_FADE samples fade out (no click) and the rest goes: returns
+diff --git a/esp32/components/muse_gadget_ble/mg_voice.c b/esp32/components/muse_gadget_ble/mg_voice.c
+index 8c7eb88..7de5869 100644
+--- a/esp32/components/muse_gadget_ble/mg_voice.c
++++ b/esp32/components/muse_gadget_ble/mg_voice.c
+@@ -382,18 +382,28 @@ bool mg_voice_playing(void)
+     return r;
+ }
+ 
+-bool mg_voice_audible(void)
++bool mg_voice_reply(bool *buffering)
+ {
+-    if (!mg_active()) {
+-        return false;
+-    }
++    if (buffering) *buffering = false;
++    if (!mg_active()) return false;
+     mg_lock();
+     const mg_play_t *pl = mg_proto_get()->cfg.play;
+     bool r = pl && mg_play_audible(pl);
++    if (buffering && pl && pl->state == MG_PLAY_DONE && pl->done_keep &&
++        !pl->flushed && pl->writing && pl->st.frames_popped) r = true;
++    if (r && buffering) {
++        *buffering = !pl->st.frames_popped ||
++                     (pl->state == MG_PLAY_PLAYING && pl->starving && pl->len);
++    }
+     mg_unlock();
+     return r;
+ }
+ 
++bool mg_voice_audible(void)
++{
++    return mg_voice_reply(NULL);
++}
++
+ bool mg_voice_capture_requested(void)
+ {
+     if (!mg_active()) {
 diff --git a/esp32/main/noise_control.cpp b/esp32/main/noise_control.cpp
 index 5fdd833..5fd1a4e 100644
 --- a/esp32/main/noise_control.cpp

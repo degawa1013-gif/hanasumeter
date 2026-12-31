@@ -93,6 +93,7 @@ On long drives home in my Leaf, I kept worrying about battery heat. I built a sc
 |---|---|
 | Real car: Nissan Leaf ZE1 (2018, 40 kWh, Japan), with one Core2 v1.1, one adapter, one iPhone | parked and charging: reading, trouble codes, talking, recording |
 | 0.5.0 road test | Five fast charges at four sites. Readings paused during conversations with Muse, leaving gaps in 80 of the 451 driving minutes. The adapter disconnected 93 times. We changed the reading and reconnection logic in 0.6.0. Its effect on the road is still unknown |
+| 0.6.3 preview | Tested reply startup and the end of playback in simulation. The distribution build has not been verified on hardware or on the road. |
 | 0.6.2 preview | We tested double-tap to talk on custom screens with a simulated, parked Leaf. The distribution build has not been verified on hardware or on the road. |
 | 0.6.1 preview | We checked the connection guide and standard meter selection with a simulated Leaf. Installation on hardware and on-road use remain unverified. |
 | 0.6.0 preview | We upgraded a Core2 v1.1 from 0.5.0 to a development build and verified that screens, settings and pairing survived. We also tested with recorded data and simulated cars. The distributed firmware has not been installed on hardware or tested on the road |

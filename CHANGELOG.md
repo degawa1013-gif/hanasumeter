@@ -1,5 +1,19 @@
 # Changes
 
+## 0.6.3 (2026-12-31)
+
+**ハナスメーター 0.6.3 試用版**　[日本語の使い方](README.md) · [English guide](README.en.md)
+
+- Muse の返事が届いてから、声が出るまでの待ち時間を短くしました。返事の音声が届き始めると「再生準備中」、再生が始まると「話している」と表示します。
+- 語尾が切れることがあるため、通常の再生ではスピーカーに渡した最後の音が出るまで待ってから終了を知らせます。準備中も再生中も、タップで中止できます。
+- 停車中のダブルタップは引き続き使えます。[書き込みページ](https://degawa1013-gif.github.io/hanasumeter/)から本体を更新してください。
+
+通信の遅れと再生終了を模擬して確認しました。通信状況によっては、待ち時間や音の途切れが残ることがあります。配布ファイルの実機書き込みと実車走行は未確認です。日産リーフ ZE1 での 553 km の走行記録は 0.5.0 のものです。
+
+**Hanasumeter 0.6.3 preview** · [Update the device](https://degawa1013-gif.github.io/hanasumeter/). The meter starts playing replies sooner and shows “Buffering” before “Speaking.” It allows the speaker to finish the last syllable before reporting completion. Tap to cancel in either state. Double-tap to talk while parked still works.
+
+Tested with simulated delivery delays and playback completion. Gaps or delays can still occur. The distribution build has not been verified on hardware or on the road. The 553 km Nissan Leaf ZE1 drive used 0.5.0.
+
 ## 0.6.2 (2026-12-31)
 
 **ハナスメーター 0.6.2 試用版**　[日本語の使い方](README.md) · [English guide](README.en.md)

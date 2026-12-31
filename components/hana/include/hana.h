@@ -12,7 +12,7 @@
 #include "hana_rules.h"
 #include "hana_trend.h"
 
-#define HANA_VERSION "0.6.2"
+#define HANA_VERSION "0.6.3"
 #define HANA_REMOTE_DIR "workspace/hana-log"
 #define HANA_NVS "leaf"          /* the drawer in the flash where the settings lie. It has had this name since the first car, and keeps it: under another one every gadget would forget them */
 
@@ -125,6 +125,7 @@ int hana_sync_told(uint32_t no);             /* 1: Muse has got it / 0: it still
 /* hana_voice.c: 音と会話 */
 typedef enum {
     HANA_TALK_IDLE, HANA_TALK_LISTENING, HANA_TALK_THINKING, HANA_TALK_SPEAKING, HANA_TALK_NO_PHONE, HANA_TALK_ERROR, HANA_TALK_NO_MIC,
+    HANA_TALK_BUFFERING,
 } hana_talk_t;
 void hana_voice_start(void);
 void hana_beep(void);                        /* お知らせの音と振動 */

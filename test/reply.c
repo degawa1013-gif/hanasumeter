@@ -82,6 +82,50 @@ static void replay(const char *name, const burst_t *a, size_t count, int deadlin
 }
 #define RUN(name, bursts, delay) replay(name, bursts, sizeof(bursts)/sizeof(*bursts), delay)
 
+/* The sender follows actual credits. Model several radio stalls and verify
+ * the complete byte stream, including a final frame shorter than a pop. */
+static void paced(int rate, bool stalls) {
+    start(0, false);
+    int first = -1, ms = 0, due = 0;
+    size_t sent = 0, got = 0, total = 1401 * frame;
+    uint32_t edge = 0;
+    while (ms < 24000) {
+        if (sent < total && ms >= due) {
+            int paused = 0;
+            if (stalls) {
+                const int gaps[][2] = {{1250, 940}, {3050, 360}, {4700, 820}};
+                for (size_t k = 0; k < 3; k++) {
+                    int d = ms - gaps[k][0];
+                    if (d > 0) paused += d < gaps[k][1] ? d : gaps[k][1];
+                }
+            }
+            size_t target = ((ms - paused) * rate / 8 + 1) * frame;
+            uint32_t credit = mg_play_credit(&p, 0);
+            assert(sent + credit >= edge && credit <= p.size - p.len);
+            edge = sent + credit;
+            while (sent < total && sent < target && sent + frame <= edge) {
+                assert(mg_play_write(&p, input + sent, frame));
+                sent += frame;
+            }
+            assert(p.buffered_us <= 2800000);
+            due = ms + 30;
+            if (sent == total) mg_play_stop(&p, true);
+        }
+        size_t n = pop();
+        if (n) {
+            if (first < 0) first = ms;
+            assert(got + n <= sent && !memcmp(output, input + got, n));
+            got += n;
+            ms += (int)(n / frame) * 8;
+        } else if (p.state == MG_PLAY_DONE) break;
+        else { assert(!got); ms += 10; }
+    }
+    assert(p.state == MG_PLAY_DONE && p.done_keep && got == total && !p.st.bytes_dropped);
+    assert(first >= 0 && first <= (stalls ? 3500 : 2240 / rate + 50));
+    printf("paced x%d, stalls %d: first %d ms, all %zu frames in order\n", rate, stalls, first, got / frame);
+    mg_play_stop(&p, false);
+}
+
 int main(void) {
     encode();
     mg_play_init(&p, REPLY_BYTES);
@@ -91,9 +135,15 @@ int main(void) {
     const burst_t fluent[] = {{0, 880}, {250, 880}, {500, 880}, {3000, 640}};
     RUN("short", small, 90);
     RUN("uneven", uneven, 4600);
-    RUN("stalled", stall, 6160);
+    RUN("stalled", stall, 3500);
     RUN("continuous", fluent, 510);
 #ifndef BASELINE
+    for (int rate = 1; rate <= 4; rate++) {
+        paced(rate, false);
+        paced(rate, true);
+    }
+    assert(mg_play_drain_chunks(240000) == 25);
+    assert(mg_play_drain_chunks(MG_PLAY_DEPTH_UNKNOWN) == MG_PLAY_TAIL_CHUNKS);
     /* No end marker, then cancellation. Never wait forever or replay stale audio. */
     start(0, false);
     assert(mg_play_write(&p, input, frame));

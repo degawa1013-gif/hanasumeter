@@ -542,6 +542,14 @@ static void talk_button_double(void) {
     check(s_mic == 1 && saw("[talk:"), "the second tap doesn't immediately send the recording: %d presses, %s", s_mic, sees());
     tap(160, 144);
     check(s_mic == 2, "a deliberate tap later still sends the recording");
+    talk(HANA_TALK_BUFFERING);
+    pass(.6);
+    check(saw("[talk: Buffering]") || saw("[talk: 再生準備中]"), "speech has arrived but not played: %s", sees());
+    tap(120, 80);
+    check(s_mic == 3, "a tap can stop a buffering reply");
+    talk(HANA_TALK_SPEAKING);
+    pass(.5);
+    check(saw("[talk: Speaking]") || saw("[talk: 話している]"), "only show speaking after playback starts: %s", sees());
 }
 static void notice_double(void) {
     ready_to_talk();

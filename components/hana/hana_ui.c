@@ -537,6 +537,7 @@ static void draw_talk(hana_talk_t t, int level, int64_t now) {
     static const struct { const char *big[2], *sub[2]; uint32_t col; } W[] = {
         [HANA_TALK_LISTENING] = {{"Listening", "聞いている"}, {"Sent when you pause, or touch", "黙ると送る・触るとすぐ送る"}, GAIN},
         [HANA_TALK_THINKING] = {{"Thinking", "考えている"}, {"", ""}, USE},
+        [HANA_TALK_BUFFERING] = {{"Buffering", "再生準備中"}, {"Touch to stop", "触ると止まる"}, USE},
         [HANA_TALK_SPEAKING] = {{"Speaking", "話している"}, {"Touch to stop", "触ると止まる"}, GAIN},
         [HANA_TALK_NO_PHONE] = {{"No phone", "スマホと未接続"}, {"Is it near? Is Bluetooth on?", "近くにあるか、Bluetooth を確認"}, WARN},
         [HANA_TALK_ERROR] = {{"That didn't work", "うまくいかなかった"}, {"Please try again", "もう一度どうぞ"}, WARN},

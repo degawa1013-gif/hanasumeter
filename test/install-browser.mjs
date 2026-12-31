@@ -65,7 +65,7 @@ async function open(b,width,lang,mode) {
               window.transfers++;
               input.enqueue(new TextEncoder().encode('@sdk_token '+window.answer+'\n'));
             }
-            if(line.includes('>version'))input.enqueue(new TextEncoder().encode('@version 0.6.2\n'));
+            if(line.includes('>version'))input.enqueue(new TextEncoder().encode('@version 0.6.3\n'));
           }});
         },
         async close(){
@@ -343,7 +343,7 @@ try{
   await p.click('#already summary');
   await p.evaluate(()=>window.answer='ok');
   await p.click('#check-version');
-  await p.waitForFunction(()=>document.getElementById('token-status').textContent.includes('0.6.2'));
+  await p.waitForFunction(()=>document.getElementById('token-status').textContent.includes('0.6.3'));
   assert.equal(await p.evaluate(()=>window.transfers),0);
   assert.ok(!await p.isVisible('#pair'));
   await p.evaluate(()=>window.answer='error invalid');

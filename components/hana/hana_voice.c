@@ -76,6 +76,7 @@ typedef struct { volatile uint32_t lost, full; volatile int late; int64_t last; 
 static __attribute__((unused)) watch_t s_in, s_out;      /* s_in と lost_ms: 話しかけられる Bluetooth 版だけ */
 static __attribute__((unused)) int lost_ms(const watch_t *w) { return (int)w->lost * w->us / 1000; }
 static int64_t s_spk_end;                    /* 渡した音が鳴り終わる時刻 */
+static atomic_uint s_write_errors;
 static uint32_t s_dry_ms;                    /* 続けて鳴らしているのに、次の音が間に合わなかった時間の合計 */
 static bool IRAM_ATTR on_slice(i2s_chan_handle_t h, i2s_event_data_t *e, void *arg) {
     (void)h;
@@ -188,6 +189,20 @@ static bool mic_read(int16_t *to, size_t bytes) {
 static uint32_t mic_lost_ms(void) { return (uint32_t)lost_ms(&s_in) + (uint32_t)s_in.full * MIC_FRAMES * 1000 / RATE + s_spilt / (RATE * 4 / 1000); }
 #endif
 
+/* The driver can time out after accepting part of a block. Retry only
+ * the missing suffix, and never hold the speaker lock indefinitely. */
+static bool speaker_block(const void *data, size_t size) {
+    const uint8_t *src = data;
+    for (int attempt = 0; size && attempt < 3; attempt++) {
+        size_t wrote = 0;
+        esp_err_t err = i2s_channel_write(s_spk, src, size, &wrote, attempt ? 80 : 1000);
+        if (wrote > size || (err != ESP_OK && err != ESP_ERR_TIMEOUT)) return false;
+        src += wrote;
+        size -= wrote;
+    }
+    return size == 0;
+}
+
 /* 16 kHz モノラルを流す。DMA が詰まるまで待つので、そのまま再生の速さになる。 */
 static bool spk_write(const int16_t *pcm, size_t n, int volume) {
     if (atomic_load(&s_mic_busy)) return false;   /* 話しかけている間は鳴らさない */
@@ -207,7 +222,7 @@ static bool spk_write(const int16_t *pcm, size_t n, int volume) {
     }
     static int16_t out[CHUNK];
     while (ok && n) {
-        size_t k = n < CHUNK ? n : CHUNK, wrote;
+        size_t k = n < CHUNK ? n : CHUNK;
         if (k & 1) out[k - 1] = 0;
         for (size_t i = 0; i < k; i++) out[i ^ SWAP] = (int16_t)(pcm[i] * volume / 100);
         int64_t now = esp_timer_get_time(), late = now - s_spk_end;
@@ -217,7 +232,8 @@ static bool spk_write(const int16_t *pcm, size_t n, int volume) {
             s_spk_end = now;
         }
         s_spk_end += (int64_t)k * 1000000 / RATE;
-        ok = i2s_channel_write(s_spk, out, ((k + 1) & ~(size_t)1) * 2, &wrote, 1000) == ESP_OK;
+        ok = speaker_block(out, ((k + 1) & ~(size_t)1) * sizeof(*out));
+        if (!ok) atomic_fetch_add(&s_write_errors, 1);
         pcm += k;
         n -= k;
     }
@@ -368,11 +384,16 @@ static TaskHandle_t s_task;
 static atomic_int s_assistant = -1;
 extern uint32_t mg_play_refills;   /* sdk-ble.patch */
 static uint32_t s_refills;
+static atomic_uint s_reply_wait_ms;
+
+static bool reply_active(hana_talk_t t) {
+    return t == HANA_TALK_BUFFERING || t == HANA_TALK_SPEAKING;
+}
 
 static void state(hana_talk_t t, int for_ms) {
     atomic_store(&s_state, t);
     s_until = for_ms ? esp_timer_get_time() + for_ms * 1000LL : 0;
-    hana_ble_relax(t == HANA_TALK_THINKING ? HANA_QUIET_THINKING : t == HANA_TALK_LISTENING || t == HANA_TALK_SPEAKING ? HANA_QUIET_SOUND : HANA_QUIET_NO);
+    hana_ble_relax(t == HANA_TALK_THINKING ? HANA_QUIET_THINKING : t == HANA_TALK_LISTENING || reply_active(t) ? HANA_QUIET_SOUND : HANA_QUIET_NO);
 }
 
 /* SDK が呼ぶ所（hana_main.c の __wrap_mg_ble_init で渡す）。 */
@@ -602,7 +623,7 @@ bool hana_voice_usb(const char *line) {
     else if (sscanf(line, "hana_rawmic=%d", &sec) == 1) s_rawmic = sec * 50;
 #endif
     else if (sscanf(line, "hana_busy=%d", &sec) == 1) xTaskCreate(busy_task, "hana_busy", 4096, (void *)(intptr_t)sec, 3, NULL);
-    else if (strcmp(line, "hana_sound") == 0) { printf("@hana_sound microphone: lost %d ms, dropped %u ms, latest %.1f ms; speaker: lost %d ms, ran dry for %u ms, latest %.1f ms\n", (int)mic_lost_ms(), (unsigned)s_in.full * MIC_FRAMES * 1000 / RATE, s_in.late / 1000.0, lost_ms(&s_out), (unsigned)s_dry_ms, s_out.late / 1000.0); fflush(stdout); }
+    else if (strcmp(line, "hana_sound") == 0) { printf("@hana_sound microphone: lost %d ms, dropped %u ms, latest %.1f ms; speaker: lost %d ms, ran dry for %u ms, latest %.1f ms, %u write errors, last reply buffer %u ms\n", (int)mic_lost_ms(), (unsigned)s_in.full * MIC_FRAMES * 1000 / RATE, s_in.late / 1000.0, lost_ms(&s_out), (unsigned)s_dry_ms, s_out.late / 1000.0, (unsigned)atomic_load(&s_write_errors), (unsigned)atomic_load(&s_reply_wait_ms)); fflush(stdout); }
     else return false;
     return true;
 }
@@ -614,7 +635,7 @@ static void talk_task(void *arg) {
         hana_ble_relax_poll();
         hana_talk_t now = atomic_load(&s_state);
         if (press) {
-            if (now == HANA_TALK_SPEAKING) {   /* 返事を止めるだけ */
+            if (reply_active(now)) {   /* 準備中でも、返事を止めるだけ */
                 mg_voice_claim(true);
                 mg_voice_claim(false);
                 state(HANA_TALK_IDLE, 0);
@@ -623,14 +644,23 @@ static void talk_task(void *arg) {
             }
             continue;
         }
+        bool buffering;
+        bool reply = mg_voice_reply(&buffering);
         int a = atomic_exchange(&s_assistant, -1);
         if (a == mg_assistant_state_error) state(HANA_TALK_ERROR, 4000);
         else if (a == mg_assistant_state_thinking && now == HANA_TALK_IDLE) state(HANA_TALK_THINKING, 60000);
-        else if ((a == mg_assistant_state_done || a == mg_assistant_state_idle) && !mg_voice_audible()) state(HANA_TALK_IDLE, 0);
-        if (mg_voice_audible()) {
-            if (now != HANA_TALK_SPEAKING) { ESP_LOGI(TAG, "reply is playing"); s_refills = mg_play_refills; }
-            state(HANA_TALK_SPEAKING, 0);
-        } else if (now == HANA_TALK_SPEAKING) {
+        else if ((a == mg_assistant_state_done || a == mg_assistant_state_idle) && !reply) state(HANA_TALK_IDLE, 0);
+        if (reply) {
+            static int64_t received;
+            if (!reply_active(now)) { received = esp_timer_get_time(); s_refills = mg_play_refills; }
+            if (!buffering && now != HANA_TALK_SPEAKING && received) {
+                unsigned wait = (unsigned)((esp_timer_get_time() - received) / 1000);
+                atomic_store(&s_reply_wait_ms, wait);
+                ESP_LOGI(TAG, "reply playback started after %u ms of buffering", wait);
+                received = 0;
+            }
+            state(buffering ? HANA_TALK_BUFFERING : HANA_TALK_SPEAKING, 0);
+        } else if (reply_active(now)) {
             ESP_LOGI(TAG, "reply over: %u pause(s) to refill", (unsigned)(mg_play_refills - s_refills));
             state(HANA_TALK_IDLE, 0);
         } else if (s_until && esp_timer_get_time() > s_until) {
