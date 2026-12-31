@@ -28,7 +28,8 @@ typedef int lv_align_t;
 typedef struct { int32_t x1, y1, x2, y2; } lv_area_t;
 #define LV_FONT_DECLARE(f) extern const lv_font_t f
 enum { LV_ALIGN_TOP_LEFT, LV_ALIGN_TOP_RIGHT, LV_ALIGN_TOP_MID, LV_ALIGN_CENTER, LV_ALIGN_BOTTOM_LEFT, LV_ALIGN_BOTTOM_MID, LV_PART_ITEMS, LV_PART_MAIN, LV_PART_INDICATOR, LV_OPA_TRANSP, LV_OPA_80, LV_OPA_COVER,
-       LV_LABEL_LONG_MODE_WRAP, LV_CHART_TYPE_LINE, LV_CHART_AXIS_PRIMARY_Y, LV_COLOR_FORMAT_RGB565, LV_IMAGE_HEADER_MAGIC, LV_SIZE_CONTENT, LV_RADIUS_CIRCLE };
+       LV_LABEL_LONG_MODE_WRAP, LV_LABEL_LONG_MODE_DOTS, LV_CHART_TYPE_LINE, LV_CHART_AXIS_PRIMARY_Y, LV_COLOR_FORMAT_RGB565, LV_IMAGE_HEADER_MAGIC, LV_SIZE_CONTENT, LV_RADIUS_CIRCLE,
+       LV_EVENT_DRAW_MAIN, LV_TEXT_ALIGN_CENTER };
 static inline lv_obj_t *lv_obj_create(lv_obj_t *p) { lv_obj_t *o = calloc(1, sizeof(*o)); o->parent = p; return o; }
 #define lv_label_create lv_obj_create
 #define lv_image_create lv_obj_create
@@ -36,6 +37,7 @@ static inline lv_obj_t *lv_obj_create(lv_obj_t *p) { lv_obj_t *o = calloc(1, siz
 static inline lv_obj_t *lv_screen_active(void) { static lv_obj_t s; return &s; }
 static inline lv_color_t lv_color_hex(uint32_t c) { return (lv_color_t){c}; }
 static inline void lv_obj_set_pos(lv_obj_t *o, int x, int y) { o->x = x; o->y = y; }
+static inline void lv_obj_set_y(lv_obj_t *o, int y) { o->y = y; }
 static inline void lv_obj_set_size(lv_obj_t *o, int w, int h) { o->w = w; o->h = h; }
 static inline void lv_obj_set_width(lv_obj_t *o, int w) { o->w = w; }
 static inline void lv_obj_set_hidden(lv_obj_t *o, bool on) { o->hidden = on; }
@@ -43,6 +45,15 @@ static inline void lv_obj_set_style_text_color(lv_obj_t *o, lv_color_t c, int s)
 static inline void lv_label_set_text(lv_obj_t *o, const char *t) { snprintf(o->text, sizeof(o->text), "%s", t); }
 static inline void __attribute__((format(printf, 2, 3))) lv_label_set_text_fmt(lv_obj_t *o, const char *f, ...) { va_list a; va_start(a, f); vsnprintf(o->text, sizeof(o->text), f, a); va_end(a); }
 /* looks: a person would notice, the tests don't */
+typedef struct lv_event lv_event_t;
+typedef struct { int x, y; } lv_point_precise_t;
+typedef struct { lv_point_precise_t p1, p2; lv_color_t color; int width, dash_width, dash_gap; bool round_start, round_end; } lv_draw_line_dsc_t;
+#define lv_obj_add_event_cb(o, cb, event, arg) ((void)(o), (void)(cb), (void)(event), (void)(arg))
+#define lv_draw_line_dsc_init(d) memset((d), 0, sizeof(*(d)))
+#define lv_event_get_layer(e) ((void)(e), NULL)
+#define lv_draw_line(layer, d) ((void)(layer), (void)(d))
+#define lv_obj_invalidate(o) ((void)(o))
+#define lv_obj_set_style_text_align(o, a, s) ((void)(o), (void)(a))
 #define lv_obj_remove_style_all(o) ((void)(o))
 #define lv_obj_remove_style(o, ...) ((void)(o))
 #define lv_obj_align(o, ...) ((void)(o))

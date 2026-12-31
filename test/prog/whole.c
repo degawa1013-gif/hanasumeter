@@ -161,6 +161,8 @@ static const char *sees(void) {
     if (!u.park->hidden) snprintf(o, sizeof(o), "[is it parked? %s]", u.park_car->text);
     else if (!u.talk->hidden) snprintf(o, sizeof(o), "[talk: %s]", u.talk_big->text);
     else if (!u.alert->hidden) snprintf(o, sizeof(o), "[alert: %s / %s]", u.alert_big->text, u.alert_say->text);
+    else if (!u.first->hidden) snprintf(o, sizeof(o), "[first: %s %s / %s / %s / %s / %s / %s]", u.first_step->text, u.first_status->text,
+             u.first_title->text, u.first_note->text, u.first_name->text, u.first_talk->hidden ? "" : u.first_say->text, u.first_default->text);
     else if (u.web && !u.web->hidden) return "[a program's page]";
     else if (s_page == 2) snprintf(o, sizeof(o), "[status: %s]", u.state->text);
     else if (s_page == 1) return "[graph]";
@@ -176,6 +178,11 @@ static void soon(const char *what, double most, const char *words) { double t = 
 
 static void touch(int x, int y) { s_glass.x = x; s_glass.y = y; s_glass.down = true; }
 static void tap(int x, int y) { touch(x, y); pass(0.15); s_glass.down = false; pass(0.1); }
+static void use_standard(void) {
+    soon("Use the standard meter", 2, "the standard meter is offered");
+    tap(160, 206);
+    soon("[gauge:", 1, "a tap opens the standard meter");
+}
 static const char *muse(const char *name, const char *json) { static char o[6000]; char *t = hana_command_of_muse(name, json); snprintf(o, sizeof(o), "%s", t ? t : ""); free(t); return o; }
 static void ask(const char *name, const char *json) { cJSON *p = cJSON_Parse(json); if (!p) { printf("NG not JSON: %s\n", json); exit(2); } hana_prog_command(name, p, 1, "x"); cJSON_Delete(p); }
 static bool answered(double most) { int n = s_answers; for (int64_t t = sim_ms(); sim_ms() - t <= most * 1000; vTaskDelay(20)) if (s_answers != n) return true; return false; }
@@ -234,6 +241,7 @@ static void petrol_no_touch(void) { petrol(); no_touch_chip(); }
 
 static void strange_finger(void) {
     sim_spawn(sdk_button, "sdk", NULL, 2);
+    use_standard();
     at(30);
     check(!program(BACK, "finger", FINGER) && strstr(s_answer, "touch chip of its own"), "a background program wants to be a finger, and hears already in the rehearsal that this is no use: %.200s", s_answer);
     check(program(BACK, "finger", LATE_FINGER), "one that hides it: %.200s", s_answer);
@@ -321,10 +329,12 @@ static void parked_question(void) {
 }
 static void approval(void) {
     sim_spawn(sdk_button, "sdk", NULL, 2);
+    use_standard();
     at(20);
     touch(280, 200);                                               /* somebody presses the Talk button, in this moment a stranger's phone comes */
     pass(0.04);
     int mic = s_mic;
+    check(mic == 1, "the Talk button was pressed before the question");
     phone_waits();
     pass(3);
     check(!s_approved, "a finger that lay there before approves nobody");
@@ -348,6 +358,7 @@ static void approval(void) {
 }
 static void setting_up_again(void) {
     sim_spawn(sdk_button, "sdk", NULL, 2);
+    use_standard();
     at(20);
     touch(160, 262); pass(6); s_glass.down = false; pass(0.5);
     check(!s_erased && s_mic == 1, "on the gauge the strip is for talking");
@@ -362,8 +373,23 @@ static void setting_up_again(void) {
 /* models without a strip: a swipe up from the lower edge talks, and the middle of that edge sets up again */
 static void no_strip(void) { HW.strip = false; }
 static void swipe(int x, int from, int to) { touch(x, from); for (int i = 1; i <= 10; i++) { pass(0.03); s_glass.y = from + (to - from) * i / 10; } s_glass.down = false; pass(0.1); }
+static void first_edge_gesture(void) {
+    soon("[first: 1 / 4", 2, "the guide is visible");
+    if (HW.strip) {
+        tap(160, 262);
+        check(s_mic == 1 && saw("[first:"), "the strip still starts a talk without dismissing the guide");
+    } else {
+        swipe(160, 225, 140);
+        check(s_mic == 1 && saw("[first:"), "an upward swipe from the button starts a talk, without selecting the standard meter");
+        touch(160, 225); pass(.2);
+        check(saw("[first:"), "at the edge a press alone isn't a choice");
+        s_glass.down = false; pass(.2);
+        check(s_mic == 1 && saw("[gauge:"), "a tap in the same place selects the standard meter");
+    }
+}
 static void without_a_strip(void) {
     sim_spawn(sdk_button, "sdk", NULL, 2);
+    use_standard();
     at(20);
     swipe(160, 235, 140);
     check(s_mic == 1 && saw("[gauge"), "a swipe up opens the microphone: %s", sees());
@@ -463,8 +489,36 @@ static void old_news(void) {
     speed_force = 40; pass(24); talk(HANA_TALK_SPEAKING); pass(40); talk(HANA_TALK_IDLE);
     check(until("[alert", true, 20) < 0 && s_beeps == 1, "a minute later, at 40 km/h, nobody is told to slow down: %s", sees());
 }
-/* a new gadget in a car nobody has a file for: what it says of itself lies over the page like a program's notice, but no program takes it away, and it doesn't stay before a driver who drives off */
 static void phone_there(hana_snap_t *s, const void *x) { (void)x; s->muse = true; }
+static void first_use(void) {
+    soon("[first: 1 / 4", 2, "the first screen shows the search, not a gauge");
+    hana_adapter_target("Saved OBD", false);
+    soon("Trying the saved adapter", 1, "trying a previous adapter");
+    check(saw("Saved OBD") && !saw("Adapter found"), "a saved name isn't evidence of discovery");
+    hana_adapter_target("OBDII", true);
+    soon("Adapter found", 1, "the selected adapter has been found");
+    check(saw("OBDII") && saw("2 / 4"), "the new name is visible: %s", sees());
+    soon("[first: 3 / 4", 15, "the gadget checks the car");
+    soon("Connect your phone", 40, "without a phone there is a way forward");
+    check(saw("Use the standard meter") && !saw(" / Talk / "), "no Talk button without a phone: %s", sees());
+    tap(160, 144);
+    check(!s_mic && saw("[first:"), "a hidden Talk button cannot be tapped");
+    hana_update(phone_there, NULL);
+    soon(" / Talk / ", 2, "a connected phone and a parked car allow a voice request");
+    check(saw("4 / 4") && saw("Create with Muse") && saw("Use the standard meter"), "both choices on the same screen: %s", sees());
+    tap(160, 144);
+    check(s_mic == 1, "one tap on Talk starts one conversation");
+    talk(HANA_TALK_LISTENING); pass(.2);
+    check(saw("[talk:"), "conversation covers the guide: %s", sees());
+    talk(HANA_TALK_IDLE); pass(.2);
+    phone_waits(); pass(.2);
+    check(saw("[approve"), "a pairing request covers the guide");
+    hana_ui_link_state(LED_STATE_IDLE); pass(.2);
+    use_standard();
+    check(s_mic == 1, "choosing the default does not open the microphone again");
+}
+
+/* a new gadget in a car nobody has a file for: what it says of itself lies over the page like a program's notice, but no program takes it away, and it doesn't stay before a driver who drives off */
 static void a_new_car(void) {
     hana_update(phone_there, NULL);
     soon("[alert: A new car / 17 values so far", 60, "the first meeting");
@@ -616,6 +670,7 @@ static void alert_on_the_motor(void) {
 static const char WATCH[] = "const had = {}; let n = 0; function update() { for (const k of ['soc', 'dash', 'temp', 'range', 'odo', 'soh', 'v12', 'outside', 'cells', 'gear']) {"
     " const there = k === 'gear' ? car.gear !== '' : !isNaN(car[k]); if (there) had[k] = 1; else if (had[k] && car.live) hana.put({lost: k + ' ' + ++n}); } hana.put({seen: Object.keys(had).length}); }";
 static void nothing_flickers(void) {
+    use_standard();
     int told = 0, gone = 0;
     bool had[4] = {false};
     char bad[900] = "";
@@ -658,6 +713,7 @@ static void turned_away(void) {
 }
 /* switched off, and the battery's computer falls asleep first. In the evening somebody wants to know how much is left */
 static void evening(void) {
+    use_standard();
     at(30); drive(60); charge(47.2); pass(60); ready(); pass(8);
     car_set("797", "221304", "62130400fe");
     car_ill("79B", 's', NULL); pass(35);
@@ -668,6 +724,8 @@ static void evening(void) {
 }
 
 static const struct { const char *name; void (*before)(void); void (*play)(void); } SCENES[] = {
+    {"first_use", NULL, first_use},
+    {"first_strip", NULL, first_edge_gesture}, {"first_edge", no_strip, first_edge_gesture},
     {"old_news", NULL, old_news}, {"newest_notice", NULL, newest_notice}, {"one_for_both", as_0_5_0_left_it, one_for_both}, {"sly", NULL, sly}, {"turned_away", NULL, turned_away}, {"evening", NULL, evening},
     {"strange_finger", NULL, strange_finger}, {"strange_driver", petrol, strange_driver}, {"unknown_touch", petrol_no_touch, unknown_touch}, {"parked_question", petrol, parked_question}, {"approval", NULL, approval},
     {"setting_up_again", NULL, setting_up_again}, {"without_a_strip", no_strip, without_a_strip}, {"alert_in_a_talk", NULL, alert_in_a_talk}, {"alert_under_the_question", petrol, alert_under_the_question}, {"two_alerts", NULL, two_alerts}, {"touched_away", NULL, touched_away}, {"a_new_car", NULL, a_new_car}, {"over_a_dim_page", NULL, over_a_dim_page},

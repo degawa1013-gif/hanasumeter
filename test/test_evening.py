@@ -207,12 +207,26 @@ class Glass(unittest.TestCase):
 
     MOVED = f"0 ready;180 switchoff;186 silent;200 link0;{MOVE} swap %s/rav4.txt;{MOVE} drive 0;{MOVE + 5} link1"
 
+    def test_first_screen_only_while_parked(self):
+        seen = self.go("leaf", "0 ready;35 drive 60;85 ready;115 tap 160 206", 150, FOUND="leaf", PHONE="1")
+        self.assertTrue(any("OBDを探しています" in text for _, text in seen))
+        self.assertTrue(any("車種を確認中" in text for _, text in seen))
+        for start, end in ((25, 35), (105, 115)):
+            parked = self.between(seen, start, end)
+            self.assertTrue(parked and all("車とつながりました" in s and " / 話す / 標準で始める" in s for s in parked), parked)
+        for start, end, state in ((55, 80, "走行中"), (120, 150, "停車中")):
+            gauge = self.between(seen, start, end)
+            self.assertTrue(gauge and all(s.startswith("[gauge: " + state) and "残量" in s for s in gauge), gauge[:3])
+
     def test_the_evening_on_the_glass(self):
         """the gadget has been dark on the way. As soon as the RAV4's socket has power it shows what it is doing, and within a minute the car's values; that it stands while it stands, and nothing an engine car can't have"""
         for year in ("2006", "2019"):
             with self.subTest(year):
                 e = self.rav4(year)
-                seen = self.go("leaf", self.MOVED % self.d, MOVE + int(e.seconds) + 60, FOUND="leaf")
+                plan = self.MOVED.replace("0 ready;", "0 ready;30 tap 160 206;") % self.d
+                seen = self.go("leaf", plan, MOVE + int(e.seconds) + 60, FOUND="leaf")
+                self.assertTrue(any("標準で始める" in s for s in self.between(seen, 25, 30)))
+                self.assertTrue(all(s.startswith("[gauge: 停車中") for s in self.between(seen, 31, 40)))
                 self.assertIn("[dark]", self.between(seen, MOVE - 2, MOVE), "nobody has touched it for two minutes")
                 self.assertNotIn("[dark]", self.between(seen, MOVE + 2.5, MOVE + e.off_at), "it lights up with the power")
                 first = next(t for t, s in seen if t > MOVE and "車速 0 " in s and "(dim)" not in s)

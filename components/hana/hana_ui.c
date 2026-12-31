@@ -707,6 +707,7 @@ static bool update_first(const hana_snap_t *s, bool own, bool web) {
 static void task(void *arg) {
     (void)arg;
     int bright = -1, x0 = 0, y0 = 0, lx = 0, ly = 0, ticks = 0;
+    bool first_edge = false;               /* a swipe from the edge can start on the standard-meter button */
     bool down = false, held = false;       /* held: 押したことを Muse の画面に渡している */
     bool yes = false, setup = false;       /* the finger that is down approves the phone / began at the place for setting up again */
     bool usb = true, custom_seen = false;   /* USB power and the first visible custom screen */
@@ -728,7 +729,7 @@ static void task(void *arg) {
         if (touch && !down) {
             bool lit = now - seen <= dim_after, there = info && lit && setup_place(x, y);
             t0 = 0;                          /* for most of what follows it is enough that a finger has come down */
-            held = yes = setup = false;
+            first_edge = held = yes = setup = false;
             if (s_question) {                /* nothing else reacts, and beside the button nothing happens */
                 bool read = now - s_question_from > READ_MS;
                 yes = read && s_question == PHONE;
@@ -736,9 +737,12 @@ static void task(void *arg) {
             } else if (talk != HANA_TALK_IDLE) { if (own && talk != HANA_TALK_THINKING) hana_talk_press(); }
             else if (s_shown >= 0) s_tap = now - s_shown_from > READ_MS;
             else if (!lit) s_tap = true;
-            else if (first_shown) {
+            else if (first_shown && y < HANA_H) {  /* keep the talk strip below the LCD active */
                 seen = now;
-                if (own && !web && x >= FIRST_X && x < FIRST_X + FIRST_W) {
+                if (own && !hana_hw()->strip && y >= HANA_H - 24) {
+                    first_edge = true;
+                    t0 = now; x0 = lx = x; y0 = ly = y;
+                } else if (own && !web && x >= FIRST_X && x < FIRST_X + FIRST_W) {
                     if (y >= DEFAULT_Y && y < DEFAULT_Y + DEFAULT_H) {
                         hana_first_done();
                         s_page = 0;
@@ -758,7 +762,7 @@ static void task(void *arg) {
             }
         } else if (touch && t0 && own && !hana_hw()->strip && y0 >= HANA_H - 24 && y0 - y > 60 && abs(x - x0) < y0 - y) {   /* 帯の無い機種: 下の縁から上へ払う = 話す */
             if (held) hana_prog_touch(2, x, y);
-            hana_talk_press();
+            if (!first_edge || (first_shown && !s_question && s_shown < 0 && talk == HANA_TALK_IDLE)) hana_talk_press();
             t0 = 0;
         } else if (touch && t0) {
             if (held && (abs(x - lx) > 2 || abs(y - ly) > 2) && y < 240) hana_prog_touch(1, x, y);
@@ -769,7 +773,16 @@ static void task(void *arg) {
             if (held) hana_prog_touch(2, lx, ly < 240 ? ly : 239);
             seen = now;
             /* なぞって使う画面では、さっとはらったときだけページを送る */
-            if (abs(dx) > SWIPE && abs(dx) > abs(dy) * 2 && now >= t0 && now - t0 < (held && hana_prog_drags() ? 300 : 900)) hana_ui_step(dx < 0 ? 1 : -1);
+            if (first_edge) {
+                /* Only a tap, never the start of Talk, opts out of the guide. */
+                if (first_shown && !web && !s_question && s_shown < 0 && talk == HANA_TALK_IDLE &&
+                    abs(dx) < TAP && abs(dy) < TAP && x0 >= FIRST_X && x0 < FIRST_X + FIRST_W &&
+                    y0 >= DEFAULT_Y && y0 < DEFAULT_Y + DEFAULT_H) {
+                    hana_first_done();
+                    s_page = 0;
+                    drawn = 0;
+                }
+            } else if (abs(dx) > SWIPE && abs(dx) > abs(dy) * 2 && now >= t0 && now - t0 < (held && hana_prog_drags() ? 300 : 900)) hana_ui_step(dx < 0 ? 1 : -1);
             else if (now >= t0 && abs(dx) < TAP && abs(dy) < TAP) { if (held) hana_prog_touch(3, x0, y0); else s_tap = true; }
             t0 = 0;
         }

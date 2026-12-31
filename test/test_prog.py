@@ -69,6 +69,8 @@ class Whole(unittest.TestCase):
             return look(pathlib.Path(w) / "fs/q")
 
     # who may touch what
+    def test_first_connection(self): self.go("first_use")
+    def test_first_screen_voice_gestures(self): self.go("first_strip"); self.go("first_edge")
     def test_a_program_is_no_finger(self): self.go("strange_finger"); self.go("strange_driver", "petrol")
     def test_a_touch_chip_nobody_knows(self): self.go("unknown_touch", "petrol")
     def test_a_question_has_to_be_readable(self): self.go("parked_question", "petrol"); self.go("approval")
