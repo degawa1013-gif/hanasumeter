@@ -16,10 +16,39 @@
 <noscript>JavaScriptを有効にして、PCのChromeまたはEdgeで開いてください。 Enable JavaScript in desktop Chrome or Edge.</noscript>
 <p id="loading" role="status">準備中… / Loading…</p>
 <section id="choose" class="pane" hidden>
-  <div class="intro">
-    <div class="kick">NISSAN LEAF <span>ZE1 · 40 kWh</span></div>
-    <h1 tabindex="-1" data-en="Customize your dashboard by talking to Muse">Museに話しかけて、メーターを自分好みに</h1>
-    <p class="lead" data-en="Choose the readings, layout and colors with your voice. No coding required.">項目も配置も色も、コードを書かずに変えられます。</p>
+  <div class="shelfHero">
+    <h1 tabindex="-1" data-en="Which one will you make?">どれから、つくる？</h1>
+    <div class="shelfScene">
+      <img src="shelf.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      <button class="meter" type="button" aria-haspopup="dialog">
+        <canvas width="640" height="480" aria-hidden="true"></canvas>
+        <span data-en="Battery temperature lab">電池温度ラボ</span>
+        <span data-en="Plot the last 30 minutes of my Leaf’s three battery temperature sensors in different colors. Put the current readings below the graph and the difference between the highest and lowest at the top.">リーフの電池温度をセンサーごとに3色の折れ線で見せて。直近30分のグラフの下に今の温度を並べて、右上に最高と最低の差を出して。</span>
+      </button>
+      <button class="meter" type="button" aria-haspopup="dialog">
+        <canvas width="640" height="480" aria-hidden="true"></canvas>
+        <span data-en="Power and regen">回生と出力のアナログ計</span>
+        <span data-en="Give me a red needle for power and regen, with speed in big digits at the center. Put small dials for charge and battery temperature in the bottom corners.">回生と出力を赤い針で見せて。真ん中に車速を大きく、左下に電池残量、右下に電池温度の小さなメーターをつけて。</span>
+      </button>
+      <button class="meter" type="button" aria-haspopup="dialog">
+        <canvas width="640" height="480" aria-hidden="true"></canvas>
+        <span data-en="Pixel sunset">夕焼けのドット絵</span>
+        <span data-en="Draw a pixel art sunset over the sea. Make the reflection shimmer and show just the charge and battery temperature in big white digits across the sky.">海に沈む夕日をドット絵で描いて。水面をきらきらさせて、空のところに電池残量と電池温度だけ、白い数字で大きく並べて。</span>
+      </button>
+    </div>
+    <div class="shelfActions">
+      <button class="shelfStart" type="button"><span data-en="Set up">セットアップ</span><svg width="36" height="32" viewBox="0 0 36 32" fill="none" aria-hidden="true"><path d="M3 16h29M20 4l12 12-12 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg></button>
+      <button id="shelfWatch" type="button" data-jump="0" aria-haspopup="dialog"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M1 3Q1 0 4 1.5l15 9q2 1.5 0 3l-15 9Q1 24 1 21Z"/></svg><span data-en="Watch video">動画を見る</span></button>
+    </div>
+    <div class="shelfHint">
+      <span data-en="Select a display for a closer look and a Muse prompt. Sample readings.">各画面を選ぶと、Museへの頼み方が見られます。数値はサンプルです。</span>
+      <button type="button" id="motion"></button>
+    </div>
+  </div>
+  <div class="setupOverview">
+  <div class="intro" id="setupModels" tabindex="-1">
+    <h2><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 24v12M17 15v30M30 4v52M43 15v30M56 24v12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"/></svg><span data-en="Customize your dashboard by talking to Muse">Museに話しかけて、メーターを自分好みに</span></h2>
+    <p class="lead" data-en="Choose what you see on your Nissan Leaf ZE1’s extra display. Change the readings, layout and colors with your voice. No code needed.">日産リーフ ZE1の追加メーターに、見たい情報を、見たい場所に。項目も配置も色も、コードを書かずに変えられます。</p>
   </div>
   <div id="filmHome">
     <figure id="tour">
@@ -39,7 +68,7 @@
     </figure>
   </div>
   <div class="picker">
-    <p data-en="To install, select the model on the back of your M5Stack.">M5Stackの裏面にある機種名を選んでください。</p>
+    <p data-en="To install, select the model on the back of your M5Stack.">M5Stackの裏面と同じ機種を選んでください。</p>
     <p hidden class="trial" id="chooseFirst" role="status" data-en="Select your model below before installing.">書き込む機種を下から選んでください。</p>
     <div class="models">
       <button data-board="core2"><span class="mini two" aria-hidden="true"></span><span><strong>Core2</strong><small>v1.0 · v1.1 · v1.3 · AWS</small></span><i>→</i></button>
@@ -78,7 +107,32 @@
     </figcaption>
   </figure>
   </div>
+  </div>
 </section>
+<dialog id="meterDetail" aria-labelledby="meterTitle">
+  <div class="meterHead">
+    <h2 id="meterTitle" aria-live="polite"></h2>
+    <button type="button" id="meterClose" autofocus data-en="Close ×">閉じる ×</button>
+  </div>
+  <div class="meterContent">
+    <div class="meterPreview">
+      <canvas id="meterLarge" width="960" height="720" aria-hidden="true"></canvas>
+      <div class="meterNav">
+        <button id="meterPrev" type="button" data-en="← Prev">← 前へ</button>
+        <span id="meterCount"></span>
+        <button id="meterNext" type="button" data-en="Next →">次へ →</button>
+      </div>
+    </div>
+    <div class="meterWords">
+      <strong data-en="Ask Muse">Museへの頼み方</strong>
+      <p id="meterPrompt"></p>
+      <button type="button" id="meterCopy" data-en="Copy prompt">頼み方をコピー</button>
+      <div role="status" id="meterCopied"></div>
+      <small data-en="Illustration with sample readings. Your screen will vary with your car’s data and what Muse creates.">数値はサンプルです。実際の画面は、車から取得できるデータやMuseの作り方によって変わります。</small>
+      <button class="shelfStart" type="button" data-en="Go to setup →">セットアップへ →</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="tourDialog" aria-labelledby="filmTitle">
   <div class="filmHead"><strong id="filmTitle" data-en="Setup video">セットアップ動画</strong><button class="link" id="closeTour" data-en="Close ×">閉じる ×</button></div>
 </dialog>

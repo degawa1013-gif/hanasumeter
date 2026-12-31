@@ -67,7 +67,7 @@
   modal.addEventListener('cancel', e => { e.preventDefault(); stopFilm(); });
   for (const b of all('[data-jump]')) b.onclick = () => {
     if (busy()) return;
-    if (stage !== 'choose' && !modal.open) {
+    if ((stage !== 'choose' || b.id === 'shelfWatch') && !modal.open) {
       modal.append(tour);
       modal.showModal();
     }
@@ -228,6 +228,7 @@
     board=choice(model);
     stopFilm();
     stage=target;
+    document.body.classList.toggle('onShelf', stage==='choose');
     prepareFilm(); updateStep();
     showExample();
     for(const el of all('.pane')) el.hidden=el.id!==stage;

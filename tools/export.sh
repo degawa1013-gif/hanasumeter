@@ -44,8 +44,8 @@ text = {".vtt", ".md", ".txt", ".py", ".sh", ".js", ".mjs", ".c", ".h", ".inc", 
 KNOWN = {".png", ".jpg", ".webp", ".woff2", ".gcda"}             # pictures, fonts, the profile of the JavaScript engine. Anything else that turns up stops the export until somebody has looked at it
 # Only the two reviewed encodes may ship. No private recordings or raw captures.
 TOURS = {
-    "installer/setup.en.mp4": "5c262aa383fef7830585932e5893d6cd6b718cba92a17fcbc022053a25ba5672",
-    "installer/setup.ja.mp4": "e1a638ff98c8cdb2e86d04457e6bb1523ee099f42c453ed4352e910c3ad2ccfa",
+    "installer/setup.en.mp4": "afc7832b72676c68119af0b8bd6756d625460041019db30569d0508f6bf06425",
+    "installer/setup.ja.mp4": "7f588867f5e2887dc9d4732eee6560eaa7a89e1df78edb337d99941fb517ae95",
 }
 FONTS = "components/canvas/fonts/fonts.bin"                    # the only .bin that belongs here: a backup.bin of a gadget holds its token, its pairing and the last drives
 plan = pathlib.Path("PLAN.md")                                  # words only this folder knows, one to a line of its block "private words": where somebody lives, names, folders. A published copy has neither

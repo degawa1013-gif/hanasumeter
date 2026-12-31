@@ -24,7 +24,7 @@ def add_guide(out, stamp, change, say):
     check_builds(out)
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}|local", stamp):
         raise ValueError("Invalid installer asset version")
-    for name in ("start.js", "start.css", "pair.png", "core2-usb.js", "usb-guide.js", "approve.png"):
+    for name in ("start.js", "start.css", "shelf.css", "shelf.js", "shelf.webp", "pair.png", "core2-usb.js", "usb-guide.js", "approve.png"):
         (out / name).write_bytes((HERE / name).read_bytes())
     for language in ("ja", "en"):
         for ext in ("jpg", "mp4", "vtt"):
@@ -185,11 +185,14 @@ document.dispatchEvent(new Event("hana-ready"));
     # This image contains only the public URL. Never direct users of a fork to the original.
     guide = change(guide, 'id="scan"', 'id="scan" data-base="https://degawa1013-gif.github.io/hanasumeter/"', 'guide.html')
     guide = change(guide, 'src="pair.png"', f'src="pair.png?v={stamp}"', 'guide.html')
+    guide = change(guide, 'src="shelf.webp"', f'src="shelf.webp?v={stamp}"', 'guide.html')
     header = re.sub(r'<title>[^<]*</title>', '<title>ハナスメーター｜リーフに取り付ける · M5Stack setup</title>', header)
     header = change(header, '<!-- Changed for ', '<!-- Guided setup added. Changed for ', 'SDK attribution')
     header = change(header, '</head>', f'''  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Museに話しかけて、リーフ ZE1の追加メーターを自分好みに。M5Stackに表示する項目や配置、色をコードを書かずに変えられます。">
   <link rel="stylesheet" href="start.css?v={stamp}">
+  <link rel="stylesheet" href="shelf.css?v={stamp}">
   <script type="module" src="start.js?v={stamp}"></script>
+  <script type="module" src="shelf.js?v={stamp}"></script>
 </head>''', 'guide head')
     index.write_text(header + '  <main>\n' + guide + '\n    <footer class="note">' + tail)
