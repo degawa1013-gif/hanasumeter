@@ -8,11 +8,13 @@
 - 車とスマホの Muse をつなぎ、停車して P に入れた状態で、メーターの同じ場所を素早く2回タップします。「標準メーターに戻して」と頼めます。ダブルタップだけで画面や設定が消えることはありません。
 - 「話す」ボタンや Core2 の液晶下の帯は1回で使えます。CoreS3 では下端から上にスワイプしても話せます。ダブルタップが使えるときは、通常のタップの反応に最大約0.4秒かかります。
 
-模擬リーフで確認しました。配布ファイルの実機書き込みと実車走行は未確認です。日産リーフ ZE1 での 553 km の走行記録は 0.5.0 のものです。
+通常の返事は、届いた音声を本体にためてから再生します。声が小さくなったときに無音を足す処理を外しました。通信が不安定なときは、話し始めるまでに数秒かかることがあります。
+
+ダブルタップは模擬リーフで、音声の途切れ対策は模擬通信で確認しました。配布ファイルの実機書き込みと実車走行は未確認です。日産リーフ ZE1 での 553 km の走行記録は 0.5.0 のものです。
 
 **Hanasumeter 0.6.2 preview** · [Update the device](https://degawa1013-gif.github.io/hanasumeter/) to start a conversation from an existing custom meter. Park in P, connect the car and Muse on the phone, then tap the same spot twice quickly. Ask Muse to restore the standard meter if needed. The gesture alone does not reset anything. Talk and the Core2 strip still take a single tap. On CoreS3 you can also swipe up from the bottom. A single click may take about 0.4 seconds while double-tap is available.
 
-Tested with a simulated Leaf. The distribution build has not been verified on hardware or on the road. The 553 km Nissan Leaf ZE1 drive used 0.5.0.
+Spoken replies now buffer before playback, without adding silence during quiet syllables. An uneven connection can delay the first word by several seconds. Tested with a simulated Leaf and simulated gaps in audio delivery. The distribution build has not been verified on hardware or on the road. The 553 km Nissan Leaf ZE1 drive used 0.5.0.
 
 ## 0.6.1 (2026-12-31)
 

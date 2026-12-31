@@ -12,63 +12,70 @@ index 35478a2..daeb955 100644
          help
              Runs the board as a musegadgets BLE gadget and nothing else:
 diff --git a/esp32/components/muse_gadget_ble/mg_play.c b/esp32/components/muse_gadget_ble/mg_play.c
-index 1acbff9..00cbf27 100644
+index 1acbff9..af865ba 100644
 --- a/esp32/components/muse_gadget_ble/mg_play.c
 +++ b/esp32/components/muse_gadget_ble/mg_play.c
-@@ -566,6 +566,12 @@ static uint32_t silence(mg_play_t *p, uint32_t chunk_us)
+@@ -399,6 +399,10 @@ bool mg_play_write(mg_play_t *p, const uint8_t *data, size_t len)
+         p->st.writes_dropped++;
+         return false;
+     }
++    if (!p->len && !p->keep_open && !p->live_us) {
++        p->reply_at_us = p->st.clock_us;
++        p->starve_us = 0;   /* late first bytes: the sender is active again */
++    }
+     uint32_t tail = (p->head + p->len) % p->size;
+     size_t first = p->size - tail < len ? p->size - tail : len;
+     memcpy(p->buf + tail, data, first);
+@@ -566,6 +570,21 @@ static uint32_t silence(mg_play_t *p, uint32_t chunk_us)
      return 0;
  }
  
-+uint32_t mg_play_refills;     /* leaf: pauses to refill, all replies */
-+static bool s_refill;
-+bool mg_play_quiet;
-+uint32_t mg_play_stretched_ms;
-+static uint32_t s_stretch_us;
++/* Only ordinary spoken replies. A stop with keep moves straight to DRAINING,
++ * so even a very short complete reply plays immediately. Never pause on a
++ * sample's amplitude. Only the initial fill and an actual underrun may wait. */
++uint32_t mg_play_refills;
++static bool wait_for_reply(const mg_play_t *p, uint32_t at)
++{
++    if (!p->len) return true;
++    uint32_t age = at - p->reply_at_us;
++    /* A slow sender needs more reserve. Leave room for another BLE write.
++     * Idle and wall-clock limits also cover a missing end marker. */
++    uint32_t target = age > p->buffered_us + 250000 ? 4800000 : 2600000;
++    return p->buffered_us < target && p->len < p->size - p->size / 8 &&
++           at - p->write_clock_us < 2400000 && age < 6500000;
++}
 +
  size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
  {
      /* The stream's clock: this chunk starts at `at`, whatever it holds. */
-@@ -600,9 +606,27 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
-             }
-         }
-         p->state = MG_PLAY_PLAYING;
-+        s_refill = false;
+@@ -575,9 +594,9 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
+     }
+     switch (p->state) {
+     case MG_PLAY_PREBUFFER:
+-        /* Only at the start: a gap later is concealed, never re-buffered. On a link that isn't active
+-         * the start is 150 ms, or the clip's end of data when it's shorter (no data for 100 ms). */
+-        if (p->len < p->size / 2) {
++        if (!p->keep_open && !p->live_us) {
++            if (wait_for_reply(p, at)) return silence(p, chunk_us);
++        } else if (p->len < p->size / 2) {
+             bool slow = p->slow_link && !p->keep_open && !p->live_us;   /* a live stream paces live */
+             /* Adaptive start: a reply outside a call starts at start_us; a call's at 30 ms. */
+             uint32_t need = slow ? MG_PLAY_SLOW_START_US : p->keep_open ? MG_PLAY_PREBUFFER_US
+@@ -603,6 +622,12 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
          p->play_at_us = at;   /* the reply's first audio: its first second counts from here */
          break;
      case MG_PLAY_PLAYING:
-+        if (s_refill) {
-+            if (p->buffered_us < MG_PLAY_REFILL_US && p->len < p->size / 2 &&
-+                !(p->len && at - p->write_clock_us >= MG_PLAY_REFILL_END_US)) {
-+                return silence(p, chunk_us);
-+            }
-+            s_refill = false;
-+        }
-+        if (!mg_play_quiet) {
-+            s_stretch_us = 0;
-+        } else if (!p->keep_open && !p->live_us && !p->starving && p->len && p->buffered_us < MG_PLAY_STRETCH_BELOW_US &&
-+                   s_stretch_us < MG_PLAY_STRETCH_MAX_US && at - p->write_clock_us < MG_PLAY_REFILL_END_US) {
-+            s_stretch_us += chunk_us;
-+            mg_play_stretched_ms += chunk_us / 1000;
-+            p->st.silence_us += chunk_us;
-+            return 0;   /* silence, not concealment: it isn't starving */
++        if (!p->keep_open && !p->live_us && p->starving && !p->flushed &&
++            at - p->gap_at > MG_PLAY_CONCEAL_MAX_US && p->len) {
++            if (wait_for_reply(p, at)) return silence(p, chunk_us);
++            mg_play_refills++;
 +        }
 +        break;
      case MG_PLAY_DRAINING:
          break;
      default:
-@@ -718,6 +742,10 @@ size_t mg_play_pop(mg_play_t *p, uint8_t *out, size_t cap, uint32_t chunk_us)
-     if (!p->starving) {
-         p->starving = true;
-         p->gap_at = at;
-+        if (!p->keep_open && !p->live_us) {
-+            s_refill = true;
-+            mg_play_refills++;
-+        }
-     }
-     return silence(p, chunk_us);
- }
 diff --git a/esp32/components/muse_gadget_ble/mg_play.h b/esp32/components/muse_gadget_ble/mg_play.h
-index d24ae25..81c7db2 100644
+index d24ae25..393c158 100644
 --- a/esp32/components/muse_gadget_ble/mg_play.h
 +++ b/esp32/components/muse_gadget_ble/mg_play.h
 @@ -51,7 +51,7 @@
@@ -89,25 +96,23 @@ index d24ae25..81c7db2 100644
  /*
   * Adaptive start: per connection, a reply
   * outside a Live call starts at mg_play_t.start_us held, MG_PLAY_PREBUFFER_US
-@@ -85,6 +85,17 @@
+@@ -85,6 +85,7 @@
  #define MG_PLAY_START_STEP_UP_US 20000
  #define MG_PLAY_START_STEP_DOWN_US 10000
  #define MG_PLAY_SLOW_END_US 100000
-+/* leaf: a reply that ran dry waits until it holds this much again (or no data came for MG_PLAY_REFILL_END_US):
-+ * one short pause instead of a stutter. Not for Live calls or live-paced streams. */
-+#define MG_PLAY_REFILL_US 600000
-+#define MG_PLAY_REFILL_END_US 300000
 +extern uint32_t mg_play_refills;
-+/* leaf: while less than this is held, a gap between words (mg_play_quiet, set by the speaker's owner) is stretched
-+ * by up to MG_PLAY_STRETCH_MAX_US, so the audio still on its way catches up unheard. */
-+#define MG_PLAY_STRETCH_BELOW_US 700000
-+#define MG_PLAY_STRETCH_MAX_US 180000
-+extern bool mg_play_quiet;
-+extern uint32_t mg_play_stretched_ms;
  #define MG_PLAY_CHUNK_US 10000             /* what the playback task pops, decodes and writes at a time */
  #define MG_PLAY_CONCEAL_MAX_US 60000       /* a gap concealed this long, then silence until data */
  #define MG_PLAY_DEPTH_UNKNOWN UINT32_MAX   /* mg_play_t.out_us: the output path's depth isn't known */
-@@ -498,7 +509,7 @@ int mg_play_format_trimmed(char *out, size_t cap, uint32_t dropped, uint32_t rep
+@@ -221,6 +222,7 @@ typedef struct {
+     uint32_t starve_us;
+     bool keep_open;             /* a Live call's stream: never ended for want of data (MG_PLAY_IDLE_US) */
+     bool slow_link;             /* set by the owner: the link isn't active, a stream starts at MG_PLAY_SLOW_START_US */
++    uint32_t reply_at_us;       /* first bytes at start or after starvation, ordinary replies only */
+     uint32_t write_clock_us;    /* clock_us at the stream's latest write (the slow start's end of data) */
+     /* mg_stream_audio_flush: the playback task discards its FIFO and resets
+      * its decoder when flush_seq moves; flushed until the next audio (no
+@@ -498,7 +500,7 @@ int mg_play_format_trimmed(char *out, size_t cap, uint32_t dropped, uint32_t rep
  #define MG_PLAY_TRIM_EVERY_MIN 250        /* up to one in 250 (0.4 %) */
  #define MG_PLAY_TRIM_SPAN 32              /* samples one trim is spread over */
  #define MG_PLAY_REPAY_EVERY 240           /* repaying a gap: one sample in 240 (~0.4 %) ... */

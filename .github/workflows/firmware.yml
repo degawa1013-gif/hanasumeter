@@ -1,8 +1,8 @@
 # The real firmware in Espressif's emulator: does it build, start, draw, and read a car nobody has told it about? What only happens with two cores and real timing shows here and in no other test.
 name: firmware
 on:
-  push: { branches: ['**'], paths: ['components/**', 'test/boards/**', 'test/othercar.py', 'build.sh', 'CMakeLists.txt', 'sdkconfig.*', 'partitions.csv', 'sdk-ble.patch', 'tools/pack.py', 'tools/room.py', 'dependencies.lock.*', 'test/test_register.py', '.github/workflows/firmware.yml'] }
-  pull_request: { paths: ['components/**', 'test/boards/**', 'test/othercar.py', 'build.sh', 'CMakeLists.txt', 'sdkconfig.*', 'partitions.csv', 'sdk-ble.patch', 'tools/pack.py', 'tools/room.py', 'dependencies.lock.*', 'test/test_register.py', '.github/workflows/firmware.yml'] }
+  push: { branches: ['**'], paths: ['components/**', 'test/boards/**', 'test/othercar.py', 'build.sh', 'CMakeLists.txt', 'sdkconfig.*', 'partitions.csv', 'sdk-ble.patch', 'tools/pack.py', 'tools/room.py', 'dependencies.lock.*', 'test/test_register.py', 'test/reply.c', 'test/reply.sh', '.github/workflows/firmware.yml'] }
+  pull_request: { paths: ['components/**', 'test/boards/**', 'test/othercar.py', 'build.sh', 'CMakeLists.txt', 'sdkconfig.*', 'partitions.csv', 'sdk-ble.patch', 'tools/pack.py', 'tools/room.py', 'dependencies.lock.*', 'test/test_register.py', 'test/reply.c', 'test/reply.sh', '.github/workflows/firmware.yml'] }
 permissions: { contents: read }
 jobs:
   emulator:
@@ -20,6 +20,8 @@ jobs:
           . "$IDF_PATH/export.sh" >/dev/null && python3 -m pip install pillow numpy
       - name: the firmware, with stand-ins for chips and radio
         run: . "$IDF_PATH/export.sh" >/dev/null && ./build.sh
+      - name: play the same reply over uneven and stalled links
+        run: bash test/reply.sh
       - name: what it tells Muse about its commands still fits
         run: MUST_RUN=1 python3 test/test_register.py
       - name: a Core2, alone

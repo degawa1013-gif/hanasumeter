@@ -1,6 +1,8 @@
 # Bluetooth 版: Wi-Fi を使わず、スマホの Muse アプリが中継する。sdkconfig.hana のあとに読む。
 CONFIG_HOMEHUB_BLE_PERSISTENT=n
 CONFIG_MUSE_GADGET_BLE_AUDIO=y
+# Use PSRAM to absorb phone delivery gaps before speaking.
+CONFIG_MUSE_GADGET_BLE_PLAY_BUFFER=65536
 CONFIG_MUSE_GADGET_BLE_STANDALONE=y
 CONFIG_MUSE_GADGET_BLE_SESSION=y
 CONFIG_MUSE_GADGET_BLE_LC3=n

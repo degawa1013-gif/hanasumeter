@@ -366,8 +366,7 @@ hana_talk_t hana_talk_state(int *level) {
 static int64_t s_until;            /* 考え中・失敗の表示をやめる時刻 */
 static TaskHandle_t s_task;
 static atomic_int s_assistant = -1;
-extern uint32_t mg_play_refills, mg_play_stretched_ms;   /* sdk-ble.patch */
-extern bool mg_play_quiet;
+extern uint32_t mg_play_refills;   /* sdk-ble.patch */
 static uint32_t s_refills;
 
 static void state(hana_talk_t t, int for_ms) {
@@ -382,10 +381,6 @@ bool hana_voice_speaker(const int16_t *pcm, size_t n) {
     static int64_t last;
     static int16_t b[CHUNK];
     int64_t t = esp_timer_get_time();
-    /* 今鳴らした分が言葉の切れ目か（SDK 側が、ためが少なければここで少し待つ） */
-    int peak = 0;
-    for (size_t i = 0; i < n; i++) if (abs(pcm[i]) > peak) peak = abs(pcm[i]);
-    mg_play_quiet = peak < 500;
     if (!last || t - last > 1000000) hana_loud_reset(&loud);   /* 新しい返事 */
     last = t;
     int v = volume();
@@ -633,11 +628,10 @@ static void talk_task(void *arg) {
         else if (a == mg_assistant_state_thinking && now == HANA_TALK_IDLE) state(HANA_TALK_THINKING, 60000);
         else if ((a == mg_assistant_state_done || a == mg_assistant_state_idle) && !mg_voice_audible()) state(HANA_TALK_IDLE, 0);
         if (mg_voice_audible()) {
-            if (now != HANA_TALK_SPEAKING) { ESP_LOGI(TAG, "reply is playing"); s_refills = mg_play_refills; mg_play_stretched_ms = 0; }
+            if (now != HANA_TALK_SPEAKING) { ESP_LOGI(TAG, "reply is playing"); s_refills = mg_play_refills; }
             state(HANA_TALK_SPEAKING, 0);
         } else if (now == HANA_TALK_SPEAKING) {
-            ESP_LOGI(TAG, "reply over: %u pause(s) to refill, gaps stretched %u ms", (unsigned)(mg_play_refills - s_refills),
-                     (unsigned)mg_play_stretched_ms);
+            ESP_LOGI(TAG, "reply over: %u pause(s) to refill", (unsigned)(mg_play_refills - s_refills));
             state(HANA_TALK_IDLE, 0);
         } else if (s_until && esp_timer_get_time() > s_until) {
             state(HANA_TALK_IDLE, 0);
