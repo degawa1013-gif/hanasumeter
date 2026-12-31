@@ -122,8 +122,8 @@ def main():
     (a.out / "boards.json").write_text(json.dumps([{k: b[k] for k in ("board", "name", "usb")} for b in BOARDS], indent=2) + "\n")
 
     en = f"{a.name}: installer"
-    lede = ("Install the 0.6.0 preview on an M5Stack with Chrome or Edge on a computer. This version has not been road-tested. The 553 km Nissan Leaf ZE1 drive used 0.5.0. No other car has been tested on the road. Independent project, unaffiliated with Meta, M5Stack or any car maker.",
-            "PC の Chrome または Edge から M5Stack に 0.6.0 試用版を書き込みます。この版は実車未走行です。日産リーフ ZE1 で 553 km 走行したのは 0.5.0 です。ほかの車種は実車未確認です。Meta、M5Stack、自動車メーカーとは関係のない個人の作品です。")
+    lede = ("Install the 0.6.1 preview on an M5Stack with Chrome or Edge on a computer. This version has not been road-tested. The 553 km Nissan Leaf ZE1 drive used 0.5.0. No other car has been tested on the road. Independent project, unaffiliated with Meta, M5Stack or any car maker.",
+            "PC の Chrome または Edge から M5Stack に 0.6.1 試用版を書き込みます。この版は実車未走行です。日産リーフ ZE1 で 553 km 走行したのは 0.5.0 です。ほかの車種は実車未確認です。Meta、M5Stack、自動車メーカーとは関係のない個人の作品です。")
     changed = f"Changed for {a.name}: names, texts and the list of boards"
     f = a.out / "index.html"
     t = f.read_text()

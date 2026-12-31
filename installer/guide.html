@@ -4,7 +4,7 @@
     <svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24a17 17 0 0 1 34 0" fill="none" stroke="#71c9ff" stroke-width="3" stroke-linecap="round"/><path fill="#87efdd" d="M7 25v-3h10L29 9l-7 13h9v3Z"/></svg>
     <span data-en="Hanasumeter">ハナスメーター</span>
   </a>
-  <span class="release" data-en="0.6.0 preview">0.6.0 試用版</span>
+  <span class="release" data-en="0.6.1 preview">0.6.1 試用版</span>
   <!--LANG-->
 </header>
 <nav class="steps" aria-label="Setup">
@@ -21,13 +21,23 @@
     <h1 tabindex="-1" data-en="Customize your dashboard by talking to Muse">Museに話しかけて、メーターを自分好みに</h1>
     <p class="lead" data-en="Choose the readings, layout and colors with your voice. No coding required.">項目も配置も色も、コードを書かずに変えられます。</p>
   </div>
-  <figure class="conversation">
-    <img id="exampleScreen" width="1216" height="672" alt="">
-    <figcaption>
-      <span data-en="Sample readings · Edits sped up">会話例（サンプル値・早送り）</span>
-      <button type="button" id="toggleExample" aria-controls="exampleScreen"></button>
-    </figcaption>
-  </figure>
+  <div id="filmHome">
+    <figure id="tour">
+      <div class="cinema">
+        <video id="film" playsinline preload="none" aria-label="Hanasumeter setup"></video>
+        <button type="button" id="watch" data-jump="0"><span aria-hidden="true">▶</span> <strong data-en="Watch setup">動画で見る</strong> <time>2:00</time></button>
+      </div>
+      <figcaption>
+        <div class="chapters">
+          <button data-jump="5"><time>0:05</time><span data-en="Install">書き込み</span></button>
+          <button data-jump="29"><time>0:29</time><span data-en="Pair">スマホ登録</span></button>
+          <button data-jump="64"><time>1:04</time><span data-en="Connect">車に接続</span></button>
+          <button data-jump="89"><time>1:29</time><span data-en="Design">画面を作る</span></button>
+        </div>
+        <small data-en="Core2 · Simulated USB and readings. Recreated iPhone UI and car.">Core2の操作例。USB通信と数値は模擬、Museと車内は再現です。</small>
+      </figcaption>
+    </figure>
+  </div>
   <div class="picker">
     <p data-en="To install, select the model on the back of your M5Stack.">M5Stackの裏面にある機種名を選んでください。</p>
     <p hidden class="trial" id="chooseFirst" role="status" data-en="Select your model below before installing.">書き込む機種を下から選んでください。</p>
@@ -57,10 +67,25 @@
     </ul>
     <a data-doc="parts" data-en="Check compatibility before buying ↗">購入前に対応機材を確認する ↗</a>
   </aside>
+  <div class="voiceExample">
+    <div><h2 data-en="Which reading should stand out?">いちばん見たい数字は？</h2>
+    <p data-en="Ask for a big charge percentage, then add battery temperature underneath. You can even change just the color of the digits.">「残量を大きくして、その下に電池温度を」<br>画面を見ながら「数字だけオレンジにして」と続けて頼めます。</p></div>
+  <figure class="conversation">
+    <img id="exampleScreen" width="1216" height="672" alt="">
+    <figcaption>
+      <span data-en="Sample readings · Edits sped up">会話例（サンプル値・早送り）</span>
+      <button type="button" id="toggleExample" aria-controls="exampleScreen"></button>
+    </figcaption>
+  </figure>
+  </div>
 </section>
+<dialog id="tourDialog" aria-labelledby="filmTitle">
+  <div class="filmHead"><strong id="filmTitle" data-en="Setup video">セットアップ動画</strong><button class="link" id="closeTour" data-en="Close ×">閉じる ×</button></div>
+</dialog>
 <section class="pane narrow" id="write" hidden>
   <p class="kick"><span id="modelName"></span><button class="link" data-go="choose" data-en="Change model">機種を変更</button></p>
   <h1 tabindex="-1" id="installTitle" data-en="Install from your computer">PCから本体に書き込む</h1>
+  <button class="link jump" data-jump="5" data-en="▶ Watch the PC steps · 0:05">▶ 書き込みを動画で見る　0:05</button>
   <div id="handoff" hidden>
     <p class="lead" id="handoffText" data-en="Open this link in Chrome or Edge on a computer. Your model is already selected.">このリンクをPCのChromeかEdgeで開くと、選んだ機種の書き込みから始められます。</p>
     <div class="box">
@@ -91,9 +116,10 @@
   </div>
 </section>
 <section id="pair" class="pane narrow" hidden>
+  <button class="link jump" data-jump="29" data-en="▶ Watch the phone steps · 0:29">▶ スマホの操作を動画で見る　0:29</button>
   <p id="delivered" class="success" role="status" hidden></p>
   <h1 tabindex="-1" data-en="Add your M5Stack to Muse">スマホのMuseに登録する</h1>
-  <p class="lead" data-en="Keep your M5Stack powered on. Turn on Bluetooth on your phone.">本体の電源を入れたまま、スマホのBluetoothをオンにします。</p>
+  <p class="lead" data-en="Keep the M5Stack powered on. On your phone, enable Bluetooth and switch to the Muse app.">本体の電源を入れたまま、スマホのBluetoothをオンにして、Museアプリを開きます。</p>
   <div class="box qr" id="scan" hidden>
     <img src="pair.png" width="126" height="126" alt="QR">
     <div><h2 data-en="Continue on your phone">ここからはスマホで</h2>
@@ -102,7 +128,9 @@
   <ol class="directions">
     <li><h2 data-en="Allow community devices">コミュニティのデバイスを許可</h2><p data-en="In Muse, go to Settings → Devices → Developer mode and enable “Allow community devices”.">Museの「設定 → デバイス → 開発者モード」で「コミュニティのデバイスを許可」をオンにします。</p></li>
     <li><h2 data-en="Tap + in Devices">「デバイス」に戻って＋を押す</h2><p data-en="Select your MuseGadget-XXXXXX. The final six characters vary by device.">一覧から自分の MuseGadget-XXXXXX を選びます。末尾の6文字は本体ごとに異なります。</p></li>
-    <li><h2 data-en="Confirm on the M5Stack">M5Stackの画面で承認</h2><p data-en="Tap the large button on the device for your own request. Check that it appears in your phone’s device list.">自分の登録要求を確認し、本体に出た大きなボタンをタップします。スマホの一覧に追加されたら次へ進んでください。</p></li>
+    <li><h2 data-en="Approve on the M5Stack">本体の緑のボタンで承認</h2><p data-en="First pairing may be in English. Only tap “Tap here to approve” for a request you just made.">初回は英語で表示されることがあります。自分で接続を始めたときだけ、本体の「Tap here to approve」を押します。</p>
+      <img class="approve" loading="lazy" width="320" height="240" src="approve.png" alt="Tap here to approve"></li>
+    <li><h2 data-en="Check permissions on your phone">スマホに戻って権限を確認</h2><p data-en="This can grant access to all of Muse’s features. Continue only if you trust the device and firmware. Once the device is listed, take the M5Stack and adapter to your car.">Museのすべての機能へのアクセスを許可する場合があります。本体とファームウェアを信頼できる場合だけ続けてください。デバイス一覧に追加されたら、本体とアダプタを持って車に乗ります。</p></li>
   </ol>
   <button class="button forward" data-go="car" data-en="Device added · Connect to the car →">登録できたので車につなぐ →</button>
   <details class="more"><summary data-en="Device missing from Muse?">本体が見つからないとき</summary>
@@ -113,25 +141,43 @@
 <section id="car" class="pane narrow" hidden>
   <div class="kick">NISSAN LEAF <span>ZE1 · 40 kWh</span></div>
   <h1 tabindex="-1" data-en="Connect while parked">停車中にリーフにつなぐ</h1>
+  <button class="link jump" data-jump="64" data-en="▶ Watch the in-car steps · 1:04">▶ 車でのつなぎ方を動画で見る　1:04</button>
   <p class="lead" data-en="Read the vehicle manual first. Park safely in P and set the parking brake. Do not operate the device while driving.">車の取扱説明書でOBD-II機器を使えることを確認し、安全な場所でPに入れ、パーキングブレーキをかけます。操作は停車中だけにしてください。</p>
   <p class="trial"><span data-en="Vehicle readings are recorded and sent through the app to your Muse workspace.">車の数値は記録され、アプリを通じて自分のMuseの作業場所に送られます。</span> <a data-doc="privacy" data-en="Privacy ↗">記録について ↗</a></p>
   <ol class="directions">
     <li><h2 data-en="Mount the display and plug in the adapter">本体を固定してアダプタを挿す</h2><p data-en="Keep the display clear of your view, airbags and pedals. Plug the Bluetooth LE OBD-II adapter into the 16-pin socket under the driver’s dashboard. Power the M5Stack via the car’s USB.">視界やエアバッグ、ペダルの邪魔にならない位置に固定します。運転席の足元の16ピン端子にBluetooth LEのOBD-IIアダプタを挿し、本体は車のUSBから給電します。</p></li>
-    <li><h2 data-en="Keep the car in P and switch to READY">PのままREADYにする</h2><p data-en="Press the brake and power on the Leaf. The M5Stack finds the adapter automatically. On first use it restarts once and opens the default display automatically.">ブレーキを踏んで車の電源を入れます。本体がアダプタを自動で探し、初回は一度再起動します。標準画面は自動で開きます。</p></li>
-    <li><h2 data-en="Look for charge (%) and temperature (°C)">電池残量（%）と電池温度（℃）を確認</h2><p data-en="Allow about 30 seconds for readings. On first use stay in P for another 3 minutes. The battery reading may differ from the dash. No test drive needed.">表示まで約30秒が目安です。初回は表示後もPのままさらに約3分待ちます。電池側の残量と純正メーターには差が出ることがあります。走行は不要です。</p></li>
+    <li><h2 data-en="Keep the Leaf in P and switch to READY">PのままREADYにする</h2><p data-en="Hold the brake and power on the Leaf. The M5Stack starts searching automatically. It can restart once on first use.">ブレーキを踏んでリーフの電源を入れます。本体が自動でOBDを探します。初回は途中で一度再起動することがあります。</p></li>
+    <li><h2 data-en="Follow the four steps on the M5Stack">本体の表示を順に確認</h2>
+      <p data-en="Select the screen that matches your device. These examples do not read your car.">本体と同じ表示を選ぶと、次にすることが分かります。下の画面は表示例です。</p>
+      <div class="checkpoints">
+        <div id="milestones">
+          <button data-step="search" aria-pressed="true" data-en="1　Searching">1　OBDを検索中</button>
+          <button data-step="connect" aria-pressed="false" data-en="2　Connecting">2　OBDに接続中</button>
+          <button data-step="check" aria-pressed="false" data-en="3　Checking the car">3　車種を確認中</button>
+          <button data-step="ready" aria-pressed="false" data-en="4　Car connected">4　車に接続完了</button>
+        </div>
+        <img width="320" height="240" id="progressScreen" alt="">
+        <p id="nextStep" aria-live="polite"></p>
+      </div>
+    </li>
+    <li><h2 data-en="Make your first screen with Muse">「話す」を押して、最初の画面を作る</h2>
+      <p data-en="Stay parked. When you see “Talk”, tap it once. Ask for a large charge percentage with battery temperature underneath. If you prefer, select the standard meter or ask Muse on your phone.">停車中に「話す」を1回押して、「電池残量を大きく、その下に電池温度を出して」と頼みます。スマホのMuseに頼むことも、「標準で始める」を選ぶこともできます。</p>
+      <button class="link jump" data-jump="89" data-en="▶ Watch the voice example · 1:29">▶ 声で作る例を動画で見る　1:29</button>
+      <p data-en="Check charge (%) and battery temperature (°C). On first use, stay parked for about three more minutes. You don’t need to drive.">残量（%）と電池温度（℃）を確認します。初回はそのままPでさらに約3分お待ちください。走行は不要です。</p>
+    </li>
   </ol>
   <div class="row"><button class="button" id="seen" data-en="I see both readings">両方表示された</button><button class="button secondary" id="helpCar" data-en="A reading is missing">表示されない</button></div>
   <div id="done" tabindex="-1" hidden class="box">
     <h2 data-en="Your first check is complete">初回の表示確認は完了です</h2>
-    <p data-en="While parked, tap Talk on the standard screen or speak to Muse on your phone.">停車中に、標準画面の「話す」をタップするか、スマホのMuseに話しかけてみてください。</p>
-    <p data-en="“Make the battery percentage bigger.” Once you see it, try “Put battery temperature underneath” or “Make just the digits orange.”">「残量をもっと大きく」。画面が変わったら「その下に電池温度も出して」「数字だけオレンジにして」と続けて頼めます。</p>
+    <p data-en="You can keep fine-tuning. Ask to change only the digits to orange or move the temperature to the top.">「数字だけオレンジにして」「温度をいちばん上に移して」と、気になるところだけ頼めます。</p>
+    <p data-en="You can ask Muse on your phone to add a double-tap action for starting a conversation while parked.">「停車中に画面をダブルタップしたら話せるようにして」とスマホのMuseに頼むと、自分の画面から会話を始められます。</p>
     <p class="note" data-en="The default battery temperature alert is above 45°C.">電池温度の通知は標準で45℃超です。</p>
     <a data-doc="report" data-en="Optional · Tell us what worked on GitHub ↗">動作報告にご協力いただけると助かります ↗</a>
   </div>
   <div id="fix" tabindex="-1" class="box" hidden>
     <h2 data-en="Check the message on your M5Stack">本体に出ている表示を確認</h2>
-    <p data-en="Looking for adapter · Check its power light. Close other OBD apps. Wi-Fi and classic Bluetooth-only adapters cannot connect.">「アダプタを探している」なら、アダプタの電源ランプを確認し、ほかのOBDアプリを閉じます。Wi-Fi専用、従来のBluetooth専用の製品は使えません。</p>
-    <p data-en="Waiting for the car or a dash instead of a reading · Stay in P, check READY and wait for the initial checks. Never drive to trigger a reading.">「車が答えない」や「−」のままなら、PとREADYを確認して初回の読み取りを待ちます。表示のために走り出す必要はありません。</p>
+    <p data-en="Finding OBD · Check its power light. Close other OBD apps. Wi-Fi and classic Bluetooth-only adapters cannot connect.">「OBDを探しています」のままなら、アダプタの電源ランプを確認し、ほかのOBDアプリを閉じます。Wi-Fi専用、従来のBluetooth専用の製品は使えません。</p>
+    <p data-en="Check car power or a dash instead of a reading · Stay in P, check READY and wait for the initial checks. Never drive to trigger a reading.">「車の電源を確認」や「−」のままなら、PとREADYを確認して初回の読み取りを待ちます。表示のために走り出す必要はありません。</p>
     <button id="ask" class="link" data-en="Copy a diagnostic request for Muse">Museに確認を頼む文をコピー</button>
     <p class="note" role="status" id="asked"></p>
     <textarea id="manual" readonly hidden aria-label="Muse"></textarea>
@@ -139,7 +185,7 @@
   <p class="note" data-en="The adapter draws 12 V power even when parked. Unplug it if the car will sit for several days.">車の電源を切ってもアダプタは12Vバッテリーを消費します。何日も乗らないときは抜いてください。</p>
 </section>
 <div class="fine">
-  <p data-en="0.6.0 preview · The download hasn’t been flashed to real hardware or road-tested. The 553 km drive in a 2018 Japanese Leaf ZE1 used 0.5.0.">0.6.0 試用版は配布ファイルの実機書き込み・実車走行ともに未確認です。2018年式の日本仕様リーフ ZE1 で553 km走ったのは0.5.0です。</p>
+  <p data-en="0.6.1 preview · The download hasn’t been flashed to real hardware or road-tested. The 553 km drive in a 2018 Japanese Leaf ZE1 used 0.5.0.">0.6.1 試用版は配布ファイルの実機書き込み・実車走行ともに未確認です。2018年式の日本仕様リーフ ZE1 で553 km走ったのは0.5.0です。</p>
   <div><a data-doc="safety" data-en="Safety ↗">安全上の注意 ↗</a><a data-doc="repo">GitHub ↗</a><a data-doc="report" data-en="Feedback (public) ↗">動作報告（公開）↗</a><a id="demo" href="play/?run=climb" data-en="Browser demo">模擬走行を見る</a></div>
   <p data-en="An independent project, unaffiliated with Meta, M5Stack or any automaker.">Meta、M5Stack、自動車メーカーとは関係のない個人のプロジェクトです。</p>
 </div>

@@ -12,7 +12,7 @@
 #include "hana_rules.h"
 #include "hana_trend.h"
 
-#define HANA_VERSION "0.6.0"
+#define HANA_VERSION "0.6.1"
 #define HANA_REMOTE_DIR "workspace/hana-log"
 #define HANA_NVS "leaf"          /* the drawer in the flash where the settings lie. It has had this name since the first car, and keeps it: under another one every gadget would forget them */
 
@@ -174,6 +174,16 @@ void hana_health(char *out, size_t cap);
 void hana_touch_tune(void);
 bool hana_finger(int *x, int *y);            /* a finger on the gadget's own touch chip. y >= 240: the strip below the screen, if there is one */
 bool hana_touch(int *x, int *y);             /* the same, or, in a gadget whose touch chip nobody knows, where a program says that somebody touches (0-239). For the pages only */
+
+/* First use. Only READY permits a voice request, and only while parked.
+ * The UI calls done when the driver chooses the standard meter. */
+typedef enum {
+    HANA_FIRST_OFF, HANA_FIRST_SEARCH, HANA_FIRST_CONNECT, HANA_FIRST_CHECK,
+    HANA_FIRST_READY, HANA_FIRST_CAR_OFF, HANA_FIRST_UNSUPPORTED, HANA_FIRST_RECONNECT
+} hana_first_t;
+hana_first_t hana_first(const hana_snap_t *s);
+bool hana_first_adapter(char *name, size_t cap);  /* printable ASCII, empty until known */
+void hana_first_done(void);
 
 /* hana_ui.c */
 void hana_ui_start(void);

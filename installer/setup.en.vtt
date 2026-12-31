@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.650
+Talk to Muse to build your own meter.
+
+00:00:05.100 --> 00:00:10.600
+Connect the device using a USB data cable.
+Select your M5Stack model on the computer.
+
+00:00:11.050 --> 00:00:16.500
+Create an SDK token in Muse, then paste it here.
+
+00:00:17.050 --> 00:00:22.600
+Confirm the overwrite, then select the port
+that appeared when you connected the device.
+
+00:00:23.150 --> 00:00:28.500
+Start the installation. Keep the cable connected
+until the process is complete.
+
+00:00:29.120 --> 00:00:34.700
+Scan this QR code with your phone camera
+to open the rest of the instructions.
+
+00:00:35.150 --> 00:00:39.900
+Turn on Bluetooth and open the Muse app.
+
+00:00:40.220 --> 00:00:45.700
+Go to Settings, then Devices.
+Turn on Developer mode.
+
+00:00:46.200 --> 00:00:51.600
+Tap the plus sign at the top right
+and select your MuseGadget.
+
+00:00:52.200 --> 00:00:57.600
+If this request came from your phone,
+tap the green button on the M5Stack.
+
+00:00:58.220 --> 00:01:03.600
+Review permissions and continue only if
+you trust the device and its firmware.
+
+00:01:04.180 --> 00:01:09.140
+Once paired, head to your Leaf.
+Make sure you are safely parked.
+
+00:01:09.730 --> 00:01:16.240
+Plug in the adapter under the driver’s dashboard.
+Mount the M5Stack and power it from the car.
+
+00:01:16.720 --> 00:01:22.650
+Stay in P, press the brake and switch on READY.
+The connection is automatic.
+
+00:01:23.150 --> 00:01:28.660
+After the adapter name appears,
+the device checks for a response from the car.
+
+00:01:29.170 --> 00:01:34.740
+While parked, tap Talk to ask Muse
+to create your first screen.
+
+00:01:35.250 --> 00:01:38.970
+“Make the charge percentage big,
+with the battery temperature below it.”
+
+00:01:42.340 --> 00:01:45.970
+“Great. Now make just the charge digits orange.”
+
+00:01:49.200 --> 00:01:50.920
+“How warm is the battery?”
+
+00:01:51.270 --> 00:01:53.610
+“It’s 32 degrees Celsius right now.”
+
+00:01:54.120 --> 00:01:59.670
+On first use, stay in P for about three more minutes.
+There’s no need to drive.

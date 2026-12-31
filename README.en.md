@@ -48,7 +48,8 @@ Prepare the device once on a computer. No coding is required. Already installed?
 1. **Install over USB.** Connect the M5Stack using a USB data cable. Select the model printed on its back in the [installer](https://degawa1013-gif.github.io/hanasumeter/?lang=en). This overwrites the device, so [back up anything you need](docs/DEVELOPMENT.md#install). Choose **Create a token in Muse**, copy your token, then press **Paste** in the installer. Keep the token out of chat. Confirm the overwrite, click **Choose USB port**, select the device and click **Connect** → **Start installation**.
 2. **Pair your phone.** After installation and token delivery, scan the QR code on your computer for [pairing instructions](https://degawa1013-gif.github.io/hanasumeter/?lang=en#pair). Turn on Bluetooth. In Muse, open Settings → Devices → Developer mode and allow community devices. Tap **+** under Devices, choose `MuseGadget-XXXXXX` and approve on the M5Stack.
 3. **Connect while parked.** Read the [safety notes](#safety) and your owner’s manual. Select P and set the parking brake. Mount the display securely, power it from the car’s USB port and plug the adapter into the 16-pin OBD-II socket below the dashboard on the driver’s side.
-4. **Power on and check the display.** Press the brake and switch the car on. Stay in P and check for READY. The device restarts once on first use. When you see **charge (%) and battery temperature (°C)**, stay parked for another 3 minutes. No test drive is needed.
+4. **Connect while parked.** Press the brake, power on the Leaf and stay in P with READY on. The screen shows the OBD search, the adapter name and a check of the car. The device can restart once on first use.
+5. **Make your own meter.** When the car connects, tap **Talk** once and ask Muse to show the charge in large digits with battery temperature underneath. You can also use the standard meter. On first use, stay in P for about three more minutes. No test drive is needed.
 
 [Open the in-car guide on your phone](https://degawa1013-gif.github.io/hanasumeter/?lang=en#car) · [Data and privacy](#privacy) · [Updating from 0.5.0](docs/DEVELOPMENT.md#install) · [Feedback](#feedback-and-contributions)
 
@@ -69,7 +70,7 @@ Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md 
 
 ## Ask Muse to change your screen
 
-While parked, talk to Muse on your phone or tap **Talk** on the standard M5Stack screen. On the [example screen](docs/examples/charge.js) shown above, double-tap to start a conversation.
+While parked, talk to Muse on your phone or tap **Talk** on the first-use guide or standard M5Stack screen. On the [example screen](docs/examples/charge.js) shown above, double-tap to start a conversation.
 
 > “Show the same percentage as the car’s dash, big and centered.”<br>
 > “Put battery temperature underneath. Above 40°C, turn just the temperature digits red.”
@@ -88,6 +89,7 @@ On long drives home in my Leaf, I kept worrying about battery heat. I built a sc
 |---|---|
 | Real car: Nissan Leaf ZE1 (2018, 40 kWh, Japan), with one Core2 v1.1, one adapter, one iPhone | parked and charging: reading, trouble codes, talking, recording |
 | 0.5.0 road test | Five fast charges at four sites. Readings paused during conversations with Muse, leaving gaps in 80 of the 451 driving minutes. The adapter disconnected 93 times. We changed the reading and reconnection logic in 0.6.0. Its effect on the road is still unknown |
+| 0.6.1 preview | We checked the connection guide and standard meter selection with a simulated Leaf. Installation on hardware and on-road use remain unverified. |
 | 0.6.0 preview | We upgraded a Core2 v1.1 from 0.5.0 to a development build and verified that screens, settings and pairing survived. We also tested with recorded data and simulated cars. The distributed firmware has not been installed on hardware or tested on the road |
 | iPhone and Muse | pairing, voice, recordings, screens and programs made by Muse |
 | Other listed M5Stack boards | [Board-specific results](docs/BOARDS.md). No hardware tests |

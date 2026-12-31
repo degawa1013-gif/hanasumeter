@@ -51,6 +51,14 @@ def text(f):
     with (gzip.open(f, "rt") if f.suffix == ".gz" else open(f)) as x: return x.read()
 
 
+class FirstScreen(unittest.TestCase):
+    def test_welcome_only_while_parked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = pathlib.Path(tmp) / "first"
+            subprocess.run(["gcc", "-std=c17", "-Wall", "-Werror", "-I", HANA / "include", HERE / "first_harness.c", "-o", exe], check=True)
+            subprocess.run([exe], check=True)
+
+
 class Gadget(unittest.TestCase):
     """what the tests below have in common: the simulated gadget, built once, and ways to play with it"""
     SIM, PARTS = "sim.c", "main collect garage pack all hill nmea gps elm raw decode csv rules trend store"

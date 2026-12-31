@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT
  * 全体の流れ: アダプタにつなぐ → 車が ON の間は読み続けて記録 → OFF なら休む。 */
 #include "hana.h"
+#include "hana_first.h"
 
 #include <sys/time.h>
 
@@ -276,6 +277,57 @@ static void set_values(hana_snap_t *s, const void *a) {
     s->link = HANA_LINK_READING;
 }
 
+/* The reader publishes a copy only after it has picked an adapter. Never show
+ * the strongest unconfirmed advertisement or leave the last name on a retry. */
+static char s_target[32];
+static bool s_discovered;
+static bool s_first_chose, s_first_hide;   /* loaded before UI start, then owned by UI */
+static volatile bool s_first_dirty;
+
+void hana_adapter_target(const char *name, bool discovered) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    size_t n = 0;
+    for (; name && n + 1 < sizeof(s_target) && name[n]; n++) {
+        unsigned char c = name[n];
+        s_target[n] = c >= 32 && c <= 126 ? (char)c : '?';
+    }
+    s_target[n] = 0;
+    s_discovered = discovered;
+    xSemaphoreGive(s_lock);
+}
+bool hana_first_adapter(char *name, size_t cap) {
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    bool known = s_target[0] != 0;
+    if (cap) snprintf(name, cap, "%s", s_target);
+    xSemaphoreGive(s_lock);
+    return known;
+}
+hana_first_t hana_first(const hana_snap_t *s) {
+    if (s_first_hide) return HANA_FIRST_OFF;
+    bool trying = false, discovered = false;
+    if (s->link == HANA_LINK_SEARCH) {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        trying = s_target[0] != 0;
+        discovered = s_discovered;
+        xSemaphoreGive(s_lock);
+    }
+    bool proven = !hana_park_by_hand();
+    hana_first_t step = hana_first_stage(s, now_ms(), trying, s_first_chose, proven, !proven && s->link == HANA_LINK_READING && hana_park_told());
+    return step == HANA_FIRST_CONNECT && !discovered ? HANA_FIRST_RECONNECT : step;
+}
+void hana_first_done(void) {
+    s_first_hide = true;
+    if (s_first_chose || hana_rehearsal()) return;
+    s_first_chose = true;
+    s_first_dirty = true;
+}
+static void first_save(void) {
+    nvs_handle_t h;
+    if (hana_rehearsal() || nvs_open(HANA_NVS, NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_u8(h, "first_screen", 1) != ESP_OK || nvs_commit(h) != ESP_OK) ESP_LOGW(TAG, "could not save first screen choice");
+    nvs_close(h);
+}
+
 /* ---- 設定 ---- */
 
 static const char *text_of(const cJSON *p, const char *k) {
@@ -344,6 +396,8 @@ static void config_load(void) {
     place_first();
     if (nvs_open(HANA_NVS, NVS_READONLY, &h) != ESP_OK) return;
     place_load(h);
+    uint8_t chosen = 0;
+    s_first_chose = nvs_get_u8(h, "first_screen", &chosen) == ESP_OK && chosen == 1;
     c = s_cfg;                 /* 前の版が書いた短いものなら、足りない後ろは初期値のまま */
     if (nvs_get_blob(h, "config", &c, &n) == ESP_OK && n <= sizeof(c) && n >= offsetof(hana_config_t, refresh_ms)) {
         bool ok = c.refresh_ms >= 0 && c.refresh_ms <= 60000 && c.screen_off_min >= 0 && c.screen_off_min <= 1440 && c.interval_s >= 2 && c.interval_s <= 60 && c.segment_s >= 30 && c.segment_s <= 900 && c.brightness >= 5 && c.brightness <= 100 &&
@@ -1683,6 +1737,7 @@ static void reader(void *arg) {
             fails++;
         }
         if (s_trip.id[0] && now_ms() - s_trip.ok_ms > LOST_TRIP_MS) trip_end("adapter lost");
+        hana_adapter_target(NULL, false);
         link_is(HANA_LINK_SEARCH);
         raw_fail("the OBD adapter isn't connected");
         nap(fails < 2 ? 2000 : fails < 5 ? 5000 : 12000);
@@ -1768,6 +1823,7 @@ static void house(void *arg) {
         }
         hana_ble_relax_poll();               /* the pace of the adapter's link. In the Bluetooth build the task of the talks looks after it */
 #endif
+        if (s_first_dirty) { s_first_dirty = false; first_save(); }
         if (s_cfg_dirty) { s_cfg_dirty = false; config_save(); }
         if (s_rules_dirty) { s_rules_dirty = false; rules_save(); }
         hana_collect_house(false);

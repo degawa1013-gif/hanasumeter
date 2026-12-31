@@ -63,6 +63,8 @@ static struct {
     lv_obj_t *chart, *chart_now, *chart_max;
     lv_chart_series_t *use, *gain;
     lv_obj_t *info;
+    lv_obj_t *first, *first_status, *first_step, *track[4], *first_title, *first_note, *first_name;
+    lv_obj_t *first_talk, *first_say, *first_default;
     lv_obj_t *ask;
     lv_obj_t *park, *park_car;          /* another car: "is it parked?" Only the driver can tell */
     lv_obj_t *alert, *alert_big, *alert_say;
@@ -117,6 +119,7 @@ static lv_obj_t *box(lv_obj_t *parent, uint32_t color, int x, int y, int w, int 
     return o;
 }
 
+static void build_first(lv_obj_t *s);
 static void build(void) {
     lv_obj_t *s = lv_screen_active();
     lv_obj_set_style_bg_color(s, lv_color_hex(BG), 0);
@@ -179,6 +182,7 @@ static void build(void) {
         lv_obj_set_pos(u.web, 0, 0);
         lv_obj_set_hidden(u.web, true);
     }
+    build_first(s);
     u.tag = box(s, FG, 0, 0, 10, 20);
     lv_obj_set_size(u.tag, LV_SIZE_CONTENT, 20);
     lv_obj_set_style_pad_hor(u.tag, 8, 0);
@@ -223,6 +227,126 @@ static void build(void) {
     u.say_wait = text(u.ask, &hana_font_jp, DIM, LV_ALIGN_BOTTOM_MID, 0, -22);
     lv_obj_set_hidden(u.ask, true);
 }
+
+/* First connection. The same rectangles are used for drawing and for touch.
+ * This layer sits below notices, conversations and the two confirmations. */
+enum { FIRST_X = 14, FIRST_W = 292, TALK_Y = 114, TALK_H = 60, DEFAULT_Y = 182, DEFAULT_H = 48 };
+enum { FIRST_NO_PHONE, FIRST_NO_MIC, FIRST_VOICE, FIRST_WORKING };
+static hana_first_t first_shown;
+static int first_voice;
+
+/* A socket and a car, without a bitmap or an animation timer. */
+static void first_icon(lv_event_t *e) {
+    if (first_shown == HANA_FIRST_OFF || first_shown == HANA_FIRST_READY) return;
+    static const uint8_t socket[][4] = {
+        {0,2,52,2}, {52,2,46,28}, {46,28,6,28}, {6,28,0,2},
+        {10,11,42,11}, {13,19,39,19}
+    };
+    static const uint8_t car[][4] = {
+        {2,25,2,17}, {2,17,8,12}, {8,12,13,2}, {13,2,39,2}, {39,2,44,12}, {44,12,50,17}, {50,17,50,25},
+        {50,25,2,25}, {8,12,44,12}, {8,19,14,19}, {38,19,44,19}, {8,26,8,30}, {44,26,44,30}
+    };
+    bool vehicle = first_shown == HANA_FIRST_CHECK || first_shown == HANA_FIRST_CAR_OFF;
+    const uint8_t (*lines)[4] = vehicle ? car : socket;
+    lv_draw_line_dsc_t d;
+    lv_draw_line_dsc_init(&d);
+    d.color = lv_color_hex(first_shown == HANA_FIRST_UNSUPPORTED || first_shown == HANA_FIRST_CAR_OFF ? USE : GAIN);
+    d.width = 3;
+    d.round_start = d.round_end = 1;
+    for (size_t i = 0; i < (vehicle ? sizeof(car) : sizeof(socket)) / sizeof(*lines); i++) {
+        if (!vehicle && i == 4) { d.dash_width = 2; d.dash_gap = 4; }
+        d.p1 = (lv_point_precise_t){134 + lines[i][0], 49 + lines[i][1]};
+        d.p2 = (lv_point_precise_t){134 + lines[i][2], 49 + lines[i][3]};
+        lv_draw_line(lv_event_get_layer(e), &d);
+    }
+}
+
+static void build_first(lv_obj_t *s) {
+    lv_obj_t *p = u.first = box(s, BG, 0, 0, 320, 240);
+    lv_obj_add_event_cb(p, first_icon, LV_EVENT_DRAW_MAIN, NULL);
+    u.first_status = text(p, &hana_font_jp, GAIN, LV_ALIGN_TOP_LEFT, FIRST_X, 5);
+    u.first_step = text(p, &hana_font_jp, FG, LV_ALIGN_TOP_RIGHT, -FIRST_X, 5);
+    for (int i = 0; i < 4; i++) u.track[i] = box(p, LINE, FIRST_X + i * 75, 31, 67, 4);
+    u.first_title = text(p, &hana_font_text, FG, LV_ALIGN_TOP_MID, 0, 86);
+    u.first_note = text(p, &hana_font_jp, FG, LV_ALIGN_TOP_MID, 0, 126);
+    lv_obj_set_style_text_align(u.first_note, LV_TEXT_ALIGN_CENTER, 0);
+    u.first_name = text(p, &hana_font_jp, GAIN, LV_ALIGN_TOP_MID, 0, 149);
+    lv_obj_set_size(u.first_name, FIRST_W, 24);
+    lv_obj_set_style_text_align(u.first_name, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(u.first_name, LV_LABEL_LONG_MODE_DOTS);
+    u.first_talk = box(p, GAIN, FIRST_X, TALK_Y, FIRST_W, TALK_H);
+    lv_obj_set_style_radius(u.first_talk, 12, 0);
+    u.first_say = text(u.first_talk, &hana_font_text, BG, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_t *b = box(p, LINE, FIRST_X, DEFAULT_Y, FIRST_W, DEFAULT_H);
+    lv_obj_set_style_radius(b, 12, 0);
+    u.first_default = text(b, &hana_font_jp, FG, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_set_hidden(p, true);
+}
+
+static void draw_first(hana_first_t state, const char *adapter, int voice, bool battery) {
+    bool ready = state == HANA_FIRST_READY;
+    bool caution = state == HANA_FIRST_CAR_OFF || state == HANA_FIRST_UNSUPPORTED;
+    int step = state == HANA_FIRST_SEARCH ? 1 : state == HANA_FIRST_CONNECT || state == HANA_FIRST_RECONNECT || state == HANA_FIRST_UNSUPPORTED ? 2 : ready ? 4 : 3;
+    uint32_t accent = caution ? USE : GAIN;
+    first_shown = state;
+    first_voice = voice;
+    lv_obj_set_hidden(u.first, state == HANA_FIRST_OFF);
+    if (state == HANA_FIRST_OFF) return;
+    lv_obj_invalidate(u.first);
+    lv_label_set_text(u.first_status, ready ? T("Car connected", "車とつながりました") : T("Car connection", "車との接続"));
+    lv_obj_set_style_text_color(u.first_status, lv_color_hex(accent), 0);
+    lv_label_set_text_fmt(u.first_step, "%d / 4", step);
+    for (int i = 0; i < 4; i++) lv_obj_set_style_bg_color(u.track[i], lv_color_hex(i + 1 == step ? accent : i < step ? GAIN : LINE), 0);
+    const char *title = "", *note = "";
+    switch (state) {
+    case HANA_FIRST_SEARCH:
+        title = T("Finding OBD", "OBDを探しています");
+        note = T("While parked, check the adapter\nis plugged into the car.", "停車中に、OBDアダプタが車に\n差し込まれているか確認してください");
+        break;
+    case HANA_FIRST_CONNECT:
+    case HANA_FIRST_RECONNECT:
+        title = T("Connecting to OBD", "OBDに接続中");
+        note = state == HANA_FIRST_RECONNECT ? T("Trying the saved adapter", "前回のアダプタに接続しています")
+                                              : T("Adapter found", "アダプタが見つかりました");
+        break;
+    case HANA_FIRST_CHECK:
+        title = T("Checking the car", "車種を確認中");
+        note = T("OBD connected", "OBDにつながりました");
+        break;
+    case HANA_FIRST_CAR_OFF:
+        title = T("Check car power", "車の電源を確認");
+        note = T("Switch the car on while parked.", "停車したまま、車の電源を\nONにしてください");
+        break;
+    case HANA_FIRST_UNSUPPORTED:
+        title = T("Incompatible OBD", "このOBDは未対応です");
+        note = T("Use a supported adapter.", "対応するアダプタが必要です");
+        break;
+    case HANA_FIRST_READY:
+        if (voice == FIRST_WORKING) {
+            title = T("Trying your screen", "画面を試しています");
+            note = T("Muse is testing your new screen.", "表示できるか確認しています");
+        } else if (voice == FIRST_NO_PHONE) {
+            title = T("Connect your phone", "スマホを接続");
+            note = T("Open Muse and connect this device\nto design your first screen.", "スマホでMuseを開いて\nこの本体を接続すると、\n画面を作れます");
+        } else {
+            title = T("Create with Muse", "Museで画面を作ろう");
+            note = voice == FIRST_NO_MIC ? T("Ask Muse on your phone to\ncreate your first screen.", "スマホのMuseに、作りたい画面を\n伝えてください")
+                    : battery ? T("\"Show battery temp in big digits\"", "「電池温度を大きく表示して」")
+                              : T("\"Show speed in big numbers\"", "「車速を大きく表示して」");
+        }
+        break;
+    default: break;
+    }
+    lv_obj_set_y(u.first_title, ready ? 43 : 86);
+    lv_obj_set_y(u.first_note, ready ? 83 : 126);
+    lv_label_set_text(u.first_title, title);
+    lv_label_set_text(u.first_note, note);
+    lv_label_set_text(u.first_name, state == HANA_FIRST_CONNECT || state == HANA_FIRST_RECONNECT || state == HANA_FIRST_CHECK ? adapter : "");
+    lv_obj_set_hidden(u.first_talk, !ready || voice != FIRST_VOICE);
+    lv_label_set_text(u.first_say, T("Talk", "話す"));
+    lv_label_set_text(u.first_default, T("Use the standard meter", "標準で始める"));
+}
+
 /* the chart shows the power, or the speed in a car that has no such thing */
 static bool powered(void) { return hana_can() & HANA_HAS_POWER; }
 /* in the language of now. Also when it changes on the way, or the car */
@@ -549,12 +673,43 @@ static void tell(bool covered, int64_t now) {
 
 static bool setup_place(int x, int y) { return y >= (hana_hw()->strip ? 240 : 208) && x >= 107 && x < 214; }      /* on the status page: the middle of the strip, or of the lower edge where there is no strip */
 
+static int first_audio(const hana_snap_t *s) {
+    if (s_working) return FIRST_WORKING;
+    if (!s->muse) return FIRST_NO_PHONE;
+#if CONFIG_MUSE_GADGET_BLE_STANDALONE
+    if (hana_hw()->mic) return FIRST_VOICE;
+#endif
+    return FIRST_NO_MIC;
+}
+
+/* Get the candidate and its name before taking the display lock. The reader
+ * may change adapter even if the stage has not changed. */
+static bool update_first(const hana_snap_t *s, bool own, bool web) {
+    static char last[32];
+    static bool japanese, battery;
+    hana_first_t state = own && !web ? hana_first(s) : HANA_FIRST_OFF;
+    if (state && hana_prog_screens()) state = HANA_FIRST_OFF;
+    if (!state && !first_shown) return false;
+    char name[sizeof(last)] = "";
+    if (state == HANA_FIRST_CONNECT || state == HANA_FIRST_RECONNECT || state == HANA_FIRST_CHECK) hana_first_adapter(name, sizeof(name));
+    bool ja = hana_taste().ja, temp = (s->v.has & (HANA_HAS_TEMP1 | HANA_HAS_TEMP2 | HANA_HAS_TEMP3 | HANA_HAS_TEMP4)) != 0;
+    int voice = first_audio(s);
+    if (state == first_shown && ja == japanese && battery == temp && voice == first_voice && !strcmp(name, last)) return false;
+    if (!lvgl_port_lock(100)) return false;
+    draw_first(state, name, voice, temp);
+    lvgl_port_unlock();
+    japanese = ja;
+    battery = temp;
+    snprintf(last, sizeof(last), "%s", name);
+    return true;
+}
+
 static void task(void *arg) {
     (void)arg;
     int bright = -1, x0 = 0, y0 = 0, lx = 0, ly = 0, ticks = 0;
     bool down = false, held = false;       /* held: 押したことを Muse の画面に渡している */
     bool yes = false, setup = false;       /* the finger that is down approves the phone / began at the place for setting up again */
-    bool usb = true;                       /* there was power from the car's socket */
+    bool usb = true, custom_seen = false;   /* USB power and the first visible custom screen */
     int hint = -1;                         /* the page for which the driver has been told that this car lacks some of its values, until then */
     int64_t hint_until = 0;
     int64_t seen = esp_timer_get_time() / 1000, drawn = 0, read_ms = 0, t0 = 0;
@@ -581,6 +736,20 @@ static void task(void *arg) {
             } else if (talk != HANA_TALK_IDLE) { if (own && talk != HANA_TALK_THINKING) hana_talk_press(); }
             else if (s_shown >= 0) s_tap = now - s_shown_from > READ_MS;
             else if (!lit) s_tap = true;
+            else if (first_shown) {
+                seen = now;
+                if (own && !web && x >= FIRST_X && x < FIRST_X + FIRST_W) {
+                    if (y >= DEFAULT_Y && y < DEFAULT_Y + DEFAULT_H) {
+                        hana_first_done();
+                        s_page = 0;
+                        drawn = 0;
+                    } else if (first_shown == HANA_FIRST_READY && first_voice == FIRST_VOICE && y >= TALK_Y && y < TALK_Y + TALK_H) {
+                        /* A parked car could have moved since the button was drawn. */
+                        hana_get(s);
+                        if (hana_first(s) == HANA_FIRST_READY && first_audio(s) == FIRST_VOICE && !hana_prog_screens()) hana_talk_press();
+                    } else if (s->link == HANA_LINK_CAR_OFF) hana_wake();
+                }
+            }
             else if (own && ((y >= 240 && !there) || (!web && s_page == 0 && x >= 236 && y >= 150 && y < 240))) hana_talk_press();
             else {
                 setup = own && there;
@@ -639,13 +808,14 @@ static void task(void *arg) {
         if (s_tap) {
             s_tap = false;
             if (s->link != HANA_LINK_READING) hana_wake();
-            if (now - seen <= dim_after) s_step = s_step + 1;   /* 消えていたら、点けるだけ */
+            if (!first_shown && now - seen <= dim_after) s_step = s_step + 1;   /* 消えていたら、点けるだけ */
             seen = now;
             dark = false;
             drawn = 0;
         }
         if (s_step) { int by = s_step > 0 ? 1 : -1; s_step = 0; seen = now; dark = false; turn(by); drawn = 0; }
         web = s_screen >= 0;
+        bool changed = (ticks % 3 == 0 || !drawn) && update_first(s, own, web);
         hana_prog_dark(dark || !web);
         int want = dark ? 0 : web && s_bright >= 0 ? (s_bright < 3 ? 3 : s_bright) : c.brightness;
         if (want && want < 30 && (s_question || s_shown >= 0)) want = c.brightness < 30 ? c.brightness : 30;      /* a page may dim itself almost to nothing, but not what lies over it */
@@ -657,7 +827,7 @@ static void task(void *arg) {
             shown = talk;
             lvgl_port_unlock();
         }
-        if (s->read_ms != read_ms || (!dark && now - drawn > 1000)) {
+        if (changed || !drawn || s->read_ms != read_ms || (!dark && now - drawn > 1000)) {
             if (lvgl_port_lock(100)) {
                 if (s->read_ms != read_ms && (s->v.has & (powered() ? HANA_HAS_POWER : HANA_HAS_SPEED))) {
                     double hi, lo;
@@ -676,9 +846,13 @@ static void task(void *arg) {
                 else if (hint != s_screen && s->link == HANA_LINK_READING && lacks()) { hint = s_screen; hint_until = now + 12000; }
                 bool empty = web && hint == s_screen && now < hint_until;
                 if (demo || s_working || empty) lv_label_set_text(u.tag_text, s_working ? T("trying a new screen", "新しい画面を試している") : demo ? T("sample values", "見本の値") : T("What this car hasn't got stays empty", "この車にない値は、空のまま"));
-                lv_obj_set_hidden(u.tag, !demo && !s_working && !empty);
+                lv_obj_set_hidden(u.tag, first_shown || (!demo && !s_working && !empty));
                 if (!web) draw(s, &c, s_page, now);
                 lvgl_port_unlock();
+                if (!custom_seen && web && u.web && !dark && !s_question && s_shown < 0 && talk == HANA_TALK_IDLE) {
+                    custom_seen = true;
+                    hana_first_done();
+                }
                 drawn = now;
             }
         }
@@ -722,6 +896,7 @@ void hana_ui_start(void) {
         if (esp_lcd_panel_io_register_event_callbacks(io, &cb, disp) == ESP_OK) lv_display_set_flush_wait_cb(disp, sent_wait);
     }
     build();
+    if (own_touch()) draw_first(HANA_FIRST_SEARCH, "", FIRST_NO_PHONE, false);
     lvgl_port_unlock();
     s_picture_done = xSemaphoreCreateBinary();
     xTaskCreatePinnedToCore(task, "hana_ui", 7168, NULL, 2, NULL, 1);

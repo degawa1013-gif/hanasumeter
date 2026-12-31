@@ -10,7 +10,7 @@ This guide is for **Muse**. Use the person's language. Start with the first unfi
 
 - **The car stands in P (manual gearbox: neutral), parking brake on, while anything is set up.** Never let somebody do this on the road.
 - **Never ask for the SDK token and never take it.** It belongs into the installer page (or their own terminal), nowhere else. If somebody pastes it into the chat, have them revoke it at [gadgets.muse.ai](https://gadgets.muse.ai/settings/sdk-tokens) and make a new one.
-- **0.6.0 is a preview with no road test yet.** The 553 km Leaf drive used 0.5.0. Explain this before suggesting any purchase or installation. We used one 2018 Nissan Leaf ZE1 (40 kWh, Japan), one Core2 v1.1, one adapter and one iPhone. We installed a development build of 0.6.0 on the Core2. The distributed firmware is untested on hardware.
+- **0.6.1 is a preview with no road test yet.** The 553 km Leaf drive used 0.5.0. Explain this before suggesting any purchase or installation. We used one 2018 Nissan Leaf ZE1 (40 kWh, Japan), one Core2 v1.1, one adapter and one iPhone. We installed a development build of 0.6.0 on the Core2. The distributed firmware is untested on hardware.
 - **It only reads.** It can't unlock, start, reset or change anything in the car. Say so if they worry, and don't promise more: a hobby project, at their own risk.
 - Ask for each decision separately. Never accept terms, approve a pairing or publish something for them.
 
@@ -65,7 +65,7 @@ Building it from the sources is described in the [README](README.en.md). Offer t
 
 1. Bluetooth on. In the Muse app: **Settings → Devices → Developer mode → Allow community devices**.
 2. **Settings → Devices → + (Add Device)**, and choose `MuseGadget-XXXXXX`.
-3. The gadget shows one large button over the whole screen. They touch it, themselves.
+3. Have them tap the green “Tap here to approve” button on the M5Stack only for a request they started. Have them read the phone’s permissions and continue only if they trust this device and firmware.
 
 It is done when you have tools whose names begin with `hana.` and a folder `workspace/hana-log/`. If the folder doesn't come within a few minutes, call `hana.sync`.
 
@@ -73,9 +73,9 @@ It is done when you have tools whose names begin with `hana.` and a folder `work
 
 1. Put the adapter into the OBD socket (a socket with 16 holes under the dashboard on the driver's side; with the car's model and "OBD port" they find pictures) and power the gadget from the car's USB.
 2. Switch the car on and stay in P. With an engine: ignition on, the engine may run. Electric and hybrid: foot on the brake, power button, until it says READY.
-3. The gadget finds the adapter by itself. At the top of its screen stands "Finding adapter", then "Checking the car", half a minute in all. What comes then depends on the car. Tell them what to expect, and ask what they see:
+3. The guide shows Finding OBD, Connecting to OBD with the adapter name, and Checking the car. If progress stalls, ask which screen they see and open the matching step in the [in-car guide](https://degawa1013-gif.github.io/hanasumeter/?lang=en#car).
    - **It gives the official values.** In some makes (Honda for example) the gadget first starts again once, by itself. Then a notice covers the screen for half a minute, or until it is touched: "A new car", and how many values it gives. You get the same as a message in the chat, once for each car; you know make and model already, so just go on. When the notice has gone, the speed stands there, large, 0 for now. Within half a minute revs, coolant temperature, and fuel or outside temperature stand below the speed, as far as the car has them. There is nothing to wait for, they can drive. When they stop, the top says "Standing", at a red light, too: the gadget can't read the gear.
-   - **Nissan Leaf ZE1 (40 kWh).** On first connection, the gadget restarts once. Expect charge, power, speed and battery temperature in about 30 seconds. Have them stay in P for another three minutes because some readings can only be checked for the first time in P. Use this time for the two checks in step 7.
+   - **Nissan Leaf ZE1 (40 kWh).** The M5Stack may restart once on first use. Once the car connects, they can tap Talk once while parked and describe a screen. If prompted to connect their phone, select the device in Muse. Follow step 9 if they ask for a screen. If they choose the standard meter or already have a custom one, keep it. Have them stay parked in P for about three more minutes on first use for the checks in step 7.
    - **Neither.** "Switch the car on" and "Checking the car" take turns. After another half minute a notice covers the screen for a minute: the car doesn't answer, and if it is on, they should tell you which one it is. From then on "No answer from the car" stands at the top. Two minutes after the notice the screen goes dark, as beside a car that is off; a touch brings it back. Nothing is broken, and it is the same at every start until there is a file, only the notice comes no more than twice. Make sure that the car is really on ([below](#if-something-doesnt-work)), then go on here.
 
 **Tell them now, before they walk away: the adapter draws from the car's 12 V battery all the time, also while the car is off.** If the car stands for more than a few days, it has to come out. Otherwise the car may not start.
@@ -90,7 +90,7 @@ It is done when you have tools whose names begin with `hana.` and a folder `work
 2. Call `hana.car` without parameters. `car` names the file in use and says how many of its numbers this car answers (`standard-obd`, `standard-obd-29`: the official values; no car has all of them). If the answer has a `next`, nothing in the car has answered yet: do what it says.
 3. **For a 40 kWh Leaf ZE1**, call `hana.status`. When `recorder` is `reading` and `last_values.age_s` is 60 or less, check two things.
    - **Charge.** Read out `last_values.soc_dash_pct` and ask if it matches the percentage on the car's dashboard. The large number on the gadget's default screen is the battery's own reading (`soc_pct`), which can differ.
-   - **Battery temperature.** Report the highest available reading in °C among `bat_t1_c`, `bat_t2_c` and `bat_t4_c` in `last_values`. Ask if the temperature is visible on the gadget's default screen.
+   - **Battery temperature.** Report the highest available reading in °C among `bat_t1_c`, `bat_t2_c` and `bat_t4_c` in `last_values`. If their screen includes temperature, check that it is visible too.
 
    If readings are stale or missing, check again while parked. Say which readings are still missing and leave them unconfirmed.
 
@@ -104,9 +104,11 @@ Ask first: "May I add short manuals of this project to your skills? They tell me
 
 ## 9. The first screen
 
+If they have already described the screen, use their request. While parked, read `workspace/hana-log/PROGRAMS.md` and use `hana.screen` to test and display it. Preserve existing screens unless asked to edit them. Ask if they would like to adjust the color or layout. Do not publish their screens or data without permission.
+
 If a Leaf owner wants the dashboard percentage in large type, change the default screen's fields with `hana.configure {"show":"dash,temp,power,speed"}`.
 
-If they want a custom screen, ask “What do you want to see while driving?” Design it with `hana.screen` (read `workspace/hana-log/PROGRAMS.md` first). The gallery with other people's screens isn't open yet.
+If they want a custom screen and have not described it yet, ask “What do you want to see while driving?” Design it with `hana.screen` (read `workspace/hana-log/PROGRAMS.md` first). The gallery with other people's screens isn't open yet.
 
 A car that gives nothing yet can have a screen all the same, with what doesn't come from the car. So that it doesn't go dark there: `hana.configure {"screen_off_min": 0}`.
 

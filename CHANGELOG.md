@@ -1,5 +1,17 @@
 # Changes
 
+## 0.6.1 (2026-12-31)
+
+**ハナスメーター 0.6.1 試用版**　[日本語の使い方](README.md) · [English guide](README.en.md)
+
+- 初回は本体で、OBD-II アダプタの検索、接続先の名前、車の応答を順番に確認できます。
+- 停車中に「話す」を押して、Muse に好きな画面を頼めます。標準画面も選べます。作成済みの画面はそのまま使えます。
+- [書き込みページ](https://degawa1013-gif.github.io/hanasumeter/) の動画で、PC での準備からスマホでの登録、車での初回接続まで案内します。
+
+この版の実機への書き込みと実車走行は未確認です。日産リーフ ZE1 での 553 km の走行記録は 0.5.0 のものです。
+
+**Hanasumeter 0.6.1 preview** · Follow the adapter search and car connection on the device. While parked, tap Talk to design your first screen with Muse, or choose the standard screen. Existing custom screens are preserved. The installer includes a video walkthrough. This build has not been verified on hardware or on the road. The 553 km Nissan Leaf ZE1 drive used 0.5.0.
+
 ## 0.6.0 (2026-12-29)
 
 **ハナスメーター 0.6.0 試用版**　[日本語の使い方](README.md) · [English guide](README.en.md)

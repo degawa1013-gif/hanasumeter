@@ -19,6 +19,74 @@
   let portIssue = '';
   let board = '', stage = '', finishing = false, sdk = false;
   const exampleVersion = new URL(import.meta.url).search;
+  // The QR links to instructions only. The video never uses Web Serial,
+  // auto-plays, or downloads a movie until someone asks to watch it.
+  const tour = $('tour'), film = $('film'), modal = $('tourDialog');
+  const asset = name => new URL(name + exampleVersion, root).href;
+  const steps = {
+    search: ['アダプタを挿し、電源ランプを確認します。ほかのOBDアプリは閉じてください。',
+             'Plug in the adapter, check its power light and close other OBD apps.'],
+    connect: ['緑の文字が接続先の名前です。スマホのBluetooth設定ではペアリングせず、そのまま待ちます。',
+              'The name in green is the adapter. Wait for the M5Stack to connect automatically. No phone pairing is needed for the adapter.'],
+    check: ['アダプタに接続できました。PとREADYを確認し、車の応答を待ちます。初回は本体が再起動することがあります。',
+            'Adapter connected. Stay in P with READY on and wait for the car to respond. The first connection can restart the M5Stack.'],
+    ready: ['車につながりました。「スマホを接続」と出たら、スマホでMuseを開いて本体を選びます。作成済みの画面はそのまま使えます。',
+            'Connected. If asked to connect your phone, open Muse and select your device. An existing custom screen will keep working.']
+  };
+  let checkpoint = 'search';
+  function updateStep() {
+    if (stage !== 'car') return;
+    $('progressScreen').src = asset(checkpoint + '.' + lang + '.png');
+    $('nextStep').textContent = tr(...steps[checkpoint]);
+    for (const el of all('[data-step]')) {
+      const on = el.dataset.step === checkpoint;
+      el.setAttribute('aria-pressed', String(on));
+      if (on) $('progressScreen').alt = el.textContent;
+    }
+  }
+  for (const el of all('[data-step]')) el.onclick = () => { checkpoint = el.dataset.step; updateStep(); };
+  function prepareFilm() {
+    if (stage !== 'choose' && !modal.open) return;
+    if (film.dataset.lang === lang) return;
+    film.pause();
+    film.removeAttribute('src');
+    film.replaceChildren();
+    film.dataset.lang = lang;
+    film.setAttribute('aria-label',tr('ハナスメーターの取り付けと画面作成','Install Hanasumeter and create your screen'));
+    film.poster = asset('setup.' + lang + '.jpg');
+    film.controls = false;
+    $('watch').hidden = false;
+    film.load();
+  }
+  function stopFilm() {
+    film.pause();
+    if (modal.open) modal.close();
+    if (!tour.parentElement.isSameNode($('filmHome'))) $('filmHome').append(tour);
+  }
+  $('closeTour').onclick = stopFilm;
+  modal.addEventListener('cancel', e => { e.preventDefault(); stopFilm(); });
+  for (const b of all('[data-jump]')) b.onclick = () => {
+    if (busy()) return;
+    if (stage !== 'choose' && !modal.open) {
+      modal.append(tour);
+      modal.showModal();
+    }
+    prepareFilm();
+    if (!film.hasAttribute('src')) {
+      const track = document.createElement('track');
+      track.kind = 'captions';
+      track.srclang = lang;
+      track.label = tr('日本語','English');
+      track.src = asset('setup.' + lang + '.vtt');
+      film.append(track);
+      film.src = asset('setup.' + lang + '.mp4');
+    }
+    $('watch').hidden = true;
+    film.controls = true;
+    film.currentTime = Number(b.dataset.jump);
+    film.play().catch(() => { film.controls = true; });
+  };
+  film.addEventListener('ended', () => { film.controls = false; $('watch').hidden = false; });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let animateExample = !reducedMotion.matches;
   function showExample() {
@@ -109,6 +177,7 @@
     $('manual').hidden=true;
     $('asked').textContent='';
     for(const [el,ja,en] of texts) el.textContent=tr(ja,en);
+    prepareFilm(); updateStep();
     const readme = repo + tr('','/blob/main/README.en.md');
     const links = {
       repo:readme, safety:readme+tr('#安全','#safety'), privacy:readme+tr('#プライバシー','#privacy'),
@@ -157,7 +226,9 @@
     if(model!==board || target!=='write') resetApproval();
     if(model!==board || target==='write') $('delivered').hidden=true;
     board=choice(model);
+    stopFilm();
     stage=target;
+    prepareFilm(); updateStep();
     showExample();
     for(const el of all('.pane')) el.hidden=el.id!==stage;
     for(const b of all('.steps button')) {
@@ -255,6 +326,7 @@
     translate();
   }
   route(true);
+  if (location.hash && ['pair','car'].includes(stage)) requestAnimationFrame(() => window.scrollTo(0,0));
   $('loading').hidden=true;
   setTimeout(()=>{
     if(!sdk) $('sdkLoading').textContent=tr('書き込みの準備ができません。通信を確認し、ページを再読み込みしてください。','Could not load the installer. Check the connection and reload.');

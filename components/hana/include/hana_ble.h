@@ -7,6 +7,7 @@
 
 #include "hana_elm.h"
 
+void hana_adapter_target(const char *name, bool discovered); /* current attempt, NULL when no candidate */
 bool hana_ble_start(void);   /* 1 回だけ。NimBLE が起きる前でもよい */
 bool hana_ble_ready(void);   /* NimBLE が使えるか */
 /* アダプタを探してつなぐ（前に使えたものを先に試す）。つながれば true。 */

@@ -253,6 +253,7 @@ static bool try_peer(const peer_t *p, int ms) {
     uint8_t own;
     if (ble_hs_id_infer_auto(0, &own) != 0) return false;
     s_peer = *p;
+    hana_adapter_target(p->name, p->found);
     xStreamBufferReset(s_rx);
     xSemaphoreTake(s_step, 0);
     /* 探す電波は 3 割だけ（残りはスマホや Wi-Fi に回す） */

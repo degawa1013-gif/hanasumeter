@@ -24,9 +24,15 @@ def add_guide(out, stamp, change, say):
     check_builds(out)
     if not re.fullmatch(r"[a-fA-F0-9]{7,40}|local", stamp):
         raise ValueError("Invalid installer asset version")
-    for name in ("start.js", "start.css", "pair.png", "core2-usb.js", "usb-guide.js"):
+    for name in ("start.js", "start.css", "pair.png", "core2-usb.js", "usb-guide.js", "approve.png"):
         (out / name).write_bytes((HERE / name).read_bytes())
     for language in ("ja", "en"):
+        for ext in ("jpg", "mp4", "vtt"):
+            name = f"setup.{language}.{ext}"
+            (out / name).write_bytes((HERE / name).read_bytes())
+        for state in ("search", "connect", "check", "ready"):
+            name = f"{state}.{language}.png"
+            (out / name).write_bytes((HERE / name).read_bytes())
         for suffix in ("gif", "png"):
             example = HERE.parent / "docs" / f"demo.{language}.{suffix}"
             (out / example.name).write_bytes(example.read_bytes())

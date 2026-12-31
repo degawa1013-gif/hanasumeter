@@ -65,7 +65,7 @@ async function open(b,width,lang,mode) {
               window.transfers++;
               input.enqueue(new TextEncoder().encode('@sdk_token '+window.answer+'\n'));
             }
-            if(line.includes('>version'))input.enqueue(new TextEncoder().encode('@version 0.6.0\n'));
+            if(line.includes('>version'))input.enqueue(new TextEncoder().encode('@version 0.6.1\n'));
           }});
         },
         async close(){
@@ -200,11 +200,16 @@ try{
     }, file);
   };
   await loaded('demo.ja.gif');
+  assert.ok(await p.isVisible('#watch'));
+  assert.match(await p.getAttribute('#film','poster'), /setup\.ja\.jpg/);
+  assert.equal(await p.getAttribute('#film','src'),null);
+  assert.ok(!requests.some(url=>url.includes('.mp4')), 'No movie download until playback');
   await capture(p,'pc-first');
   await p.emulateMedia({reducedMotion:'reduce'});
   await loaded('demo.ja.png');
   await p.click('[data-lang=en]');
   await loaded('demo.en.png');
+  assert.match(await p.getAttribute('#film','poster'), /setup\.en\.jpg/);
   assert.match(await example.getAttribute('alt'), /temperature/);
   await p.click('#toggleExample'); await loaded('demo.en.gif');
   await p.click('[data-lang=ja]'); await loaded('demo.ja.gif');
@@ -252,7 +257,7 @@ try{
   await p.click('#already summary');
   await p.evaluate(()=>window.answer='ok');
   await p.click('#check-version');
-  await p.waitForFunction(()=>document.getElementById('token-status').textContent.includes('0.6.0'));
+  await p.waitForFunction(()=>document.getElementById('token-status').textContent.includes('0.6.1'));
   assert.equal(await p.evaluate(()=>window.transfers),0);
   assert.ok(!await p.isVisible('#pair'));
   await p.evaluate(()=>window.answer='error invalid');
@@ -270,7 +275,16 @@ try{
     assert.ok(await p.locator('#scan img').evaluate(img=>img.naturalWidth>100));
   }
   await capture(p,'pc-pair');
-  await p.click('.forward');await p.click('#helpCar');await p.click('#ask');
+  await p.click('.forward');
+  for(const name of ['search','connect','check','ready']) {
+    const button = p.locator('[data-step='+name+']');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    await p.locator('#progressScreen').evaluate(i=>i.decode());
+    assert.ok((await p.getAttribute('#progressScreen','src')).includes(name+'.en.png'));
+    assert.ok((await p.innerText('#nextStep')).length > 25);
+  }
+  await p.click('#helpCar');await p.click('#ask');
   assert.match(await p.evaluate(()=>window.copied),/setup.md/);
   await p.click('#seen');assert.ok(await p.isVisible('#done'));
   await p.goBack(); await p.waitForSelector('#pair');
@@ -352,6 +366,9 @@ for (const engine of [chromium,webkit]) {
       assert.ok(!await p.isVisible('#scan'));
       assert.ok(!await p.isVisible('#delivered'));
       await capture(p,name+'-pair');await p.click('.forward');
+      await p.click('[data-step=ready]');
+      assert.match(await p.innerText('#nextStep'),lang==='ja'?/車につながりました/:/Connected/);
+      await p.locator('#progressScreen').evaluate(i=>i.decode());
       await capture(p,name+'-car');await p.click('#helpCar');await p.evaluate(()=>window.denied=true);
       await p.click('#ask');assert.ok(await p.isVisible('#manual'));
       await p.click('#seen');assert.ok(await p.isVisible('#done'));

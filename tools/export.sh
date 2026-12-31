@@ -28,7 +28,7 @@ fi
 if [ -n "${GALLERY:-}" ]; then [[ "$GALLERY" =~ ^[a-z0-9.-]+$ ]] || { echo "GALLERY=screens.example.org (without https://)" >&2; exit 1; }; put 'https://GALLERY' "https://$GALLERY"; left 'https://GALLERY'
 fi
 python3 - "$OUT" <<'PY'
-import gzip, io, json, pathlib, re, sys, tarfile
+import gzip, hashlib, io, json, pathlib, re, sys, tarfile
 root, bad = pathlib.Path(sys.argv[1]), []
 SAY = [
     ("SDK token", r"mgst_[A-Za-z0-9_-]{20,}"), ("private key", r"-----BEGIN [A-Z ]*PRIVATE KEY"), ("API key", r"\b(sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"),
@@ -40,8 +40,13 @@ SAY = [
 ]
 FINE_PLACES = re.compile(r"35\.6812|35\.1709|33\.8688")          # Tokyo and Nagoya station, the middle of Sydney: the only places that may stand here
 FINE = {("e-mail address", "components/canvas/fonts/NOTICE-fonts.txt")}      # the authors in the font licences
-text = {".md", ".txt", ".py", ".sh", ".js", ".mjs", ".c", ".h", ".inc", ".json", ".tsv", ".csv", ".yml", ".yaml", ".toml", ".sql", ".css", ".svg", ".webmanifest", ".html", ".hana", ".ble", ".core2", ".cores3", ".patch", ".lf", ".emulate", ".defaults", ".esp32", ".esp32s3", ""}
+text = {".vtt", ".md", ".txt", ".py", ".sh", ".js", ".mjs", ".c", ".h", ".inc", ".json", ".tsv", ".csv", ".yml", ".yaml", ".toml", ".sql", ".css", ".svg", ".webmanifest", ".html", ".hana", ".ble", ".core2", ".cores3", ".patch", ".lf", ".emulate", ".defaults", ".esp32", ".esp32s3", ""}
 KNOWN = {".png", ".jpg", ".webp", ".woff2", ".gcda"}             # pictures, fonts, the profile of the JavaScript engine. Anything else that turns up stops the export until somebody has looked at it
+# Only the two reviewed encodes may ship. No private recordings or raw captures.
+TOURS = {
+    "installer/setup.en.mp4": "5c262aa383fef7830585932e5893d6cd6b718cba92a17fcbc022053a25ba5672",
+    "installer/setup.ja.mp4": "e1a638ff98c8cdb2e86d04457e6bb1523ee099f42c453ed4352e910c3ad2ccfa",
+}
 FONTS = "components/canvas/fonts/fonts.bin"                    # the only .bin that belongs here: a backup.bin of a gadget holds its token, its pairing and the last drives
 plan = pathlib.Path("PLAN.md")                                  # words only this folder knows, one to a line of its block "private words": where somebody lives, names, folders. A published copy has neither
 OWN = [w.strip() for b in re.findall(r"(?ms)^```private words\n(.*?)^```", plan.read_text()) for w in b.splitlines() if w.strip()] if plan.exists() else []
@@ -95,6 +100,8 @@ for f in sorted(p for p in root.rglob("*") if p.is_symlink() or p.is_file()):
         if f.suffix not in text and re.search(pattern.encode(), f.read_bytes()): bad.append(f"{r}: {what}")
     if f.name.startswith(".env"): bad.append(f"{r}: settings of this computer")
     if r == FONTS: continue
+    elif r in TOURS:
+        if hashlib.sha256(f.read_bytes()).hexdigest() != TOURS[r]: bad.append(f"{r}: video differs from the reviewed export")
     elif r in ("docs/demo.ja.gif", "docs/demo.en.gif"):
         if not demo_gif(f.read_bytes()): bad.append(f"{r}: invalid animation or extra metadata")
     elif f.suffix == ".gz": packed(r, f.read_bytes())
