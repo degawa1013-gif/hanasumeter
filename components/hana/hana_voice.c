@@ -409,13 +409,16 @@ void hana_talk_press(void) {
     /* A custom pointer listener and the physical gesture can race while
      * mic_open() is still starting. Coalesce them before notifying the voice
      * task: another notification can cancel a recording with no speech yet. */
-    static atomic_uint last_start;
+    /* Keep the clock in 64-bit microseconds. A 32-bit millisecond stamp
+     * aliases the first press after about 50 days. Never wait on another tap. */
+    static atomic_flag checking = ATOMIC_FLAG_INIT;
+    static int64_t last_start = -HANA_TALK_DOUBLE_MS * 1000LL;
+    if (atomic_flag_test_and_set(&checking)) return;
     const int64_t now = esp_timer_get_time();
-    const unsigned ms = (unsigned)(now / 1000) + 1U;
-    hana_talk_t before = hana_talk_state(NULL);
-    unsigned previous = atomic_load(&last_start);
-    if (previous && ms - previous < HANA_TALK_DOUBLE_MS) return;
-    if (before == HANA_TALK_IDLE && !atomic_compare_exchange_strong(&last_start, &previous, ms)) return;
+    bool duplicate = now - last_start < HANA_TALK_DOUBLE_MS * 1000LL;
+    if (!duplicate && hana_talk_state(NULL) == HANA_TALK_IDLE) last_start = now;
+    atomic_flag_clear(&checking);
+    if (duplicate) return;
     s_touched = now;
     mg_ble_press(MG_PRESS_SRC_PANEL);
     mg_ble_link_activity();
