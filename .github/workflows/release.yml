@@ -71,7 +71,7 @@ jobs:
           } > notes.md
           flags=()
           title="$GITHUB_REF_NAME"
-          if [ "$GITHUB_REF_NAME" = v0.6.0 ] || [ "$GITHUB_REF_NAME" = v0.6.1 ]; then
+          if [ "$GITHUB_REF_NAME" = v0.6.0 ] || [ "$GITHUB_REF_NAME" = v0.6.1 ] || [ "$GITHUB_REF_NAME" = v0.6.2 ]; then
             flags+=(--prerelease)
             title="ハナスメーター $GITHUB_REF_NAME 試用版 / Hanasumeter preview"
           fi

@@ -98,7 +98,7 @@ class Export(unittest.TestCase):
             self.assertIn(f"docs/{demo}.png", text)
             self.assertTrue(intro.rstrip().endswith("(#始め方)" if demo == "demo.ja" else "(#getting-started)"))
             tested = next(section for section in text.split("## ") if chart in section)
-            for word in ("0.6.1", "0.6.0", scope, "0.5.0"):
+            for word in ("0.6.2", "0.6.1", "0.6.0", scope, "0.5.0"):
                 self.assertIn(word, tested)
             prices = re.findall(r"^\| \[.*?\]\(https://.*?\).*?\| ¥([0-9,]+) \|$", text, re.M)
             self.assertEqual(len(prices), 4)
@@ -156,7 +156,7 @@ class Export(unittest.TestCase):
             r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=d, env=env, capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
             notes, said = (d / "notes.md").read_text(), (d / "said.txt").read_text()
             self.assertIn(f"release create v{version} --draft", said); self.assertIn("elf/core2.elf.gz", said)
-            if version in ("0.6.0", "0.6.1"):
+            if version in ("0.6.0", "0.6.1", "0.6.2"):
                 self.assertIn("--prerelease", said)
                 self.assertIn("試用版", notes); self.assertIn("preview", notes)
             self.assertIn("https://example.github.io/hanasumeter/", notes); self.assertGreater(len(notes), 300); self.assertNotIn("\n## ", notes)

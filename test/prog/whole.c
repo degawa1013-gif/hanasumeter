@@ -253,7 +253,7 @@ static void strange_finger(void) {
     check(!s_approved, "it approves no phone");
     hana_ui_link_state(LED_STATE_IDLE);
     pass(1);
-    tap(100, 100); tap(100, 100);
+    tap(100, 100); pass(.6); tap(100, 100); pass(.6);
     check(saw("[status"), "a finger turns the pages: %s", sees());
     finger_at("{\"at\":[160,262],\"hold\":true}");
     pass(8);
@@ -362,7 +362,7 @@ static void setting_up_again(void) {
     at(20);
     touch(160, 262); pass(6); s_glass.down = false; pass(0.5);
     check(!s_erased && s_mic == 1, "on the gauge the strip is for talking");
-    tap(100, 100); tap(100, 100);
+    tap(100, 100); pass(.6); tap(100, 100); pass(.6);
     touch(20, 262); pass(6); s_glass.down = false; pass(0.5);
     check(!s_erased, "beside the middle nothing is erased");
     touch(160, 262); pass(4); s_glass.down = false; pass(0.5);
@@ -398,6 +398,7 @@ static void without_a_strip(void) {
     touch(160, 225); pass(6); s_glass.down = false; pass(0.2);
     check(!s_erased && saw("[graph"), "on the gauge a long touch there turns the page: %s", sees());
     tap(100, 100);
+    soon("[status:", 1, "a single tap turns to the status page");
     touch(160, 225); pass(5.5); s_glass.down = false;
     check(s_erased == 1, "on the status page it sets the gadget up again");
 }
@@ -490,6 +491,109 @@ static void old_news(void) {
     check(until("[alert", true, 20) < 0 && s_beeps == 1, "a minute later, at 40 km/h, nobody is told to slow down: %s", sees());
 }
 static void phone_there(hana_snap_t *s, const void *x) { (void)x; s->muse = true; }
+/* Use the real touch chip path, including two distinct releases. The voice
+ * stand-in counts every press: a second one could end a recording at once. */
+static void ready_to_talk(void) {
+    soon("Connect your phone", 60, "the Leaf is connected");
+    hana_update(phone_there, NULL);
+    soon(" / Talk / ", 2, "Muse is connected and Talk is available");
+    hana_snap_t s;
+    hana_get(&s);
+    check(saw("[first: 4 / 4") && s.muse && (s.v.has & HANA_HAS_SHIFT) && s.v.shift == 'P' &&
+          (s.v.has & HANA_HAS_SPEED) && s.v.speed_kmh == 0 && !s_mic, "ready in P at zero speed: %s", sees());
+}
+static void double_on_page(const char *page) {
+    tap(120, 80);
+    check(!s_mic, "the first touch doesn't start a talk");
+    tap(120, 80);
+    pass(.7);
+    check(s_mic == 1 && saw(page), "two taps start exactly one talk and keep the page: %d presses, %s", s_mic, sees());
+}
+static void first_double(void) {
+    ready_to_talk();
+    double_on_page("[first: 4 / 4");
+}
+static void standard_double(void) {
+    ready_to_talk();
+    use_standard();
+    pass(.6);
+    double_on_page("[gauge:");
+    tap(120, 80);
+    soon("[graph]", 1, "a single tap still turns one page");
+    check(s_mic == 1, "a single tap doesn't start another talk");
+}
+static void custom_double(void) {
+    ready_to_talk();
+    check(program(SCREEN, "plain", "function draw() { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, 320, 240); }"),
+          "a custom page without a touch handler: %.200s", s_answer);
+    soon("[a program's page]", 3, "the custom page covers the guide");
+    double_on_page("[a program's page]");
+    tap(120, 80);
+    soon("[status:", 1, "a single tap on the custom page still goes to status");
+    check(s_mic == 1, "only the double tap started a talk");
+}
+static void talk_button_double(void) {
+    ready_to_talk();
+    tap(160, 144);
+    check(s_mic == 1, "Talk starts listening on the first tap");
+    talk(HANA_TALK_LISTENING);
+    tap(160, 144);
+    pass(.7);
+    check(s_mic == 1 && saw("[talk:"), "the second tap doesn't immediately send the recording: %d presses, %s", s_mic, sees());
+    tap(160, 144);
+    check(s_mic == 2, "a deliberate tap later still sends the recording");
+}
+static void notice_double(void) {
+    ready_to_talk();
+    use_standard();
+    hana_notify("Shop", "left", true, false, 30);
+    soon("[alert: Shop", 2, "a notice is on top");
+    pass(1.2);
+    tap(120, 80);
+    tap(120, 80);
+    pass(.7);
+    check(!s_mic && !saw("[alert"), "a tap dismissing the notice cannot start a voice gesture on the page beneath: %d presses, %s", s_mic, sees());
+}
+static void script_double(void) {
+    ready_to_talk();
+    check(program(SCREEN, "voice", "let last = -1000; canvas.onclick = () => { const now = Date.now();"
+                  " if (now - last < 450) hana.talk(); last = now; };"
+                  " function draw() { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, 320, 240); }"),
+          "a custom page with its own double-tap voice gesture: %.200s", s_answer);
+    soon("[a program's page]", 3, "the custom page covers the guide");
+    double_on_page("[a program's page]");
+}
+static void consumed_double(void) {
+    ready_to_talk();
+    check(program(SCREEN, "consume", "canvas.onclick = () => { hana.next(); };"
+                  " function draw() { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, 320, 240); }"),
+          "a page that takes every click: %.200s", s_answer);
+    soon("[a program's page]", 3, "the custom page is up");
+    double_on_page("[a program's page]");
+    tap(120, 80);
+    soon("[status:", 2, "a single tap still reaches the page");
+}
+static void not_double(void) {
+    ready_to_talk();
+    check(program(SCREEN, "steady", "canvas.onclick = () => {};"
+                  " function draw() { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, 320, 240); }"),
+          "custom meter with a click listener: %.200s", s_answer);
+    soon("[a program's page]", 3, "the custom page is up");
+    tap(90, 80); tap(200, 80); pass(.55);
+    check(!s_mic, "two different buttons are not a double tap");
+    tap(100, 80); pass(.55); tap(100, 80); pass(.55);
+    check(!s_mic, "separate taps do not open the microphone");
+    tap(100, 80); touch(100, 80); pass(.85); s_glass.down = false; pass(.55);
+    check(!s_mic, "a long press does not complete a double tap");
+    tap(100, 80); touch(100, 80); pass(.08); touch(130, 80); pass(.08);
+    touch(100, 80); pass(.08); s_glass.down = false; pass(.55);
+    check(!s_mic, "a drag returning to its origin is not a second tap");
+    speed_force = 32; gear_force = 'D'; pass(4);
+    hana_snap_t s; hana_get(&s);
+    check(s.state == HANA_DRIVE && s.v.speed_kmh > 0, "the Leaf is now driving");
+    tap(100, 80); tap(100, 80); pass(.6);
+    check(!s_mic, "no physical double-tap shortcut while driving");
+}
 static void first_use(void) {
     soon("[first: 1 / 4", 2, "the first screen shows the search, not a gauge");
     hana_adapter_target("Saved OBD", false);
@@ -726,6 +830,9 @@ static void evening(void) {
 static const struct { const char *name; void (*before)(void); void (*play)(void); } SCENES[] = {
     {"first_use", NULL, first_use},
     {"first_strip", NULL, first_edge_gesture}, {"first_edge", no_strip, first_edge_gesture},
+    {"consumed_double", NULL, consumed_double}, {"not_double", NULL, not_double},
+    {"first_double", NULL, first_double}, {"standard_double", NULL, standard_double}, {"custom_double", NULL, custom_double},
+    {"talk_button_double", NULL, talk_button_double}, {"notice_double", NULL, notice_double}, {"script_double", NULL, script_double},
     {"old_news", NULL, old_news}, {"newest_notice", NULL, newest_notice}, {"one_for_both", as_0_5_0_left_it, one_for_both}, {"sly", NULL, sly}, {"turned_away", NULL, turned_away}, {"evening", NULL, evening},
     {"strange_finger", NULL, strange_finger}, {"strange_driver", petrol, strange_driver}, {"unknown_touch", petrol_no_touch, unknown_touch}, {"parked_question", petrol, parked_question}, {"approval", NULL, approval},
     {"setting_up_again", NULL, setting_up_again}, {"without_a_strip", no_strip, without_a_strip}, {"alert_in_a_talk", NULL, alert_in_a_talk}, {"alert_under_the_question", petrol, alert_under_the_question}, {"two_alerts", NULL, two_alerts}, {"touched_away", NULL, touched_away}, {"a_new_car", NULL, a_new_car}, {"over_a_dim_page", NULL, over_a_dim_page},

@@ -61,6 +61,7 @@ Relays and motors: think about what happens when the gadget restarts (pins go ba
 
 The same programs run on every model; `hw.board` and `hana.hardware` say which one this is, `hw.pins` and `hw.ports` what it has. Differences worth knowing:
 
+- On a connected meter with a microphone, two quick taps in the same place start a conversation when parking is confirmed (0.6.2). This works even on custom screens.
 - Core2 (all versions): the strip below the screen starts a talk. Core2 for AWS has 10 lights on pin 25: `hw.leds(25, [...])`.
 - Tough: no microphone, vibration or motion sensor; the user talks to you in the phone app.
 - CoreS3, SE, Lite, StackChan: no strip and no vibration; a swipe up from the bottom edge starts a talk, so keep buttons out of the lowest 24 pixels. The SE has no motion sensor either.

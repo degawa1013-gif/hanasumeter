@@ -406,7 +406,17 @@ void hana_voice_assistant(uint8_t st) { atomic_store(&s_assistant, st); }
 
 static volatile int64_t s_touched;     /* 触った時刻 */
 void hana_talk_press(void) {
-    s_touched = esp_timer_get_time();
+    /* A custom pointer listener and the physical gesture can race while
+     * mic_open() is still starting. Coalesce them before notifying the voice
+     * task: another notification can cancel a recording with no speech yet. */
+    static atomic_uint last_start;
+    const int64_t now = esp_timer_get_time();
+    const unsigned ms = (unsigned)(now / 1000) + 1U;
+    hana_talk_t before = hana_talk_state(NULL);
+    unsigned previous = atomic_load(&last_start);
+    if (previous && ms - previous < HANA_TALK_DOUBLE_MS) return;
+    if (before == HANA_TALK_IDLE && !atomic_compare_exchange_strong(&last_start, &previous, ms)) return;
+    s_touched = now;
     mg_ble_press(MG_PRESS_SRC_PANEL);
     mg_ble_link_activity();
     noise_ctrl_user_action();

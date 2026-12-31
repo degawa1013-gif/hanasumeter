@@ -12,7 +12,7 @@
 #include "hana_rules.h"
 #include "hana_trend.h"
 
-#define HANA_VERSION "0.6.1"
+#define HANA_VERSION "0.6.2"
 #define HANA_REMOTE_DIR "workspace/hana-log"
 #define HANA_NVS "leaf"          /* the drawer in the flash where the settings lie. It has had this name since the first car, and keeps it: under another one every gadget would forget them */
 
@@ -146,6 +146,7 @@ static inline bool hana_soak(void) { return false; }
 #endif
 void hana_talk_test_audio(const char *hex);
 bool hana_voice_usb(const char *line);        /* 試験用: 途切れの点検（hana_voice.c） */
+#define HANA_TALK_DOUBLE_MS 390   /* physical double tap and start-request debounce */
 void hana_talk_press(void);                  /* 「話す」を触った: 始める・送る・返事を止める */
 hana_talk_t hana_talk_state(int *level);     /* level: 声の大きさ 0-100 */
 bool hana_voice_speaker(const int16_t *pcm, size_t n);

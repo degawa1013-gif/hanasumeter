@@ -5,6 +5,7 @@
  *   Above the pages lie, from the bottom up: a notice, a talk, "is the car parked?", the approval of a phone. What only a person may do (answer the two questions, open the microphone, set the gadget
  *   up again) needs a finger on the gadget's own touch chip. Where the firmware knows none, a program can say what is touched (hw.provide), and that moves the pages and nothing else */
 #include "hana.h"
+#include "hana_first.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -704,9 +705,37 @@ static bool update_first(const hana_snap_t *s, bool own, bool web) {
     return true;
 }
 
+/* Reserve a pair of short physical taps before a page can consume the click
+ * or the default action can turn the page. Pointer events and swipes stay live. */
+enum { SHORT_MS = 350, DOUBLE_RADIUS = 42 };
+typedef struct {
+    int64_t at;
+    int x, y, screen, page;
+    hana_first_t guide;
+} pending_tap_t;
+
+static bool parked_for_talk(const hana_snap_t *s, int64_t now) {
+#if CONFIG_MUSE_GADGET_BLE_STANDALONE
+    if (!hana_hw()->mic || s->link != HANA_LINK_READING) return false;
+    bool manual = hana_park_by_hand();
+    return hana_first_stage(s, now, false, false, !manual, manual && hana_park_told()) == HANA_FIRST_READY;
+#else
+    return false;
+#endif
+}
+
+static void single_click(const pending_tap_t *tap) {
+    if (tap->guide) return;
+    if (tap->screen >= 0) hana_prog_touch(3, tap->x, tap->y);
+    else s_tap = true;
+}
+
 static void task(void *arg) {
     (void)arg;
     int bright = -1, x0 = 0, y0 = 0, lx = 0, ly = 0, ticks = 0;
+    pending_tap_t pending = {0};
+    int64_t voice_guard = 0;
+    bool short_tap = false, guide_tap = false;
     bool first_edge = false;               /* a swipe from the edge can start on the standard-meter button */
     bool down = false, held = false;       /* held: 押したことを Muse の画面に渡している */
     bool yes = false, setup = false;       /* the finger that is down approves the phone / began at the place for setting up again */
@@ -726,20 +755,47 @@ static void task(void *arg) {
         bool touch = hana_touch(&x, &y), own = own_touch(), web = s_screen >= 0, info = !web && s_page == 2;
         hana_talk_t talk = hana_talk_state(&level);
         question(!own ? NO_QUESTION : hana_ui_confirming() ? PHONE : hana_park_asked() && talk == HANA_TALK_IDLE ? PARKED : NO_QUESTION, now);
+        bool lit = now - seen <= dim_after;
+        bool blocked = !lit || s_question || s_shown >= 0 || talk != HANA_TALK_IDLE ||
+                       s_step || s_tap || s_goto > -2 || s_broken_new;
+        if (blocked || !own) short_tap = false;
+        if (pending.at) {
+            bool same = pending.screen == s_screen && pending.page == s_page && pending.guide == first_shown;
+            if (!same || blocked || !own) pending.at = 0;
+            else if (!down && now - pending.at > HANA_TALK_DOUBLE_MS) {
+                single_click(&pending);
+                pending.at = 0;
+            }
+        }
         if (touch && !down) {
-            bool lit = now - seen <= dim_after, there = info && lit && setup_place(x, y);
+            bool there = info && lit && setup_place(x, y);
+            guide_tap = false;
+            short_tap = own && !blocked && y < HANA_H && !there && parked_for_talk(s, now);
+            if (pending.at) {
+                int dx = x - pending.x, dy = y - pending.y;
+                if (!short_tap || dx * dx + dy * dy > DOUBLE_RADIUS * DOUBLE_RADIUS) {
+                    if (short_tap) single_click(&pending);
+                    pending.at = 0;
+                }
+            }
             t0 = 0;                          /* for most of what follows it is enough that a finger has come down */
             first_edge = held = yes = setup = false;
             if (s_question) {                /* nothing else reacts, and beside the button nothing happens */
                 bool read = now - s_question_from > READ_MS;
                 yes = read && s_question == PHONE;
                 if (read && s_question == PARKED && hana_park_asked() && y >= PARK_Y && y < 240) hana_park_yes();
+            } else if (own && now < voice_guard && s_shown < 0) {
+                /* The second tap on Talk must not send or cancel the new recording. */
+                short_tap = false;
             } else if (talk != HANA_TALK_IDLE) { if (own && talk != HANA_TALK_THINKING) hana_talk_press(); }
             else if (s_shown >= 0) s_tap = now - s_shown_from > READ_MS;
             else if (!lit) s_tap = true;
             else if (first_shown && y < HANA_H) {  /* keep the talk strip below the LCD active */
                 seen = now;
-                if (own && !hana_hw()->strip && y >= HANA_H - 24) {
+                if (short_tap && first_shown == HANA_FIRST_READY && first_voice == FIRST_VOICE && y < TALK_Y) {
+                    guide_tap = true;
+                    t0 = now; x0 = lx = x; y0 = ly = y;
+                } else if (own && !hana_hw()->strip && y >= HANA_H - 24) {
                     first_edge = true;
                     t0 = now; x0 = lx = x; y0 = ly = y;
                 } else if (own && !web && x >= FIRST_X && x < FIRST_X + FIRST_W) {
@@ -750,21 +806,33 @@ static void task(void *arg) {
                     } else if (first_shown == HANA_FIRST_READY && first_voice == FIRST_VOICE && y >= TALK_Y && y < TALK_Y + TALK_H) {
                         /* A parked car could have moved since the button was drawn. */
                         hana_get(s);
-                        if (hana_first(s) == HANA_FIRST_READY && first_audio(s) == FIRST_VOICE && !hana_prog_screens()) hana_talk_press();
+                        if (hana_first(s) == HANA_FIRST_READY && first_audio(s) == FIRST_VOICE && !hana_prog_screens()) {
+                            voice_guard = now + HANA_TALK_DOUBLE_MS;
+                            hana_talk_press();
+                        }
                     } else if (s->link == HANA_LINK_CAR_OFF) hana_wake();
                 }
             }
-            else if (own && ((y >= 240 && !there) || (!web && s_page == 0 && x >= 236 && y >= 150 && y < 240))) hana_talk_press();
+            else if (own && ((y >= 240 && !there) || (!web && s_page == 0 && x >= 236 && y >= 150 && y < 240))) {
+                voice_guard = now + HANA_TALK_DOUBLE_MS;
+                hana_talk_press();
+            }
             else {
                 setup = own && there;
                 if (y < 240) { t0 = now; x0 = lx = x; y0 = ly = y; }
                 if (web) { held = true; hana_prog_touch(0, x, y); }
             }
+            if (!t0 || first_edge) pending.at = 0;
         } else if (touch && t0 && own && !hana_hw()->strip && y0 >= HANA_H - 24 && y0 - y > 60 && abs(x - x0) < y0 - y) {   /* 帯の無い機種: 下の縁から上へ払う = 話す */
+            pending.at = 0;
             if (held) hana_prog_touch(2, x, y);
             if (!first_edge || (first_shown && !s_question && s_shown < 0 && talk == HANA_TALK_IDLE)) hana_talk_press();
             t0 = 0;
         } else if (touch && t0) {
+            if (abs(x - x0) >= TAP || abs(y - y0) >= TAP || now - t0 > SHORT_MS) {
+                short_tap = false;
+                pending.at = 0;
+            }
             if (held && (abs(x - lx) > 2 || abs(y - ly) > 2) && y < 240) hana_prog_touch(1, x, y);
             lx = x; ly = y;
             if (held && now - t0 > 700 && abs(x - x0) < TAP && abs(y - y0) < TAP) { hana_prog_touch(4, x0, y0); t0 = now + 3600000; }   /* 長押し。離しても「軽く押した」にはしない */
@@ -782,8 +850,27 @@ static void task(void *arg) {
                     s_page = 0;
                     drawn = 0;
                 }
-            } else if (abs(dx) > SWIPE && abs(dx) > abs(dy) * 2 && now >= t0 && now - t0 < (held && hana_prog_drags() ? 300 : 900)) hana_ui_step(dx < 0 ? 1 : -1);
-            else if (now >= t0 && abs(dx) < TAP && abs(dy) < TAP) { if (held) hana_prog_touch(3, x0, y0); else s_tap = true; }
+            } else if (!guide_tap && abs(dx) > SWIPE && abs(dx) > abs(dy) * 2 && now >= t0 && now - t0 < (held && hana_prog_drags() ? 300 : 900)) hana_ui_step(dx < 0 ? 1 : -1);
+            else if (now >= t0 && abs(dx) < TAP && abs(dy) < TAP && !blocked) {
+                if (short_tap && now - t0 <= SHORT_MS) {
+                    hana_get(s);  /* recheck actual car data, never a screen's sample values */
+                    short_tap = parked_for_talk(s, now) && (guide_tap ?
+                        first_shown == HANA_FIRST_READY && hana_first(s) == HANA_FIRST_READY &&
+                        first_audio(s) == FIRST_VOICE && !hana_prog_screens() : !first_shown && held == web);
+                } else short_tap = false;
+                if (short_tap && pending.at) {
+                    if (now - pending.at >= 60) {
+                        pending.at = 0;
+                        voice_guard = now + HANA_TALK_DOUBLE_MS;
+                        hana_talk_press();
+                    }
+                } else if (short_tap) {
+                    pending = (pending_tap_t){now, x0, y0, s_screen, s_page, first_shown};
+                } else if (!guide_tap && !first_shown) {
+                    pending.at = 0;
+                    if (held) hana_prog_touch(3, x0, y0); else s_tap = true;
+                }
+            }
             t0 = 0;
         }
         down = touch;
