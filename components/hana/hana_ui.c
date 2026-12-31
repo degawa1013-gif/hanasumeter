@@ -294,7 +294,7 @@ static void draw_first(hana_first_t state, const char *adapter, int voice, bool 
     lv_obj_set_hidden(u.first, state == HANA_FIRST_OFF);
     if (state == HANA_FIRST_OFF) return;
     lv_obj_invalidate(u.first);
-    lv_label_set_text(u.first_status, ready ? T("Car connected", "車とつながりました") : T("Car connection", "車との接続"));
+    lv_label_set_text_fmt(u.first_status, "%s  v%s", ready ? T("Car connected", "車とつながりました") : T("Car connection", "車との接続"), HANA_VERSION);
     lv_obj_set_style_text_color(u.first_status, lv_color_hex(accent), 0);
     lv_label_set_text_fmt(u.first_step, "%d / 4", step);
     for (int i = 0; i < 4; i++) lv_obj_set_style_bg_color(u.track[i], lv_color_hex(i + 1 == step ? accent : i < step ? GAIN : LINE), 0);
@@ -690,7 +690,7 @@ static bool update_first(const hana_snap_t *s, bool own, bool web) {
     static char last[32];
     static bool japanese, battery;
     hana_first_t state = own && !web ? hana_first(s) : HANA_FIRST_OFF;
-    if (state && hana_prog_screens()) state = HANA_FIRST_OFF;
+    if (state && !hana_first_pending() && hana_prog_screens()) state = HANA_FIRST_OFF;
     if (!state && !first_shown) return false;
     char name[sizeof(last)] = "";
     if (state == HANA_FIRST_CONNECT || state == HANA_FIRST_RECONNECT || state == HANA_FIRST_CHECK) hana_first_adapter(name, sizeof(name));
@@ -807,7 +807,7 @@ static void task(void *arg) {
                     } else if (first_shown == HANA_FIRST_READY && first_voice == FIRST_VOICE && y >= TALK_Y && y < TALK_Y + TALK_H) {
                         /* A parked car could have moved since the button was drawn. */
                         hana_get(s);
-                        if (hana_first(s) == HANA_FIRST_READY && first_audio(s) == FIRST_VOICE && !hana_prog_screens()) {
+                        if (hana_first(s) == HANA_FIRST_READY && first_audio(s) == FIRST_VOICE) {
                             voice_guard = now + HANA_TALK_DOUBLE_MS;
                             hana_talk_press();
                         }
@@ -857,7 +857,7 @@ static void task(void *arg) {
                     hana_get(s);  /* recheck actual car data, never a screen's sample values */
                     short_tap = parked_for_talk(s, now) && (guide_tap ?
                         first_shown == HANA_FIRST_READY && hana_first(s) == HANA_FIRST_READY &&
-                        first_audio(s) == FIRST_VOICE && !hana_prog_screens() : !first_shown && held == web);
+                        first_audio(s) == FIRST_VOICE : !first_shown && held == web);
                 } else short_tap = false;
                 if (short_tap && pending.at) {
                     if (now - pending.at >= 60) {
@@ -900,6 +900,7 @@ static void task(void *arg) {
             int to = s_goto;
             s_goto = -2;
             s_bright = -1;
+            if (to == -1 && own && first_shown) hana_first_done();  /* Muse was asked for the standard meter */
             s_screen = to < hana_prog_screens() ? to : -1;
             if (s_screen < 0) s_page = 0;
             seen = now; dark = false; drawn = 0;

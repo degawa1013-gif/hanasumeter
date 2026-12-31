@@ -70,6 +70,12 @@ class Whole(unittest.TestCase):
 
     # who may touch what
     def test_first_connection(self): self.go("first_use")
+    def test_update_standard(self): self.go("update_standard")
+    def test_update_muse(self): self.go("update_muse")
+    def test_update_phone(self): self.go("update_phone")
+    def test_restart_standard(self): self.go("restart_standard")
+    def test_restart_custom(self): self.go("restart_custom")
+    def test_restart_no_touch(self): self.go("restart_no_touch")
     def test_first_screen_voice_gestures(self): self.go("first_strip"); self.go("first_edge")
     def test_double_tap_consumed(self): self.go("consumed_double")
     def test_double_tap_rejected(self): self.go("not_double")

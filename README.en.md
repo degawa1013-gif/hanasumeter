@@ -72,6 +72,8 @@ Read https://raw.githubusercontent.com/degawa1013-gif/hanasumeter/main/setup.md 
 
 ## Ask Muse to change your screen
 
+**After an update** Starting with 0.6.4, the connection guide opens when the firmware version changes. Connect the car and Muse, then park in P. On **Create with Muse**, ask for a new screen, say “Show me my saved meters,” or choose **Use the standard meter**. You only need to choose once per version.
+
 Park in P and connect the car and Muse on your phone. **Tap the same spot on the meter twice in quick succession.** Starting with 0.6.2, this works on the [example screen](docs/examples/charge.js) and on custom screens without a Talk button. On the first-use guide or standard meter, tap **Talk** once.
 
 To go back, ask Muse to “restore the standard meter.” You can also start a conversation by tapping the strip below the Core2 display once or swiping up from the bottom edge on CoreS3. Or ask Muse directly on your phone.
@@ -93,6 +95,7 @@ On long drives home in my Leaf, I kept worrying about battery heat. I built a sc
 |---|---|
 | Real car: Nissan Leaf ZE1 (2018, 40 kWh, Japan), with one Core2 v1.1, one adapter, one iPhone | parked and charging: reading, trouble codes, talking, recording |
 | 0.5.0 road test | Five fast charges at four sites. Readings paused during conversations with Muse, leaving gaps in 80 of the 451 driving minutes. The adapter disconnected 93 times. We changed the reading and reconnection logic in 0.6.0. Its effect on the road is still unknown |
+| 0.6.4 preview | Simulated an update with saved screens, the setup guide and choosing a screen again. The distribution build has not been verified on hardware or on the road. |
 | 0.6.3 preview | Tested reply startup and the end of playback in simulation. The distribution build has not been verified on hardware or on the road. |
 | 0.6.2 preview | We tested double-tap to talk on custom screens with a simulated, parked Leaf. The distribution build has not been verified on hardware or on the road. |
 | 0.6.1 preview | We checked the connection guide and standard meter selection with a simulated Leaf. Installation on hardware and on-road use remain unverified. |

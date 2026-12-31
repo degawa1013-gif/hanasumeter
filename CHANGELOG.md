@@ -1,5 +1,19 @@
 # Changes
 
+## 0.6.4 (2026-12-31)
+
+**ハナスメーター 0.6.4 試用版**　[日本語の使い方](README.md) · [English guide](README.en.md)
+
+- 更新後は、本体の上部にバージョンと接続状況を表示します。車とスマホの Muse につないで P で停車すると「Museで画面を作ろう」が開きます。
+- 「話す」を押すか、画面をダブルタップして、作りたいメーターを伝えてください。以前の画面も本体に残っています。「前に作ったメーターを見せて」と頼むと呼び戻せます。
+- 「標準で始める」も選べます。一度選べば、同じバージョンで電源を入れ直すたびに選ぶ必要はありません。
+
+保存画面がある場合の更新と再起動を模擬環境で確認しました。配布ファイルの実機書き込みと実車走行は未確認です。日産リーフ ZE1 での 553 km の走行記録は 0.5.0 のものです。
+
+**Hanasumeter 0.6.4 preview** · [Update the device](https://degawa1013-gif.github.io/hanasumeter/). The setup guide shows the installed version. After a version change, connect the car and Muse and park in P. Tap **Talk** or double-tap to create a meter or ask for a saved one. You can also choose **Use the standard meter**. Your choice carries over on restarts of the same version.
+
+Tested with simulated upgrades and restarts. The distribution build has not been verified on hardware or on the road. The 553 km Nissan Leaf ZE1 drive used 0.5.0.
+
 ## 0.6.3 (2026-12-31)
 
 **ハナスメーター 0.6.3 試用版**　[日本語の使い方](README.md) · [English guide](README.en.md)

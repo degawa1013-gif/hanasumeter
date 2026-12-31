@@ -107,7 +107,7 @@ class Reader(test_othercars.OtherCars):
             self.assertEqual([r.split(",")[0][:8] for r in rows[1:]], ["20261225", "20261226"], all_)
             self.assertTrue(rows[1].startswith("20261225-000007,"), all_)
             self.assertNotIn("two cars", all_)
-            self.assertEqual({r.split(",")[-1] for r in ask("health", "--date", "all")[0][1:]}, {"0.5.0", "0.6.3"})
+            self.assertEqual({r.split(",")[-1] for r in ask("health", "--date", "all")[0][1:]}, {"0.5.0", "0.6.4"})
             days = {r[:10] for r in ask("get", "speed,soc,motorTemp", "--date", "all", "--every", "10")[0][1:]}
             self.assertEqual(days, {"2026-12-25", "2026-12-26"})
             self.assertRegex("\n".join(ask("last", "odo")[0]), r"odo,409\d\d,km,2026-12-2")

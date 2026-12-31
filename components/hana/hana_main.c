@@ -7,6 +7,7 @@
 
 #include <math.h>
 #include <stdarg.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -281,8 +282,9 @@ static void set_values(hana_snap_t *s, const void *a) {
  * the strongest unconfirmed advertisement or leave the last name on a retry. */
 static char s_target[32];
 static bool s_discovered;
-static bool s_first_chose, s_first_hide;   /* loaded before UI start, then owned by UI */
-static volatile bool s_first_dirty;
+static bool s_first_hide;   /* UI only */
+static atomic_bool s_first_chose, s_first_dirty;
+bool hana_first_pending(void) { return !atomic_load(&s_first_chose); }
 
 void hana_adapter_target(const char *name, bool discovered) {
     xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -324,7 +326,7 @@ void hana_first_done(void) {
 static void first_save(void) {
     nvs_handle_t h;
     if (hana_rehearsal() || nvs_open(HANA_NVS, NVS_READWRITE, &h) != ESP_OK) return;
-    if (nvs_set_u8(h, "first_screen", 1) != ESP_OK || nvs_commit(h) != ESP_OK) ESP_LOGW(TAG, "could not save first screen choice");
+    if (nvs_set_str(h, "first_version", HANA_VERSION) != ESP_OK || nvs_commit(h) != ESP_OK) ESP_LOGW(TAG, "could not save first screen choice");
     nvs_close(h);
 }
 
@@ -396,8 +398,11 @@ static void config_load(void) {
     place_first();
     if (nvs_open(HANA_NVS, NVS_READONLY, &h) != ESP_OK) return;
     place_load(h);
-    uint8_t chosen = 0;
-    s_first_chose = nvs_get_u8(h, "first_screen", &chosen) == ESP_OK && chosen == 1;
+    /* The old first_screen byte said nothing about the firmware version. */
+    char chosen[sizeof(HANA_VERSION)];
+    size_t len = sizeof(chosen);
+    s_first_chose = nvs_get_str(h, "first_version", chosen, &len) == ESP_OK &&
+                    len == sizeof(chosen) && !memcmp(chosen, HANA_VERSION, sizeof(chosen));
     c = s_cfg;                 /* 前の版が書いた短いものなら、足りない後ろは初期値のまま */
     if (nvs_get_blob(h, "config", &c, &n) == ESP_OK && n <= sizeof(c) && n >= offsetof(hana_config_t, refresh_ms)) {
         bool ok = c.refresh_ms >= 0 && c.refresh_ms <= 60000 && c.screen_off_min >= 0 && c.screen_off_min <= 1440 && c.interval_s >= 2 && c.interval_s <= 60 && c.segment_s >= 30 && c.segment_s <= 900 && c.brightness >= 5 && c.brightness <= 100 &&
@@ -1823,7 +1828,7 @@ static void house(void *arg) {
         }
         hana_ble_relax_poll();               /* the pace of the adapter's link. In the Bluetooth build the task of the talks looks after it */
 #endif
-        if (s_first_dirty) { s_first_dirty = false; first_save(); }
+        if (atomic_exchange(&s_first_dirty, false)) first_save();
         if (s_cfg_dirty) { s_cfg_dirty = false; config_save(); }
         if (s_rules_dirty) { s_rules_dirty = false; rules_save(); }
         hana_collect_house(false);

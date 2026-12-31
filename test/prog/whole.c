@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <stdarg.h>
+#include <sys/stat.h>
 
 #include "cJSON.h"
 #include "esp_partition.h"
@@ -513,6 +514,97 @@ static void first_double(void) {
     ready_to_talk();
     double_on_page("[first: 4 / 4");
 }
+/* What used to put the old meter over the setup guide: an explicit
+ * startup choice, the last visible screen and an autonomous page change. */
+static void fixture(const char *path, const char *text) {
+    FILE *f = fopen(path, "w");
+    if (!f || fputs(text, f) < 0 || fclose(f)) exit(3);
+}
+static void saved_meter(const char *version) {
+    mkdir("fs/s", 0755);
+    char index[512];
+    snprintf(index, sizeof(index), "{\"home\":\"arc\",\"first\":\"arc\",\"shown\":0,"
+             "%s\"cards\":[{\"name\":\"arc\",\"v\":1,\"last\":1},"
+             "{\"name\":\"watch\",\"v\":1,\"last\":1,\"back\":true}]}", version);
+    fixture("fs/s/index.json", index);
+    fixture("fs/s/arc@1.js", "function draw(){ctx.fillRect(0,0,320,240);}");
+    fixture("fs/s/+watch@1.js", "let n=0; function update(){ if(++n==4){hana.next();hana.show('arc');} }");
+    nvs_set_u8(1, "first_screen", 1);   /* through 0.6.3 */
+}
+static void before_legacy(void) { saved_meter(""); }
+static void before_update(void) {
+    saved_meter("\"screen_firmware\":\"0.6.3\",");
+    nvs_set_str(1, "first_version", "0.6.3");
+}
+static void before_restart(void) {
+    saved_meter("\"screen_firmware\":\"" HANA_VERSION "\",");
+    fixture("fs/s/+watch@1.js", "function update(){}");
+    nvs_set_str(1, "first_version", HANA_VERSION);
+}
+static void before_no_touch(void) {
+    before_legacy();
+    no_touch_chip();
+    fixture("fs/s/+watch@1.js", "function update(){}");
+}
+static void before_standard(void) {
+    /* User picked Standard on this version. Old artwork and its old
+     * startup preference can still be on disk, untouched by that tap. */
+    before_legacy();
+    nvs_set_str(1, "first_version", HANA_VERSION);
+    fixture("fs/s/+watch@1.js", "function update(){}");
+}
+static void check_saved_guide(void) {
+    ready_to_talk();
+    check(hana_first_pending() && hana_prog_screens() == 1 && !hana_ui_on_program() &&
+          saw("Create with Muse") && saw("v" HANA_VERSION), "stored arc is available without covering setup: %s", sees());
+    ask(SCREEN, "{}");
+    check(answered(5) && strstr(s_answer, "\"arc\"") && strstr(s_answer, "\"watch\"") &&
+          !strstr(s_answer, "program_errors") && !strstr(s_answer, "\"starts_with\":\"arc\""),
+          "old designs and background task retained, old startup choice ignored: %.260s", s_answer);
+}
+static void check_choice_saved(void) {
+    pass(2);
+    char version[32]; size_t n = sizeof(version);
+    check(!hana_first_pending() && !nvs_get_str(1, "first_version", version, &n) &&
+          !strcmp(version, HANA_VERSION), "only an actual choice completes this firmware's setup");
+}
+static void update_standard(void) {
+    check_saved_guide();
+    tap(160,144);
+    check(s_mic == 1 && hana_first_pending(), "Talk still works and is not a screen choice");
+    pass(.7);
+    use_standard();
+    check_choice_saved();
+    ask(SCREEN, "{\"action\":\"show\",\"name\":\"arc\"}");
+    check(answered(5) && strstr(s_answer, "\"ok\":true"), "old meter can be explicitly restored");
+    soon("[a program's page]", 3, "saved arc runs when requested");
+}
+static void update_muse(void) {
+    check_saved_guide();
+    double_on_page("[first: 4 / 4");
+    check(hana_first_pending(), "double tap did not finish setup");
+    check(program(SCREEN, "new", "function draw(){ctx.fillRect(0,0,320,240);}"), "create another screen");
+    soon("[a program's page]", 3, "new screen opens");
+    check_choice_saved();
+    check(hana_prog_screens()==2, "both screens remain available");
+}
+static void update_phone(void) {
+    check_saved_guide();
+    ask(SCREEN, "{\"action\":\"standard\"}");
+    check(answered(5), "Muse requests Standard during setup");
+    soon("[gauge:", 2, "the app can choose Standard too");
+    check_choice_saved();
+}
+static void restart_standard(void) {
+    pass(15);
+    check(!hana_first_pending() && !hana_ui_on_program() && hana_prog_screens() == 1,
+          "same-version restart keeps Standard, not the old pinned design");
+    soon("[gauge:", 35, "no repeat of Create with Muse after a choice");
+}
+static void restart_custom(void) {
+    soon("[a program's page]", 5, "the selected page opens without a new choice");
+    check(hana_ui_on_program() && !s_mic, "saved selection is running");
+}
 static void standard_double(void) {
     ready_to_talk();
     use_standard();
@@ -837,6 +929,9 @@ static void evening(void) {
 
 static const struct { const char *name; void (*before)(void); void (*play)(void); } SCENES[] = {
     {"first_use", NULL, first_use},
+    {"update_standard", before_legacy, update_standard}, {"update_muse", before_update, update_muse},
+    {"update_phone", before_update, update_phone}, {"restart_standard", before_standard, restart_standard},
+    {"restart_custom", before_restart, restart_custom}, {"restart_no_touch", before_no_touch, restart_custom},
     {"first_strip", NULL, first_edge_gesture}, {"first_edge", no_strip, first_edge_gesture},
     {"consumed_double", NULL, consumed_double}, {"not_double", NULL, not_double},
     {"first_double", NULL, first_double}, {"standard_double", NULL, standard_double}, {"custom_double", NULL, custom_double},

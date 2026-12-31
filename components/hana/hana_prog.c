@@ -858,6 +858,7 @@ static void store_of(char *out, size_t cap, const char *name, bool back) { snpri
 static void save_index(void) {
     cJSON *o = cJSON_CreateObject(), *a = cJSON_AddArrayToObject(o, "cards");
     lock();
+    cJSON_AddStringToObject(o, "screen_firmware", HANA_VERSION);
     cJSON_AddStringToObject(o, "home", K.home);
     if (K.first[0]) cJSON_AddStringToObject(o, "first", K.first);
     for (int i = 0; i < K.screens + K.backs; i++) {
@@ -888,13 +889,18 @@ static void load_index(void) {
         snprintf(k->name, sizeof(k->name), "%s", n);
         if (back) K.backs++; else K.screens++;
     }
-    const cJSON *s = cJSON_GetObjectItem(o, "shown");      /* 前の版の書き方 */
-    if (cJSON_IsNumber(s) && s->valueint >= 0 && s->valueint < K.screens) chose(s->valueint);
-    for (int k = 0; k < 2; k++) {
-        const char *n = cJSON_GetStringValue(cJSON_GetObjectItem(o, k ? "first" : "home"));
-        const card_t *p = n ? find(n, false) : NULL;
-        if (k && n && (p || strcmp(n, "standard") == 0)) { snprintf(K.first, sizeof(K.first), "%s", n); K.shown = p ? (int)(p - K.card) : -1; }
-        else if (!k && p) chose((int)(p - K.card));
+    /* Keep every design. Only resume a selection made on this firmware.
+     * Without native touch the guide isn't available, so retain the old startup policy. */
+    const char *version = cJSON_GetStringValue(cJSON_GetObjectItem(o, "screen_firmware"));
+    if (!hana_hw()->touch_at || (version && !strcmp(version, HANA_VERSION))) {
+        const cJSON *s = cJSON_GetObjectItem(o, "shown");      /* 前の版の書き方 */
+        if (cJSON_IsNumber(s) && s->valueint >= 0 && s->valueint < K.screens) chose(s->valueint);
+        for (int k = 0; k < 2; k++) {
+            const char *n = cJSON_GetStringValue(cJSON_GetObjectItem(o, k ? "first" : "home"));
+            const card_t *p = n ? find(n, false) : NULL;
+            if (k && n && (p || strcmp(n, "standard") == 0)) { snprintf(K.first, sizeof(K.first), "%s", n); K.shown = p ? (int)(p - K.card) : -1; }
+            else if (!k && p) chose((int)(p - K.card));
+        }
     }
     K.data = hana_file_read("data.json", NULL);
     unlock();
@@ -1684,6 +1690,9 @@ static void do_act(const char *who, const char *name, cJSON *a, bool back) {
         cJSON_Delete(p);
     }
     else if (strcmp(name, "show") == 0) {
+        /* A saved background program may keep recording, but must not
+         * pick a page on behalf of the driver during setup. */
+        if (back && hana_hw()->touch_at && hana_first_pending()) return;
         const char *to = arg(a, "name");
         if (!to) { hana_ui_step((int)NUM("step")); return; }
         cJSON *p = cJSON_CreateObject();

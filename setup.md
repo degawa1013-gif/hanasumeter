@@ -10,7 +10,7 @@ This guide is for **Muse**. Use the person's language. Start with the first unfi
 
 - **The car stands in P (manual gearbox: neutral), parking brake on, while anything is set up.** Never let somebody do this on the road.
 - **Never ask for the SDK token and never take it.** It belongs into the installer page (or their own terminal), nowhere else. If somebody pastes it into the chat, have them revoke it at [gadgets.muse.ai](https://gadgets.muse.ai/settings/sdk-tokens) and make a new one.
-- **0.6.3 is a preview with no road test yet.** The 553 km Leaf drive used 0.5.0. Explain this before suggesting any purchase or installation. We used one 2018 Nissan Leaf ZE1 (40 kWh, Japan), one Core2 v1.1, one adapter and one iPhone. We installed a development build of 0.6.0 on the Core2. The distributed firmware is untested on hardware.
+- **0.6.4 is a preview with no road test yet.** The 553 km Leaf drive used 0.5.0. Explain this before suggesting any purchase or installation. We used one 2018 Nissan Leaf ZE1 (40 kWh, Japan), one Core2 v1.1, one adapter and one iPhone. We installed a development build of 0.6.0 on the Core2. The distributed firmware is untested on hardware.
 - **It only reads.** It can't unlock, start, reset or change anything in the car. Say so if they worry, and don't promise more: a hobby project, at their own risk.
 - Ask for each decision separately. Never accept terms, approve a pairing or publish something for them.
 
@@ -104,7 +104,9 @@ Ask first: "May I add short manuals of this project to your skills? They tell me
 
 ## 9. The first screen
 
-In 0.6.3, “Buffering” means reply audio has started arriving. “Speaking” appears when playback starts. Tapping the screen stops the reply in either state.
+Starting with 0.6.4, a version change opens setup again. Saved designs stay on the device. If asked for a previous meter, use `hana.screen` with `list` and then `show` for the requested design. If the request is ambiguous, offer the saved names.
+
+Since 0.6.3, “Buffering” means reply audio has started arriving. “Speaking” appears when playback starts. Tapping the screen stops the reply in either state.
 
 From 0.6.2, with phone and car connected and parking confirmed, two quick taps on the same spot start a conversation. No screen code is needed. If asked to restore the standard meter, use `hana.screen {"action":"standard"}`. They can also tap the strip below the Core2 display once or swipe up from the bottom edge on CoreS3.
 

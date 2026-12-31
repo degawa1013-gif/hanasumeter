@@ -43,6 +43,7 @@ void hana_want(uint32_t h, int r) { (void)h; (void)r; }
 void hana_totals(hana_totals_t *o) { memset(o, 0, sizeof(*o)); }
 size_t hana_history(const char *k, double s, hana_point_t *o, size_t c) { (void)k; (void)s; (void)o; (void)c; return 0; }
 bool hana_rehearsal(void) { return s_fake; }
+bool hana_first_pending(void) { return false; }
 void hana_sync_now(void) {}
 static volatile int n_ask, n_talk, n_cmd, n_beep;
 static char s_asked[2048], s_command[400];                         /* the last message to Muse / the last command of a program */
@@ -408,7 +409,7 @@ static void t_names(void) {            /* copies of fetched files are kept as f-
     check(strstr(ask("hana.screen", "{}"), "\"screens\":[\"f-gauge\"]") != NULL, "and replaces nothing");
 }
 static void t_load(void) {             /* 読み込みの間に落ちたことも分かる */
-    static const char SRC[] = "let q = 0; for (let i = 0; i < 40000000; i++) q += i; function draw(){}", IX[] = "{\"cards\":[{\"name\":\"main\",\"v\":1,\"last\":1}],\"shown\":0}";
+    static const char SRC[] = "let q = 0; for (let i = 0; i < 40000000; i++) q += i; function draw(){}", IX[] = "{\"screen_firmware\":\"" HANA_VERSION "\",\"cards\":[{\"name\":\"main\",\"v\":1,\"last\":1}],\"shown\":0}";
     mkdir(ROOT, 0755);
     hana_store_init();
     hana_file_write("main@1.js", SRC, strlen(SRC));
@@ -421,7 +422,7 @@ static void t_load(void) {             /* 読み込みの間に落ちたこと�
     check(s_now != NULL, "it loads");
 }
 static void t_crash(void) {            /* 落ちたあと */
-    static const char SRC[] = PAGE("#f00"), IX[] = "{\"cards\":[{\"name\":\"main\",\"v\":1,\"last\":1},{\"name\":\"bg\",\"v\":1,\"last\":1,\"back\":true}],\"shown\":0}";
+    static const char SRC[] = PAGE("#f00"), IX[] = "{\"screen_firmware\":\"" HANA_VERSION "\",\"cards\":[{\"name\":\"main\",\"v\":1,\"last\":1},{\"name\":\"bg\",\"v\":1,\"last\":1,\"back\":true}],\"shown\":0}";
     mkdir(ROOT, 0755);
     hana_store_init();
     hana_file_write("main@1.js", SRC, strlen(SRC));
@@ -588,7 +589,7 @@ static void t_short(void) {            /* 場所が足りないとき: 試しの
     check(s_now && strcmp(s_now->name, "b") == 0 && corner() == BLUE, "a swipe during the rehearsal wins");
 }
 static void t_start(void) {            /* 起動したら出す画面 */
-    static const char A[] = PAGE("#0f0"), B[] = PAGE("#00f"), IX[] = "{\"cards\":[{\"name\":\"a\",\"v\":1,\"last\":1},{\"name\":\"b\",\"v\":1,\"last\":1}],\"home\":\"a\",\"first\":\"b\"}";
+    static const char A[] = PAGE("#0f0"), B[] = PAGE("#00f"), IX[] = "{\"screen_firmware\":\"" HANA_VERSION "\",\"cards\":[{\"name\":\"a\",\"v\":1,\"last\":1},{\"name\":\"b\",\"v\":1,\"last\":1}],\"home\":\"a\",\"first\":\"b\"}";
     mkdir(ROOT, 0755);
     hana_store_init();
     hana_file_write("a@1.js", A, strlen(A));
@@ -643,7 +644,10 @@ static void t_update(void) {           /* the first start of this version on sto
     mkdir(ROOT, 0755);
     start_all();
     rest(1500); drive(4);
-    check(s_now && strcmp(s_now->name, "main") == 0 && corner() == BLUE, "the page that was first is showing");
+    check(!s_now && !K.first[0] && !K.home[0], "the old home screen does not bypass setup");
+    ask("hana.screen", "{\"name\":\"main\",\"action\":\"show\"}");
+    rest(800); drive(3);
+    check(s_now && strcmp(s_now->name, "main") == 0 && corner() == BLUE, "the old screen is still available on request");
     check(strstr(ask("hana.screen", "{}"), "cells") != NULL, "the other page is there");
     check(value("beat") > 0, "the program runs");
     check(screen("probe", "shared.count = 0; function draw(){ ctx.fillStyle='#0f0'; ctx.fillRect(0,0,320,240); }"), "a new page can be added");
@@ -663,6 +667,9 @@ static void t_moved(void) {            /* a page of 0.5.0 that needs files (test
     mkdir(ROOT, 0755);
     start_all();
     rest(1500); drive(4);
+    check(!s_now, "the page is saved but does not start automatically after the update");
+    ask("hana.screen", "{\"name\":\"files\",\"action\":\"show\"}");
+    rest(800); drive(3);
     check(s_now && strcmp(s_now->name, "files") == 0 && corner() == GREEN, "it finds them, whether it names them short or with the old folder in front");
     check(!strstr(ask("hana.screen", "{}"), "program_errors"), "and says nothing about missing files");
 }
